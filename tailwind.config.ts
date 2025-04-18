@@ -19,6 +19,15 @@ export default {
 		},
 		extend: {
 			colors: {
+				brand: {
+					primary: "#4767ED",
+					secondary: "#7E69AB",
+					success: "#10B981",
+					warning: "#F59E0B",
+					danger: "#EF4444",
+					light: "#F9FAFB",
+					dark: "#111827"
+				},
 				border: 'hsl(var(--border))',
 				input: 'hsl(var(--input))',
 				ring: 'hsl(var(--ring))',
