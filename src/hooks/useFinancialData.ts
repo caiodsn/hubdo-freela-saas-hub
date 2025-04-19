@@ -2,33 +2,33 @@
 import { useState, useEffect } from 'react';
 import { supabase } from "@/integrations/supabase/client";
 import { Tables } from "@/integrations/supabase/types";
+import { useQuery } from "@tanstack/react-query";
 
 export function useFinancialData(dateRange: { from: Date; to: Date }) {
-  const [financialRecords, setFinancialRecords] = useState<Tables<'financial_records'>[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const fetchFinancialRecords = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('financial_records')
+        .select('*')
+        .gte('date', dateRange.from.toISOString().split('T')[0])
+        .lte('date', dateRange.to.toISOString().split('T')[0])
+        .order('date', { ascending: false });
 
-  useEffect(() => {
-    async function fetchFinancialRecords() {
-      setLoading(true);
-      try {
-        const { data, error } = await supabase
-          .from('financial_records')
-          .select('*')
-          .gte('date', dateRange.from.toISOString())
-          .lte('date', dateRange.to.toISOString());
-
-        if (error) throw error;
-        setFinancialRecords(data || []);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'An unknown error occurred');
-      } finally {
-        setLoading(false);
-      }
+      if (error) throw error;
+      return data || [];
+    } catch (error) {
+      console.error('Error fetching financial records:', error);
+      throw new Error(error instanceof Error ? error.message : 'An unknown error occurred');
     }
+  };
 
-    fetchFinancialRecords();
-  }, [dateRange]);
+  const { data: financialRecords, isLoading: loading, error: queryError } = useQuery({
+    queryKey: ['financialRecords', dateRange.from.toISOString(), dateRange.to.toISOString()],
+    queryFn: fetchFinancialRecords,
+    staleTime: 1000 * 60 * 5, // 5 minutes
+  });
+
+  const error = queryError ? (queryError instanceof Error ? queryError.message : 'Error fetching data') : null;
 
   return { financialRecords, loading, error };
 }
