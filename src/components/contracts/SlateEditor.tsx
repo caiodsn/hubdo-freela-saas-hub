@@ -6,7 +6,8 @@ import {
   BaseEditor,
   Element as SlateElement, 
   Text as SlateText,
-  Editor
+  Editor,
+  Transforms
 } from 'slate';
 import { 
   Slate, 
@@ -24,6 +25,7 @@ import {
   Heading1,
   Heading2,
   Heading3,
+  Heading4,
   AlignLeft,
   AlignCenter,
   AlignRight,
@@ -32,7 +34,7 @@ import {
 } from "lucide-react";
 
 // Define custom types for our elements and text
-type CustomElementType = 'paragraph' | 'heading-one' | 'heading-two' | 'heading-three' | 'bulleted-list' | 'numbered-list' | 'list-item';
+type CustomElementType = 'paragraph' | 'heading-one' | 'heading-two' | 'heading-three' | 'heading-four' | 'bulleted-list' | 'numbered-list' | 'list-item';
 type CustomAlignment = 'left' | 'center' | 'right';
 
 type CustomElement = {
@@ -93,7 +95,7 @@ const toggleBlock = (editor: ReactEditor & BaseEditor, format: CustomElementType
   }
 
   // Set the block type
-  Editor.setNodes(
+  Transforms.setNodes(
     editor,
     { type: isActive ? 'paragraph' : format } as Partial<CustomElement>,
     { match: n => SlateElement.isElement(n) }
@@ -101,7 +103,7 @@ const toggleBlock = (editor: ReactEditor & BaseEditor, format: CustomElementType
 };
 
 const toggleAlign = (editor: ReactEditor & BaseEditor, alignment: CustomAlignment) => {
-  Editor.setNodes(
+  Transforms.setNodes(
     editor,
     { align: alignment } as Partial<CustomElement>,
     { match: n => SlateElement.isElement(n) }
@@ -164,6 +166,8 @@ const Element = ({ attributes, children, element }: RenderElementProps) => {
       return <h2 style={style} {...attributes} className="text-xl font-bold my-2">{children}</h2>;
     case 'heading-three':
       return <h3 style={style} {...attributes} className="text-lg font-bold my-2">{children}</h3>;
+    case 'heading-four':
+      return <h4 style={style} {...attributes} className="text-md font-bold my-2">{children}</h4>;
     case 'bulleted-list':
       return <ul style={style} {...attributes} className="list-disc pl-5 my-2">{children}</ul>;
     case 'numbered-list':
@@ -285,6 +289,18 @@ export function SlateEditor({ value = initialValue, onChange, className }: Slate
         >
           <Heading3 className="h-4 w-4" />
         </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="h-8 px-2"
+          onMouseDown={(event) => {
+            event.preventDefault();
+            toggleBlock(editor, 'heading-four');
+          }}
+        >
+          <Heading4 className="h-4 w-4" />
+        </Button>
 
         <div className="h-6 w-px bg-muted-foreground/20 mx-1" />
 
@@ -366,6 +382,7 @@ export function SlateEditor({ value = initialValue, onChange, className }: Slate
             renderLeaf={renderLeaf}
             className="min-h-[300px] p-4 border rounded-md focus:outline-none focus:ring-2 focus:ring-ring"
             placeholder="Digite o conteúdo do contrato..."
+            dir="ltr"
           />
         </Slate>
       </div>
