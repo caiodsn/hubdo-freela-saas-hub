@@ -36,48 +36,56 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
 
-  // This function uses setTimeout to avoid the recursion issue
-  const fetchUserProfile = (authUserId: string) => {
-    setTimeout(async () => {
-      try {
-        console.log("Fetching user profile for auth ID:", authUserId);
-        const { data: userData, error } = await supabase
-          .from('app_users')
-          .select('*')
-          .eq('auth_id', authUserId)
-          .maybeSingle();
-
-        if (error) {
-          console.error("Error fetching user profile:", error);
-          setUser(null);
-          setLoading(false);
-          return;
-        }
-
-        if (userData) {
-          console.log("User profile found:", userData);
-          const userProfile: User = {
-            id: userData.id,
-            name: userData.name,
-            email: userData.email,
-            role: userData.role,
-            avatar: '',
-            isActive: true,
-            createdAt: userData.created_at,
-          };
-          
-          setUser(userProfile);
-        } else {
-          console.log("No user profile found for auth ID:", authUserId);
-          setUser(null);
-        }
-      } catch (error) {
-        console.error("Error in fetchUserProfile:", error);
-        setUser(null);
-      } finally {
-        setLoading(false);
+  // Function to safely fetch user profile using RPC function
+  const fetchUserProfile = async (authUserId: string) => {
+    try {
+      console.log("Fetching user profile for auth ID:", authUserId);
+      
+      // First get the app_user id using our custom RPC function
+      const { data: appUserId, error: idError } = await supabase
+        .rpc('get_app_user_id_from_auth_id', { user_auth_id: authUserId });
+      
+      if (idError) {
+        console.error("Error getting app user ID:", idError);
+        return null;
       }
-    }, 0);
+      
+      if (!appUserId) {
+        console.log("No app user ID found");
+        return null;
+      }
+      
+      // Now use the app_user id to directly query the user data
+      // This approach bypasses the recursive RLS policies
+      const { data: userData, error } = await supabase
+        .from('app_users')
+        .select('*')
+        .eq('id', appUserId)
+        .maybeSingle();
+
+      if (error) {
+        console.error("Error fetching user profile:", error);
+        return null;
+      }
+
+      if (userData) {
+        console.log("User profile found:", userData);
+        return {
+          id: userData.id,
+          name: userData.name,
+          email: userData.email,
+          role: userData.role,
+          avatar: '',
+          isActive: true,
+          createdAt: userData.created_at,
+        };
+      }
+      
+      return null;
+    } catch (error) {
+      console.error("Error in fetchUserProfile:", error);
+      return null;
+    }
   };
 
   // Check for existing session on mount
@@ -87,13 +95,24 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
     // First set up the auth listener
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (event, currentSession) => {
+      async (event, currentSession) => {
         console.log("Auth state changed:", event, currentSession?.user?.id);
         setSession(currentSession);
         
         if (event === 'SIGNED_IN' && currentSession) {
           console.log("User signed in, fetching profile");
-          fetchUserProfile(currentSession.user.id);
+          setLoading(true);
+          
+          // Use setTimeout to avoid potential recursion issues
+          setTimeout(async () => {
+            const userProfile = await fetchUserProfile(currentSession.user.id);
+            if (userProfile) {
+              setUser(userProfile);
+            } else {
+              setUser(null);
+            }
+            setLoading(false);
+          }, 0);
         } else if (event === 'SIGNED_OUT') {
           console.log("User signed out");
           setUser(null);
@@ -111,12 +130,17 @@ export function AuthProvider({ children }: AuthProviderProps) {
         
         if (currentSession?.user) {
           console.log("Found existing session, fetching profile");
-          fetchUserProfile(currentSession.user.id);
+          const userProfile = await fetchUserProfile(currentSession.user.id);
+          if (userProfile) {
+            setUser(userProfile);
+          } else {
+            setUser(null);
+          }
         } else {
           console.log("No existing session found");
           setUser(null);
-          setLoading(false);
         }
+        setLoading(false);
       } catch (error) {
         console.error("Error checking session:", error);
         setUser(null);
@@ -168,35 +192,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
       setSession(data.session);
       
-      // Fetch the user profile immediately for redirection
-      const { data: userData, error: userError } = await supabase
-        .from('app_users')
-        .select('*')
-        .eq('auth_id', data.user.id)
-        .maybeSingle();
-        
-      if (userError) {
-        console.error("Error fetching user profile after login:", userError);
-        toast({
-          title: "Erro ao carregar perfil",
-          description: userError.message,
-          variant: "destructive"
-        });
-        setLoading(false);
-        return { error: userError, user: null };
-      }
+      // Fetch user profile safely using our custom function
+      const userProfile = await fetchUserProfile(data.user.id);
       
-      if (userData) {
-        const userProfile: User = {
-          id: userData.id,
-          name: userData.name,
-          email: userData.email,
-          role: userData.role,
-          avatar: '',
-          isActive: true,
-          createdAt: userData.created_at,
-        };
-        
+      if (userProfile) {
         setUser(userProfile);
         
         toast({
@@ -207,7 +206,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
         setLoading(false);
         return { error: null, user: userProfile };
       } else {
-        // This shouldn't happen but handle it just in case
         console.error("No user profile found after login");
         toast({
           title: "Erro ao carregar perfil",
@@ -273,24 +271,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
       // Give some time for the trigger to create the user profile
       setTimeout(async () => {
-        // Fetch user profile after signup
-        const { data: userData, error: userError } = await supabase
-          .from('app_users')
-          .select('*')
-          .eq('auth_id', data.user?.id)
-          .maybeSingle();
-          
-        if (userData) {
-          const userProfile: User = {
-            id: userData.id,
-            name: userData.name,
-            email: userData.email,
-            role: userData.role,
-            avatar: '',
-            isActive: true,
-            createdAt: userData.created_at,
-          };
-          
+        // Fetch user profile after signup using our safe method
+        const userProfile = await fetchUserProfile(data.user!.id);
+        
+        if (userProfile) {
           setUser(userProfile);
         } else {
           console.log("No user profile found after signup, creating one");

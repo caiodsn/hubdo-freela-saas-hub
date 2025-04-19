@@ -31,22 +31,17 @@ export const login = async (email: string, password: string): Promise<User> => {
 
     console.log("User authenticated successfully:", data.user);
 
-    // Get user role and information from the app_users table
-    let userData = null;
-    const { data: appUser, error: userError } = await supabase
-      .from('app_users')
-      .select('*')
-      .eq('email', data.user.email)
-      .maybeSingle();
-
-    if (userError) {
-      console.error("User data fetch error:", userError);
-      throw new Error(userError.message);
+    // Get app user ID using our RPC function to avoid recursion
+    const { data: appUserId, error: idError } = await supabase
+      .rpc('get_app_user_id_from_auth_id', { user_auth_id: data.user.id });
+    
+    if (idError) {
+      console.error("Error getting app user ID:", idError);
+      throw new Error(idError.message);
     }
     
-    if (!appUser) {
-      // If user doesn't exist in app_users table, create it
-      console.log('User not found in app_users, creating profile...');
+    if (!appUserId) {
+      console.log('User not found, creating profile...');
       
       // Create a default user profile
       const { data: newUser, error: createError } = await supabase
@@ -65,9 +60,37 @@ export const login = async (email: string, password: string): Promise<User> => {
         throw new Error(createError.message);
       }
       
-      userData = newUser;
-    } else {
-      userData = appUser;
+      const user: User = {
+        id: newUser.id,
+        name: newUser.name,
+        email: newUser.email,
+        role: newUser.role,
+        avatar: '',
+        isActive: true,
+        createdAt: newUser.created_at,
+      };
+
+      // Store user data and session
+      localStorage.setItem(USER_KEY, JSON.stringify(user));
+      localStorage.setItem(TOKEN_KEY, data.session?.access_token || '');
+
+      return user;
+    }
+    
+    // Now fetch the user data using the app_user_id directly
+    const { data: userData, error: userError } = await supabase
+      .from('app_users')
+      .select('*')
+      .eq('id', appUserId)
+      .maybeSingle();
+      
+    if (userError) {
+      console.error("User data fetch error:", userError);
+      throw new Error(userError.message);
+    }
+    
+    if (!userData) {
+      throw new Error('Perfil de usuário não encontrado');
     }
 
     const user: User = {
@@ -130,21 +153,19 @@ export const register = async (
     // Wait for the trigger to create the user in app_users
     await new Promise(resolve => setTimeout(resolve, 1000));
     
-    // Get user info from app_users (should be created by trigger)
-    const { data: userData, error: userError } = await supabase
-      .from('app_users')
-      .select('*')
-      .eq('auth_id', data.user.id)
-      .maybeSingle();
-
-    if (userError) {
-      console.error("User data fetch error:", userError);
-      throw new Error(userError.message);
+    // Get app user ID using our RPC function to avoid recursion
+    const { data: appUserId, error: idError } = await supabase
+      .rpc('get_app_user_id_from_auth_id', { user_auth_id: data.user.id });
+    
+    if (idError) {
+      console.error("Error getting app user ID:", idError);
+      throw new Error(idError.message);
     }
-
-    // If the user was not created by the trigger, create it manually
+    
     let finalUserData = null;
-    if (!userData) {
+    
+    // If the user was not created by the trigger, create it manually
+    if (!appUserId) {
       console.log('User not found in app_users, creating profile manually...');
       
       const { data: newUser, error: createError } = await supabase
@@ -165,7 +186,23 @@ export const register = async (
       
       finalUserData = newUser;
     } else {
+      // Now fetch the user data using the app_user_id directly
+      const { data: userData, error: userError } = await supabase
+        .from('app_users')
+        .select('*')
+        .eq('id', appUserId)
+        .maybeSingle();
+        
+      if (userError) {
+        console.error("User data fetch error:", userError);
+        throw new Error(userError.message);
+      }
+      
       finalUserData = userData;
+    }
+
+    if (!finalUserData) {
+      throw new Error('Falha ao recuperar perfil de usuário');
     }
 
     const user: User = {
