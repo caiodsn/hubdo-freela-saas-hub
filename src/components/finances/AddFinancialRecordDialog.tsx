@@ -20,8 +20,8 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { Calendar as CalendarIcon } from 'lucide-react';
-import { createFinancialRecord } from '@/helpers/mockData';
 import { supabase } from '@/integrations/supabase/client';
+import { Tables } from "@/integrations/supabase/types";
 
 interface AddFinancialRecordDialogProps {
   open: boolean;
@@ -64,21 +64,21 @@ export function AddFinancialRecordDialog({ open, onOpenChange }: AddFinancialRec
     }
 
     try {
-      // In a real app this would be an API call to Supabase
+      // Create new record with proper type handling
       const newRecord = {
         type: formData.type,
         amount: parseFloat(formData.amount),
         description: formData.description,
-        category: formData.category,
-        date: date?.toISOString() || new Date().toISOString(),
+        category: formData.category as Tables<"financial_records">["category"],
+        date: date?.toISOString().split('T')[0] || new Date().toISOString().split('T')[0],
         is_recurring: formData.isRecurring,
-        recurrence_type: formData.isRecurring ? formData.recurrenceType : undefined
+        recurrence_type: formData.isRecurring ? formData.recurrenceType : null
       };
 
-      // Use Supabase to create a new record
+      // Use Supabase to create a new record - we don't need to specify user_id as RLS will handle it
       const { data, error } = await supabase
         .from('financial_records')
-        .insert([newRecord]);
+        .insert(newRecord);
       
       if (error) throw error;
 

@@ -10,8 +10,17 @@ interface FinancialSummaryProps {
 export function FinancialSummary({ dateRange }: FinancialSummaryProps) {
   const { financialRecords, loading, error } = useFinancialData(dateRange);
 
+  // Define interface for the summary object
+  interface FinancialSummary {
+    totalIncome: number;
+    totalExpenses: number;
+    balance: number;
+    incomeCount: number;
+    expenseCount: number;
+  }
+
   // Calculate financial summaries
-  const calculateSummary = () => {
+  const calculateSummary = (): FinancialSummary => {
     if (!financialRecords?.length) return {
       totalIncome: 0,
       totalExpenses: 0,
@@ -34,7 +43,7 @@ export function FinancialSummary({ dateRange }: FinancialSummaryProps) {
 
         return acc;
       },
-      { totalIncome: 0, totalExpenses: 0, incomeCount: 0, expenseCount: 0 }
+      { totalIncome: 0, totalExpenses: 0, incomeCount: 0, expenseCount: 0, balance: 0 }
     );
 
     summary.balance = summary.totalIncome - summary.totalExpenses;
