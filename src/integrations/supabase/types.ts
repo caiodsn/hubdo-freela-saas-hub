@@ -248,6 +248,48 @@ export type Database = {
           },
         ]
       }
+      financial_records: {
+        Row: {
+          amount: number
+          category: Database["public"]["Enums"]["financial_category"]
+          created_at: string
+          date: string
+          description: string | null
+          id: string
+          is_recurring: boolean
+          recurrence_type: string | null
+          type: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          category: Database["public"]["Enums"]["financial_category"]
+          created_at?: string
+          date?: string
+          description?: string | null
+          id?: string
+          is_recurring?: boolean
+          recurrence_type?: string | null
+          type: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          category?: Database["public"]["Enums"]["financial_category"]
+          created_at?: string
+          date?: string
+          description?: string | null
+          id?: string
+          is_recurring?: boolean
+          recurrence_type?: string | null
+          type?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       services: {
         Row: {
           created_at: string
@@ -290,6 +332,42 @@ export type Database = {
           type?: Database["public"]["Enums"]["service_type"]
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      tax_configurations: {
+        Row: {
+          applies_to: string
+          created_at: string
+          id: string
+          is_active: boolean
+          name: string
+          type: string
+          updated_at: string
+          user_id: string
+          value: number
+        }
+        Insert: {
+          applies_to: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name: string
+          type: string
+          updated_at?: string
+          user_id: string
+          value: number
+        }
+        Update: {
+          applies_to?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name?: string
+          type?: string
+          updated_at?: string
+          user_id?: string
+          value?: number
         }
         Relationships: []
       }
@@ -364,6 +442,21 @@ export type Database = {
     }
     Enums: {
       client_type: "individual" | "business"
+      financial_category:
+        | "salary"
+        | "freelance"
+        | "investments"
+        | "other_income"
+        | "rent"
+        | "utilities"
+        | "food"
+        | "transportation"
+        | "entertainment"
+        | "health"
+        | "education"
+        | "taxes"
+        | "subscriptions"
+        | "other_expense"
       recurrence_period: "daily" | "weekly" | "monthly" | "quarterly" | "yearly"
       service_type: "hourly" | "one_time" | "recurring"
       user_role: "subscriber" | "admin" | "limited_access" | "admin_staff"
@@ -483,6 +576,22 @@ export const Constants = {
   public: {
     Enums: {
       client_type: ["individual", "business"],
+      financial_category: [
+        "salary",
+        "freelance",
+        "investments",
+        "other_income",
+        "rent",
+        "utilities",
+        "food",
+        "transportation",
+        "entertainment",
+        "health",
+        "education",
+        "taxes",
+        "subscriptions",
+        "other_expense",
+      ],
       recurrence_period: ["daily", "weekly", "monthly", "quarterly", "yearly"],
       service_type: ["hourly", "one_time", "recurring"],
       user_role: ["subscriber", "admin", "limited_access", "admin_staff"],
