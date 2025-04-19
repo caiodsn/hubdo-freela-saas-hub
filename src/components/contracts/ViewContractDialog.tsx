@@ -3,12 +3,32 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
 import { FileText } from 'lucide-react';
-import { Contract } from '@/types/contracts';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
+// Define the contract interface to match database structure
+interface DBContract {
+  id: string;
+  title: string;
+  client_id: string;
+  user_id: string;
+  service_id?: string;
+  start_date: string;
+  end_date?: string;
+  value: number;
+  installments?: number;
+  payment_method?: string;
+  payment_terms?: string;
+  status: 'draft' | 'active' | 'completed' | 'canceled';
+  content: string;
+  created_at: string;
+  updated_at: string;
+  type: 'custom' | 'template';
+  template_id?: string;
+}
+
 interface ViewContractDialogProps {
-  contract: Contract;
+  contract: DBContract;
   open: boolean;
   onClose: () => void;
 }

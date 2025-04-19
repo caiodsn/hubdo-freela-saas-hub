@@ -2,7 +2,6 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery } from '@tanstack/react-query';
-import { Service } from '@/types';
 import { Card, CardContent } from '@/components/ui/card';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
@@ -14,6 +13,22 @@ import { Skeleton } from '@/components/ui/skeleton';
 interface ServiceSelectionStepProps {
   formData: any;
   updateFormData: (data: Partial<any>) => void;
+}
+
+// Define a proper interface that matches the database structure
+interface DBService {
+  id: string;
+  name: string;
+  description?: string;
+  price: number;
+  user_id: string;
+  created_at: string;
+  type: 'hourly' | 'one_time' | 'recurring';
+  hourly_rate?: number;
+  duration?: string;
+  deadline?: string;
+  recurrence?: 'daily' | 'weekly' | 'monthly' | 'quarterly' | 'yearly';
+  updated_at: string;
 }
 
 export function ServiceSelectionStep({ formData, updateFormData }: ServiceSelectionStepProps) {
@@ -32,17 +47,17 @@ export function ServiceSelectionStep({ formData, updateFormData }: ServiceSelect
         const { data, error } = await supabase
           .from('services')
           .select('*')
-          .eq('userId', session.user.id)
-          .order('createdAt', { ascending: false });
+          .eq('user_id', session.user.id)
+          .order('created_at', { ascending: false });
         
         if (error) {
           throw error;
         }
         
-        return data || [];
+        return data || [] as DBService[];
       } catch (error) {
         console.error('Erro ao carregar serviços:', error);
-        return [];
+        return [] as DBService[];
       }
     }
   });
@@ -57,7 +72,7 @@ export function ServiceSelectionStep({ formData, updateFormData }: ServiceSelect
     }
   }, [services, formData.service_id, updateFormData]);
 
-  const filteredServices = services?.filter((service: Service) => {
+  const filteredServices = services?.filter((service: DBService) => {
     if (!searchTerm) return true;
     return service.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
            service.description?.toLowerCase().includes(searchTerm.toLowerCase());
@@ -143,7 +158,7 @@ export function ServiceSelectionStep({ formData, updateFormData }: ServiceSelect
         <RadioGroup 
           value={formData.service_id} 
           onValueChange={(value) => {
-            const selectedService = services.find((s: Service) => s.id === value);
+            const selectedService = services.find((s: DBService) => s.id === value);
             updateFormData({ 
               service_id: value,
               value: selectedService ? selectedService.price : 0
@@ -151,7 +166,7 @@ export function ServiceSelectionStep({ formData, updateFormData }: ServiceSelect
           }}
           className="space-y-3"
         >
-          {filteredServices.map((service: Service) => (
+          {filteredServices.map((service: DBService) => (
             <Card
               key={service.id}
               className={`border transition-colors ${formData.service_id === service.id ? 'border-primary bg-primary/5' : ''}`}

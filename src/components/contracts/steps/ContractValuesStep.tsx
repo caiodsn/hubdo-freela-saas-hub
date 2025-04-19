@@ -82,10 +82,10 @@ export function ContractValuesStep({ formData, updateFormData }: ContractValuesS
             <Label htmlFor="start-date">Data de Início</Label>
             <div className="mt-1.5">
               <DatePicker
-                id="start-date"
                 date={startDate}
                 onSelect={handleStartDateChange}
                 className="w-full"
+                placeholder="Data de início"
               />
             </div>
           </div>
@@ -94,12 +94,12 @@ export function ContractValuesStep({ formData, updateFormData }: ContractValuesS
             <Label htmlFor="end-date">Data de Término (opcional)</Label>
             <div className="mt-1.5">
               <DatePicker
-                id="end-date"
                 date={endDate}
                 onSelect={handleEndDateChange}
                 className="w-full"
                 disabled={!startDate}
                 fromDate={startDate}
+                placeholder="Data de término"
               />
             </div>
           </div>

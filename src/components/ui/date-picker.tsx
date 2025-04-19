@@ -19,6 +19,7 @@ interface DatePickerProps {
   toDate?: Date;
   disabled?: boolean;
   className?: string;
+  placeholder?: string;
 }
 
 export function DatePicker({ 
@@ -27,7 +28,8 @@ export function DatePicker({
   className,
   fromDate,
   toDate,
-  disabled
+  disabled,
+  placeholder = "Selecione uma data"
 }: DatePickerProps) {
   const [open, setOpen] = React.useState(false);
 
@@ -36,7 +38,6 @@ export function DatePicker({
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button
-            id="date"
             variant={"outline"}
             className={cn(
               "w-full justify-start text-left font-normal",
@@ -46,7 +47,7 @@ export function DatePicker({
             disabled={disabled}
           >
             <CalendarIcon className="mr-2 h-4 w-4" />
-            {date ? format(date, "PP", { locale: ptBR }) : <span>Selecione uma data</span>}
+            {date ? format(date, "PP", { locale: ptBR }) : <span>{placeholder}</span>}
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-auto p-0" align="start">
@@ -60,6 +61,7 @@ export function DatePicker({
             fromDate={fromDate}
             toDate={toDate}
             initialFocus
+            className="pointer-events-auto"
           />
         </PopoverContent>
       </Popover>

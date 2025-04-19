@@ -19,20 +19,40 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Contract } from '@/types/contracts';
 import { ViewContractDialog } from './ViewContractDialog';
 import { EditContractDialog } from './EditContractDialog';
 import { DeleteContractDialog } from './DeleteContractDialog';
 
+// Define the contract interface to match database structure
+interface DBContract {
+  id: string;
+  title: string;
+  client_id: string;
+  user_id: string;
+  service_id?: string;
+  start_date: string;
+  end_date?: string;
+  value: number;
+  installments?: number;
+  payment_method?: string;
+  payment_terms?: string;
+  status: 'draft' | 'active' | 'completed' | 'canceled';
+  content: string;
+  created_at: string;
+  updated_at: string;
+  type: 'custom' | 'template';
+  template_id?: string;
+}
+
 interface ContractsTableProps {
-  contracts: Contract[];
+  contracts: DBContract[];
   onRefresh: () => void;
 }
 
 export function ContractsTable({ contracts, onRefresh }: ContractsTableProps) {
-  const [viewContract, setViewContract] = useState<Contract | null>(null);
-  const [editContract, setEditContract] = useState<Contract | null>(null);
-  const [deleteContract, setDeleteContract] = useState<Contract | null>(null);
+  const [viewContract, setViewContract] = useState<DBContract | null>(null);
+  const [editContract, setEditContract] = useState<DBContract | null>(null);
+  const [deleteContract, setDeleteContract] = useState<DBContract | null>(null);
   
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -67,7 +87,7 @@ export function ContractsTable({ contracts, onRefresh }: ContractsTableProps) {
     );
   }
 
-  const handleExportToPdf = (contract: Contract) => {
+  const handleExportToPdf = (contract: DBContract) => {
     // Will be implemented later
     console.log("Exporting to PDF:", contract);
     // This is a placeholder for the PDF export functionality

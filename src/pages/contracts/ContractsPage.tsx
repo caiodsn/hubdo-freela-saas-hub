@@ -11,7 +11,24 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { ContractsTable } from '@/components/contracts/ContractsTable';
 import { NewContractDialog } from '@/components/contracts/NewContractDialog';
-import { Contract } from '@/types/contracts';
+
+// Define a proper interface that matches the database structure
+interface DBContract {
+  id: string;
+  title: string;
+  client_id: string;
+  user_id: string;
+  service_id?: string;
+  start_date: string;
+  end_date?: string;
+  value: number;
+  status: 'draft' | 'active' | 'completed' | 'canceled';
+  content: string;
+  created_at: string;
+  updated_at: string;
+  type: 'custom' | 'template';
+  template_id?: string;
+}
 
 export default function ContractsPage() {
   const [open, setOpen] = useState(false);
@@ -40,7 +57,7 @@ export default function ContractsPage() {
           throw error;
         }
         
-        return data || [];
+        return data as DBContract[] || [];
       } catch (error) {
         console.error("Error loading contracts:", error);
         throw error;
@@ -66,7 +83,7 @@ export default function ContractsPage() {
     console.error("Error loading contracts:", error);
   }
 
-  const filteredContracts = contracts?.filter((contract: Contract) => 
+  const filteredContracts = contracts?.filter((contract: DBContract) => 
     contract.title.toLowerCase().includes(searchTerm.toLowerCase())
   ) || [];
 
