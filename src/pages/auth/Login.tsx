@@ -1,5 +1,6 @@
+
 import { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -12,6 +13,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 export default function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { toast } = useToast();
   const [showPassword, setShowPassword] = useState(false);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
@@ -27,12 +29,14 @@ export default function Login() {
       const { data } = await supabase.auth.getSession();
       
       if (data.session) {
-        navigate("/welcome");
+        // Redirect to the location they were trying to access or to welcome
+        const from = location.state?.from || "/welcome";
+        navigate(from);
       }
     };
     
     checkSession();
-  }, [navigate]);
+  }, [navigate, location]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value, type, checked } = e.target;
@@ -67,15 +71,23 @@ export default function Login() {
         description: `Bem-vindo de volta, ${user.name}!`,
       });
       
-      navigate("/welcome");
+      // Redirect to the location they were trying to access or to welcome
+      const from = location.state?.from || "/welcome";
+      navigate(from);
     } catch (error: any) {
       console.error("Login failed:", error);
       
-      setLoginError(error.message || "Credenciais inválidas. Por favor, tente novamente.");
+      // Formate a mensagem de erro para ser mais amigável
+      let errorMessage = error.message;
+      if (errorMessage.includes("Invalid login credentials")) {
+        errorMessage = "Credenciais inválidas. Por favor, verifique seu email e senha.";
+      }
+      
+      setLoginError(errorMessage);
       
       toast({
         title: "Erro ao fazer login",
-        description: error.message || "Credenciais inválidas. Por favor, tente novamente.",
+        description: errorMessage,
         variant: "destructive"
       });
     } finally {
@@ -85,6 +97,36 @@ export default function Login() {
 
   const togglePasswordVisibility = () => {
     setShowPassword(!showPassword);
+  };
+
+  const createTestUsers = async () => {
+    const { createExampleAuthUsers } = await import('@/seedData');
+    
+    try {
+      setIsLoggingIn(true);
+      const result = await createExampleAuthUsers();
+      if (result.success) {
+        toast({
+          title: "Usuários de teste criados",
+          description: "Agora você pode fazer login com admin@hubdofreela.com ou subscriber@hubdofreela.com (senha: password123)",
+        });
+      } else {
+        toast({
+          title: "Erro ao criar usuários de teste",
+          description: "Verifique o console para mais detalhes",
+          variant: "destructive"
+        });
+      }
+    } catch (error) {
+      console.error("Error creating test users:", error);
+      toast({
+        title: "Erro ao criar usuários de teste",
+        description: "Verifique o console para mais detalhes",
+        variant: "destructive"
+      });
+    } finally {
+      setIsLoggingIn(false);
+    }
   };
 
   return (
@@ -174,6 +216,16 @@ export default function Login() {
                 <p>Credenciais padrão:</p>
                 <p>Admin: admin@hubdofreela.com / password123</p>
                 <p>Usuário: subscriber@hubdofreela.com / password123</p>
+                <Button 
+                  type="button" 
+                  variant="outline" 
+                  size="sm" 
+                  className="mt-2 text-xs h-7 w-full"
+                  onClick={createTestUsers}
+                  disabled={isLoggingIn}
+                >
+                  Criar usuários de teste
+                </Button>
               </div>
             </CardContent>
             <CardFooter className="flex flex-col space-y-4">

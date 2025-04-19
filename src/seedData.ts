@@ -62,34 +62,56 @@ export const createExampleAuthUsers = async () => {
   try {
     const password = 'password123'; // Simple password for examples
     
+    console.log("Creating test users...");
+    
     // Clear any existing test users first
     try {
       // Find users by email and delete them
-      const { data: existingAdmin } = await supabase
+      const { data: existingAdminEmail } = await supabase
         .from('app_users')
-        .select('auth_id')
+        .select('email')
         .eq('email', 'admin@hubdofreela.com')
-        .maybeSingle();
+        .single();
         
-      const { data: existingSubscriber } = await supabase
+      const { data: existingSubscriberEmail } = await supabase
         .from('app_users')
-        .select('auth_id')
+        .select('email')
         .eq('email', 'subscriber@hubdofreela.com')
-        .maybeSingle();
+        .single();
         
-      if (existingAdmin?.auth_id) {
-        await supabase.auth.admin.deleteUser(existingAdmin.auth_id);
+      if (existingAdminEmail) {
+        console.log("Removing existing admin user");
+        // Find auth user by email
+        const { data: authUsers } = await supabase.auth.admin.listUsers();
+        const adminUser = authUsers?.users.find(u => u.email === 'admin@hubdofreela.com');
+        
+        if (adminUser?.id) {
+          await supabase.auth.admin.deleteUser(adminUser.id);
+        }
       }
       
-      if (existingSubscriber?.auth_id) {
-        await supabase.auth.admin.deleteUser(existingSubscriber.auth_id);
+      if (existingSubscriberEmail) {
+        console.log("Removing existing subscriber user");
+        // Find auth user by email
+        const { data: authUsers } = await supabase.auth.admin.listUsers();
+        const subUser = authUsers?.users.find(u => u.email === 'subscriber@hubdofreela.com');
+        
+        if (subUser?.id) {
+          await supabase.auth.admin.deleteUser(subUser.id);
+        }
       }
+      
+      // Clean up any remaining entries in app_users
+      await supabase
+        .from('app_users')
+        .delete()
+        .in('email', ['admin@hubdofreela.com', 'subscriber@hubdofreela.com']);
     } catch (e) {
       console.log("Error while cleaning old users:", e);
       // Continue with user creation even if deletion fails
     }
     
-    // Create an admin user with admin.createUser to guarantee it works
+    // Create an admin user
     const { data: adminData, error: adminError } = await supabase.auth.admin.createUser({
       email: 'admin@hubdofreela.com',
       password,
@@ -104,6 +126,8 @@ export const createExampleAuthUsers = async () => {
       throw adminError;
     }
     
+    console.log("Admin user created:", adminData?.user);
+    
     // Wait a bit for the trigger to create the user in app_users
     await new Promise(resolve => setTimeout(resolve, 1000));
     
@@ -117,12 +141,14 @@ export const createExampleAuthUsers = async () => {
         .maybeSingle();
         
       if (userData) {
+        console.log("Updating admin role for user:", userData.id);
         await supabase
           .from('app_users')
           .update({ role: 'admin' })
           .eq('id', userData.id);
       } else {
         // Create the user manually if not found
+        console.log("Creating admin user manually");
         await supabase
           .from('app_users')
           .insert({ 
@@ -134,7 +160,7 @@ export const createExampleAuthUsers = async () => {
       }
     }
     
-    // Create a subscriber user with admin.createUser
+    // Create a subscriber user
     const { data: subscriberData, error: subscriberError } = await supabase.auth.admin.createUser({
       email: 'subscriber@hubdofreela.com',
       password,
@@ -148,6 +174,8 @@ export const createExampleAuthUsers = async () => {
       console.error("Subscriber creation error:", subscriberError);
       throw subscriberError;
     }
+    
+    console.log("Subscriber user created:", subscriberData?.user);
     
     // Wait a bit for the trigger to create the user
     await new Promise(resolve => setTimeout(resolve, 1000));
@@ -163,6 +191,7 @@ export const createExampleAuthUsers = async () => {
         
       if (!userData) {
         // Create the user manually if not found
+        console.log("Creating subscriber user manually");
         await supabase
           .from('app_users')
           .insert({ 

@@ -16,16 +16,42 @@ import NotFound from "./pages/NotFound";
 import ContractsPage from "./pages/contracts/ContractsPage";
 import UsersManagementPage from "./pages/users/UsersManagementPage";
 import { isAuthenticated } from "./helpers/auth";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "./integrations/supabase/client";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: 1,
+      refetchOnWindowFocus: false
+    }
+  }
+});
 
 // Protected route component to handle authentication
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const location = useLocation();
+  const [isAuthChecked, setIsAuthChecked] = useState(false);
+  const [isAuthed, setIsAuthed] = useState(false);
   
-  if (!isAuthenticated()) {
+  useEffect(() => {
+    const checkAuth = async () => {
+      const { data } = await supabase.auth.getSession();
+      setIsAuthed(!!data.session);
+      setIsAuthChecked(true);
+    };
+    
+    checkAuth();
+  }, []);
+  
+  if (!isAuthChecked) {
+    // Show loading state or spinner while checking auth
+    return <div className="flex items-center justify-center h-screen">
+      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-primary"></div>
+    </div>;
+  }
+  
+  if (!isAuthed) {
     // Redirect to login page but preserve the intended destination
     return <Navigate to="/login" state={{ from: location.pathname }} replace />;
   }
@@ -34,25 +60,13 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
 };
 
 const App = () => {
-  // Check authentication status when the app loads and setup auth state change listener
+  // Set up auth state change listener
   useEffect(() => {
-    // Function to check authentication status
-    const checkAuth = async () => {
-      // Check if there's an active session
-      const { data } = await supabase.auth.getSession();
-      
-      if (!data.session && 
-          !window.location.pathname.includes('/login') && 
-          !window.location.pathname.includes('/register')) {
-        window.location.href = "/login";
-      }
-    };
+    console.log("Setting up auth state change listener");
     
-    // Initial check
-    checkAuth();
-    
-    // Setup listener for auth changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      console.log('Auth state changed:', event, session?.user?.email);
+      
       if (event === 'SIGNED_IN') {
         console.log('User signed in:', session?.user);
       } else if (event === 'SIGNED_OUT') {
@@ -63,6 +77,14 @@ const App = () => {
         }
       }
     });
+    
+    // Initial check
+    const checkAuth = async () => {
+      const { data } = await supabase.auth.getSession();
+      console.log("Initial session check:", data.session ? "Logged in" : "Not logged in");
+    };
+    
+    checkAuth();
     
     // Cleanup subscription
     return () => {

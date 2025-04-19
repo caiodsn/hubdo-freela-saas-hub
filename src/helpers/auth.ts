@@ -12,6 +12,8 @@ export const login = async (email: string, password: string): Promise<User> => {
     // Clear any existing session data first to ensure a clean login
     await supabase.auth.signOut();
     
+    console.log(`Attempting to login with email: ${email}`);
+    
     // Try to sign in with the provided credentials
     const { data, error } = await supabase.auth.signInWithPassword({
       email,
@@ -27,8 +29,11 @@ export const login = async (email: string, password: string): Promise<User> => {
       throw new Error('Usuário não encontrado');
     }
 
+    console.log("User authenticated successfully:", data.user);
+
     // Get user role and information from the app_users table
-    const { data: userData, error: userError } = await supabase
+    let userData = null;
+    const { data: appUser, error: userError } = await supabase
       .from('app_users')
       .select('*')
       .eq('auth_id', data.user.id)
@@ -39,8 +44,7 @@ export const login = async (email: string, password: string): Promise<User> => {
       throw new Error(userError.message);
     }
     
-    let finalUserData = userData;
-    if (!userData) {
+    if (!appUser) {
       // If user doesn't exist in app_users table, create it
       console.log('User not found in app_users, creating profile...');
       
@@ -61,17 +65,19 @@ export const login = async (email: string, password: string): Promise<User> => {
         throw new Error(createError.message);
       }
       
-      finalUserData = newUser;
+      userData = newUser;
+    } else {
+      userData = appUser;
     }
 
     const user: User = {
-      id: finalUserData.id,
-      name: finalUserData.name,
-      email: finalUserData.email,
-      role: finalUserData.role,
+      id: userData.id,
+      name: userData.name,
+      email: userData.email,
+      role: userData.role,
       avatar: '',
       isActive: true,
-      createdAt: finalUserData.created_at,
+      createdAt: userData.created_at,
     };
 
     // Store user data and session
@@ -96,6 +102,8 @@ export const register = async (
     // Clear any existing session data first
     await supabase.auth.signOut();
     
+    console.log(`Attempting to register user: ${email}`);
+    
     // Try to create a new user
     const { data, error } = await supabase.auth.signUp({
       email,
@@ -104,6 +112,7 @@ export const register = async (
         data: {
           name,
         },
+        emailRedirectTo: window.location.origin + '/welcome'
       },
     });
 
@@ -115,6 +124,11 @@ export const register = async (
     if (!data.user) {
       throw new Error('Erro ao criar usuário');
     }
+
+    console.log("User registered successfully:", data.user);
+    
+    // Wait for the trigger to create the user in app_users
+    await new Promise(resolve => setTimeout(resolve, 1000));
     
     // Get user info from app_users (should be created by trigger)
     const { data: userData, error: userError } = await supabase
@@ -129,7 +143,7 @@ export const register = async (
     }
 
     // If the user was not created by the trigger, create it manually
-    let finalUserData = userData;
+    let finalUserData = null;
     if (!userData) {
       console.log('User not found in app_users, creating profile manually...');
       
@@ -150,6 +164,8 @@ export const register = async (
       }
       
       finalUserData = newUser;
+    } else {
+      finalUserData = userData;
     }
 
     const user: User = {
