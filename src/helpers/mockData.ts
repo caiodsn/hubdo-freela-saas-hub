@@ -1,4 +1,3 @@
-
 // Mock data for the application
 // In a real app, this would be replaced with API calls
 
@@ -57,6 +56,7 @@ export const mockServices: Service[] = [
     price: 1500,
     userId: "1",
     createdAt: "2023-01-05T10:00:00Z",
+    type: "one_time"
   },
   {
     id: "2",
@@ -65,6 +65,7 @@ export const mockServices: Service[] = [
     price: 5000,
     userId: "1",
     createdAt: "2023-01-10T10:00:00Z",
+    type: "one_time"
   },
   {
     id: "3",
@@ -73,6 +74,8 @@ export const mockServices: Service[] = [
     price: 2000,
     userId: "1",
     createdAt: "2023-02-01T10:00:00Z",
+    type: "recurring",
+    recurrence: "monthly"
   },
 ];
 
@@ -303,6 +306,11 @@ export const createService = (data: Partial<Service>): Service => {
     price: data.price || 0,
     userId: "1",
     createdAt: new Date().toISOString(),
+    type: data.type || "one_time",
+    hourly_rate: data.hourly_rate,
+    duration: data.duration,
+    deadline: data.deadline,
+    recurrence: data.recurrence
   };
 
   return newService;

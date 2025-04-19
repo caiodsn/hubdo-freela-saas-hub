@@ -1,4 +1,3 @@
-
 // Types for the application
 
 // User Types
@@ -13,7 +12,7 @@ export interface User {
   createdAt: string;
 }
 
-// Client Types
+// Client Types 
 export interface Client {
   id: string;
   name: string;

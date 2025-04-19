@@ -11,6 +11,7 @@ import Welcome from "./pages/auth/Welcome";
 import Dashboard from "./pages/Dashboard";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import ClientsPage from "./pages/clients/ClientsPage";
+import ServicesPage from "./pages/services/ServicesPage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -32,7 +33,7 @@ const App = () => (
           <Route path="/" element={<MainLayout />}>
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/clients" element={<ClientsPage />} />
-            <Route path="/services" element={<Dashboard />} /> {/* Placeholders - will be implemented later */}
+            <Route path="/services" element={<ServicesPage />} /> {/* Serviços agora usa o componente ServicesPage */}
             <Route path="/contracts" element={<Dashboard />} />
             <Route path="/proposals" element={<Dashboard />} />
             <Route path="/finances" element={<Dashboard />} />
