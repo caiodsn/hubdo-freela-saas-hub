@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -34,6 +35,28 @@ const formSchema = z.object({
 interface IndividualClientFormProps {
   onSuccess: () => void;
 }
+
+// Define the Step type that was missing
+type Step = 'personal' | 'contact' | 'social';
+
+// Redefine the STEPS object that was also missing
+const STEPS = {
+  personal: {
+    title: 'Dados Pessoais',
+    description: 'Preencha os dados básicos do cliente',
+    fields: ['first_name', 'last_name', 'cpf'],
+  },
+  contact: {
+    title: 'Contato',
+    description: 'Informações de contato e endereço',
+    fields: ['email', 'phone', 'address'],
+  },
+  social: {
+    title: 'Redes Sociais e Acesso',
+    description: 'Configure as redes sociais e dados de login',
+    fields: ['instagram', 'facebook', 'tiktok', 'password'],
+  },
+};
 
 export const IndividualClientForm: React.FC<IndividualClientFormProps> = ({ onSuccess }) => {
   const [currentStep, setCurrentStep] = useState<Step>('personal');
