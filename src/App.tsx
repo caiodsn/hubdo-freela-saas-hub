@@ -1,8 +1,9 @@
+
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { MainLayout } from "./components/layout/MainLayout";
 import Login from "./pages/auth/Login";
 import Register from "./pages/auth/Register";
@@ -13,8 +14,18 @@ import ClientsPage from "./pages/clients/ClientsPage";
 import ServicesPage from "./pages/services/ServicesPage";
 import NotFound from "./pages/NotFound";
 import ContractsPage from "./pages/contracts/ContractsPage";
+import UsersManagementPage from "./pages/users/UsersManagementPage";
+import { isAuthenticated } from "./helpers/auth";
 
 const queryClient = new QueryClient();
+
+// Protected route component to handle authentication
+const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
+  if (!isAuthenticated()) {
+    return <Navigate to="/login" replace />;
+  }
+  return <>{children}</>;
+};
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -30,7 +41,11 @@ const App = () => (
           <Route path="/welcome" element={<Welcome />} />
           
           {/* App Routes - Protected with MainLayout */}
-          <Route path="/" element={<MainLayout />}>
+          <Route path="/" element={
+            <ProtectedRoute>
+              <MainLayout />
+            </ProtectedRoute>
+          }>
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/clients" element={<ClientsPage />} />
             <Route path="/services" element={<ServicesPage />} />
@@ -38,6 +53,7 @@ const App = () => (
             <Route path="/proposals" element={<Dashboard />} />
             <Route path="/finances" element={<Dashboard />} />
             <Route path="/business-data" element={<Dashboard />} />
+            <Route path="/users" element={<UsersManagementPage />} />
             
             {/* Admin Routes */}
             <Route path="/admin" element={<AdminDashboard />} />

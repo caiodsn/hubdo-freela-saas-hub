@@ -1,3 +1,4 @@
+
 // Types for the application
 
 // User Types
@@ -5,7 +6,7 @@ export interface User {
   id: string;
   name: string;
   email: string;
-  role: 'admin' | 'user';
+  role: 'subscriber' | 'admin' | 'limited_access' | 'admin_staff';
   avatar?: string;
   planId?: string;
   isActive: boolean;

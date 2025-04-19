@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { ClientsTable } from '@/components/clients/ClientsTable';
 import { ClientFormDialog } from '@/components/clients/ClientFormDialog';
@@ -9,7 +10,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent } from '@/components/ui/card';
-import { createExampleUsers } from '@/seedData';
+import { createExampleUsers, createExampleAuthUsers } from '@/seedData';
 
 export default function ClientsPage() {
   const [open, setOpen] = useState(false);
@@ -45,14 +46,30 @@ export default function ClientsPage() {
     const result = await createExampleUsers();
     if (result.success) {
       toast({
-        title: "Usuários exemplo criados",
-        description: "Os usuários exemplo foram criados com sucesso!",
+        title: "Clientes exemplo criados",
+        description: "Os clientes exemplo foram criados com sucesso!",
       });
       refetch();
     } else {
       toast({
+        title: "Erro ao criar clientes",
+        description: "Não foi possível criar os clientes exemplo.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleCreateAuthUsers = async () => {
+    const result = await createExampleAuthUsers();
+    if (result.success) {
+      toast({
+        title: "Usuários de autenticação criados",
+        description: "Os usuários de exemplo foram criados com sucesso! Verifique o console para detalhes.",
+      });
+    } else {
+      toast({
         title: "Erro ao criar usuários",
-        description: "Não foi possível criar os usuários exemplo.",
+        description: "Não foi possível criar os usuários de exemplo.",
         variant: "destructive",
       });
     }
@@ -74,7 +91,7 @@ export default function ClientsPage() {
     <div className="space-y-8">
       <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4">
         <h1 className="text-3xl font-bold tracking-tight">Clientes</h1>
-        <div className="flex gap-4">
+        <div className="flex flex-wrap gap-4">
           <Button 
             variant="outline" 
             onClick={handleCreateExamples}
@@ -82,7 +99,16 @@ export default function ClientsPage() {
             className="shadow-sm"
           >
             <Users className="h-5 w-5 mr-2" />
-            Criar Exemplos
+            Criar Clientes Exemplo
+          </Button>
+          <Button 
+            variant="outline" 
+            onClick={handleCreateAuthUsers}
+            size="lg"
+            className="shadow-sm"
+          >
+            <Users className="h-5 w-5 mr-2" />
+            Criar Usuários Exemplo
           </Button>
           <Button onClick={() => setOpen(true)} size="lg" className="shadow-md">
             <Plus className="h-5 w-5 mr-2" />
