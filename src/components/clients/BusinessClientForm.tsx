@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -93,22 +92,28 @@ export const BusinessClientForm: React.FC<BusinessClientFormProps> = ({ onSucces
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     // Only proceed with submission if we're on the final step
     if (currentStep !== 'social') {
+      console.log('Not on final step, skipping submission');
       return;
     }
+    
+    console.log('Final step reached, proceeding with client creation');
     
     try {
       // Get the current authenticated user's session
       const { data: { session }, error: sessionError } = await supabase.auth.getSession();
       
       if (sessionError) {
+        console.error('Session error:', sessionError);
         throw new Error('Erro ao obter sessão do usuário');
       }
       
       if (!session?.user?.id) {
+        console.error('No user ID found in session');
         throw new Error('Usuário não está autenticado');
       }
       
       const userId = session.user.id;
+      console.log('Creating business client for user ID:', userId);
       
       const { error } = await supabase.from('clients').insert({
         user_id: userId,
@@ -135,6 +140,7 @@ export const BusinessClientForm: React.FC<BusinessClientFormProps> = ({ onSucces
         throw error;
       }
       
+      console.log('Business client created successfully');
       onSuccess();
     } catch (error) {
       console.error("Error adding client:", error);
@@ -152,9 +158,27 @@ export const BusinessClientForm: React.FC<BusinessClientFormProps> = ({ onSucces
     const result = await form.trigger(fields);
     if (!result) return;
 
-    if (currentStep === 'company') setCurrentStep('contact');
-    else if (currentStep === 'contact') setCurrentStep('additional');
-    else if (currentStep === 'additional') setCurrentStep('social');
+    if (currentStep === 'company') {
+      setCurrentStep('contact');
+      // Reset contact fields
+      form.setValue('email', '');
+      form.setValue('phone', '');
+      form.setValue('address', '');
+    } else if (currentStep === 'contact') {
+      setCurrentStep('additional');
+      // Reset additional fields
+      form.setValue('partner_name', '');
+      form.setValue('partner_cpf', '');
+      form.setValue('decision_maker_name', '');
+      form.setValue('website', '');
+    } else if (currentStep === 'additional') {
+      setCurrentStep('social');
+      // Reset social fields
+      form.setValue('instagram', '');
+      form.setValue('facebook', '');
+      form.setValue('tiktok', '');
+      // Keep password as is since we generate it
+    }
   };
 
   const handleBack = () => {
@@ -535,7 +559,11 @@ export const BusinessClientForm: React.FC<BusinessClientFormProps> = ({ onSucces
           {currentStep === 'social' ? (
             <Button type="submit" className="ml-auto">Finalizar</Button>
           ) : (
-            <Button type="button" onClick={handleNext} className="ml-auto">
+            <Button 
+              type="button" 
+              onClick={handleNext} 
+              className="ml-auto"
+            >
               Próximo
             </Button>
           )}

@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -80,22 +79,28 @@ export const IndividualClientForm: React.FC<IndividualClientFormProps> = ({ onSu
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     // Only proceed with the submission if we're on the final step
     if (currentStep !== 'social') {
+      console.log('Not on final step, skipping submission');
       return;
     }
 
+    console.log('Final step reached, proceeding with client creation');
+    
     try {
       // Get the current authenticated user's session
       const { data: { session }, error: sessionError } = await supabase.auth.getSession();
       
       if (sessionError) {
+        console.error('Session error:', sessionError);
         throw new Error('Erro ao obter sessão do usuário');
       }
       
       if (!session?.user?.id) {
+        console.error('No user ID found in session');
         throw new Error('Usuário não está autenticado');
       }
       
       const userId = session.user.id;
+      console.log('Creating individual client for user ID:', userId);
       
       const { error } = await supabase.from('clients').insert({
         user_id: userId,
@@ -118,6 +123,7 @@ export const IndividualClientForm: React.FC<IndividualClientFormProps> = ({ onSu
         throw error;
       }
       
+      console.log('Individual client created successfully');
       onSuccess();
     } catch (error) {
       console.error("Error adding client:", error);
@@ -129,16 +135,26 @@ export const IndividualClientForm: React.FC<IndividualClientFormProps> = ({ onSu
     }
   };
 
-  const currentStepFields = STEPS[currentStep].fields;
-
   const handleNext = async () => {
     const fields = STEPS[currentStep].fields as Array<keyof z.infer<typeof formSchema>>;
     
     const result = await form.trigger(fields);
     if (!result) return;
 
-    if (currentStep === 'personal') setCurrentStep('contact');
-    else if (currentStep === 'contact') setCurrentStep('social');
+    if (currentStep === 'personal') {
+      setCurrentStep('contact');
+      // Reset the contact fields to prevent field values carrying over
+      form.setValue('email', '');
+      form.setValue('phone', '');
+      form.setValue('address', '');
+    } else if (currentStep === 'contact') {
+      setCurrentStep('social');
+      // Reset the social fields to prevent field values carrying over
+      form.setValue('instagram', '');
+      form.setValue('facebook', '');
+      form.setValue('tiktok', '');
+      // Keep password as is since we generate it
+    }
   };
 
   const handleBack = () => {
@@ -421,7 +437,11 @@ export const IndividualClientForm: React.FC<IndividualClientFormProps> = ({ onSu
           {currentStep === 'social' ? (
             <Button type="submit" className="ml-auto">Finalizar</Button>
           ) : (
-            <Button type="button" onClick={handleNext} className="ml-auto">
+            <Button 
+              type="button" 
+              onClick={handleNext} 
+              className="ml-auto"
+            >
               Próximo
             </Button>
           )}
