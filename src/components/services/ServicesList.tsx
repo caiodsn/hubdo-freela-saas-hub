@@ -9,12 +9,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 import { Database } from "@/integrations/supabase/types";
 import { EditServiceDialog } from "./EditServiceDialog";
+import { Service } from "@/types";
 
 // Define service type to match the database schema
-type Service = Database["public"]["Tables"]["services"]["Row"];
+type SupabaseService = Database["public"]["Tables"]["services"]["Row"];
 
 interface ServicesListProps {
-  services: Service[];
+  services: SupabaseService[];
 }
 
 export function ServicesList({ services }: ServicesListProps) {
@@ -86,9 +87,27 @@ export function ServicesList({ services }: ServicesListProps) {
     }
   };
 
-  // Handle edit service (to be implemented)
-  const handleEditService = (service: Service) => {
-    setServiceToEdit(service);
+  // Map Supabase service to our Service type
+  const mapServiceToServiceType = (supabaseService: SupabaseService): Service => {
+    return {
+      id: supabaseService.id,
+      name: supabaseService.name,
+      description: supabaseService.description || undefined,
+      price: Number(supabaseService.price),
+      userId: supabaseService.user_id,
+      createdAt: supabaseService.created_at,
+      type: supabaseService.type,
+      hourly_rate: supabaseService.hourly_rate ? Number(supabaseService.hourly_rate) : undefined,
+      duration: supabaseService.duration || undefined,
+      deadline: supabaseService.deadline || undefined,
+      recurrence: supabaseService.recurrence || undefined,
+    };
+  };
+
+  // Handle edit service
+  const handleEditService = (service: SupabaseService) => {
+    const mappedService = mapServiceToServiceType(service);
+    setServiceToEdit(mappedService);
   };
 
   return (
@@ -126,7 +145,7 @@ export function ServicesList({ services }: ServicesListProps) {
                 <TableCell>
                   {service.type === "hourly" || service.type === "one_time" 
                     ? service.duration || "-" 
-                    : formatRecurrence(service.recurrence)}
+                    : formatRecurrence(service.recurrence || undefined)}
                 </TableCell>
                 <TableCell className="text-right">
                   <div className="flex justify-end space-x-2">

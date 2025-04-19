@@ -19,13 +19,15 @@ interface HourlyServiceFormProps {
   setForm: (form: any) => void;
   onSubmit: () => Promise<void>;
   onCancel: () => void;
+  submitLabel?: string;
 }
 
 export default function HourlyServiceForm({
   form,
   setForm,
   onSubmit,
-  onCancel
+  onCancel,
+  submitLabel = "Adicionar Serviço"
 }: HourlyServiceFormProps) {
   return (
     <div className="space-y-4">
@@ -122,7 +124,7 @@ export default function HourlyServiceForm({
           onClick={onSubmit}
           disabled={!form.name || form.hourly_rate <= 0}
         >
-          Adicionar Serviço
+          {submitLabel}
         </Button>
       </div>
     </div>

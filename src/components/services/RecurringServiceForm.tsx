@@ -23,13 +23,15 @@ interface RecurringServiceFormProps {
   }) => void;
   onSubmit: () => Promise<void>;
   onCancel: () => void;
+  submitLabel?: string;
 }
 
 export default function RecurringServiceForm({
   form,
   setForm,
   onSubmit,
-  onCancel
+  onCancel,
+  submitLabel = "Adicionar Serviço"
 }: RecurringServiceFormProps) {
   return (
     <div className="space-y-4">
@@ -96,7 +98,7 @@ export default function RecurringServiceForm({
           onClick={onSubmit}
           disabled={!form.name || form.price <= 0 || !form.recurrence}
         >
-          Adicionar Serviço
+          {submitLabel}
         </Button>
       </div>
     </div>

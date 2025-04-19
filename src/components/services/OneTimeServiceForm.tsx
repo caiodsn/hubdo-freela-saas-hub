@@ -1,4 +1,3 @@
-
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -18,13 +17,15 @@ interface OneTimeServiceFormProps {
   setForm: (form: any) => void;
   onSubmit: () => Promise<void>;
   onCancel: () => void;
+  submitLabel?: string;
 }
 
 export default function OneTimeServiceForm({
   form,
   setForm,
   onSubmit,
-  onCancel
+  onCancel,
+  submitLabel = "Adicionar Serviço"
 }: OneTimeServiceFormProps) {
   return (
     <div className="space-y-4">
@@ -118,7 +119,7 @@ export default function OneTimeServiceForm({
           onClick={onSubmit}
           disabled={!form.name || form.price <= 0}
         >
-          Adicionar Serviço
+          {submitLabel}
         </Button>
       </div>
     </div>
