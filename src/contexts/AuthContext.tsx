@@ -40,6 +40,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const fetchUserProfile = (authUserId: string) => {
     setTimeout(async () => {
       try {
+        console.log("Fetching user profile for auth ID:", authUserId);
         const { data: userData, error } = await supabase
           .from('app_users')
           .select('*')
@@ -54,6 +55,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         }
 
         if (userData) {
+          console.log("User profile found:", userData);
           const userProfile: User = {
             id: userData.id,
             name: userData.name,
@@ -66,7 +68,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
           
           setUser(userProfile);
         } else {
-          console.log("No user profile found");
+          console.log("No user profile found for auth ID:", authUserId);
           setUser(null);
         }
       } catch (error) {
@@ -80,17 +82,20 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   // Check for existing session on mount
   useEffect(() => {
+    console.log("AuthProvider: Initializing");
     setLoading(true);
 
     // First set up the auth listener
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, currentSession) => {
-        console.log("Auth state changed:", event);
+        console.log("Auth state changed:", event, currentSession?.user?.id);
         setSession(currentSession);
         
         if (event === 'SIGNED_IN' && currentSession) {
+          console.log("User signed in, fetching profile");
           fetchUserProfile(currentSession.user.id);
         } else if (event === 'SIGNED_OUT') {
+          console.log("User signed out");
           setUser(null);
           setLoading(false);
         }
@@ -100,12 +105,15 @@ export function AuthProvider({ children }: AuthProviderProps) {
     // Then check for existing session
     const checkSession = async () => {
       try {
+        console.log("Checking for existing session");
         const { data: { session: currentSession } } = await supabase.auth.getSession();
         setSession(currentSession);
         
         if (currentSession?.user) {
+          console.log("Found existing session, fetching profile");
           fetchUserProfile(currentSession.user.id);
         } else {
+          console.log("No existing session found");
           setUser(null);
           setLoading(false);
         }
@@ -127,6 +135,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const signIn = async (email: string, password: string) => {
     try {
       console.log(`Attempting sign in for ${email}`);
+      setLoading(true);
       
       const { data, error } = await supabase.auth.signInWithPassword({
         email,
@@ -140,8 +149,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
           description: error.message,
           variant: "destructive"
         });
+        setLoading(false);
         return { error, user: null };
       }
+
+      console.log("Sign in successful:", data);
 
       if (!data.user || !data.session) {
         const err = new Error('Usuário não encontrado');
@@ -150,6 +162,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
           description: "Usuário não encontrado",
           variant: "destructive"
         });
+        setLoading(false);
         return { error: err, user: null };
       }
 
@@ -168,6 +181,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         description: error.message || "Ocorreu um erro inesperado",
         variant: "destructive"
       });
+      setLoading(false);
       return { error, user: null };
     }
   };
@@ -175,6 +189,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   // Sign up function
   const signUp = async (name: string, email: string, password: string) => {
     try {
+      setLoading(true);
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
@@ -192,6 +207,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
           description: error.message,
           variant: "destructive"
         });
+        setLoading(false);
         return { error, user: null };
       }
 
@@ -202,6 +218,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
           description: "Falha na criação do usuário",
           variant: "destructive"
         });
+        setLoading(false);
         return { error: err, user: null };
       }
 
@@ -220,6 +237,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         description: error.message || "Ocorreu um erro inesperado",
         variant: "destructive"
       });
+      setLoading(false);
       return { error, user: null };
     }
   };
@@ -227,6 +245,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   // Sign out function
   const signOut = async () => {
     try {
+      console.log("Signing out");
       await supabase.auth.signOut();
       setUser(null);
       setSession(null);
@@ -241,6 +260,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
         description: error.message || "Ocorreu um erro inesperado",
         variant: "destructive"
       });
+    } finally {
+      setLoading(false);
     }
   };
 

@@ -1,22 +1,18 @@
 
 import { useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { EyeIcon, EyeOffIcon, LogInIcon, AlertCircle } from "lucide-react";
+import { EyeIcon, EyeOffIcon, LogInIcon, AlertCircle, Loader2 } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useAuth } from "@/contexts/AuthContext";
 import { useAuthRedirect } from "@/hooks/useAuthRedirect";
-import { useToast } from "@/hooks/use-toast";
 import { seedData } from "@/seedData";
 
 export default function Login() {
   const { signIn } = useAuth();
-  const navigate = useNavigate();
-  const location = useLocation();
-  const { toast } = useToast();
   const [showPassword, setShowPassword] = useState(false);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
@@ -60,7 +56,7 @@ export default function Login() {
         throw error;
       }
 
-      console.log("Login successful, redirecting...");
+      console.log("Login successful");
       
       // Redirect will be handled by useAuthRedirect hook
       
@@ -81,20 +77,18 @@ export default function Login() {
     setIsCreatingUsers(true);
     
     try {
-      await seedData.createExampleAuthUsers();
+      const result = await seedData.createExampleAuthUsers();
       
-      toast({
-        title: "Usuários de teste criados",
-        description: "Agora você pode fazer login com admin@hubdofreela.com ou subscriber@hubdofreela.com (senha: password123)",
-      });
+      if (!result.success) {
+        throw new Error("Failed to create test users");
+      }
+      
+      setLoginError(null);
+      alert("Usuários de teste criados com sucesso! Você pode fazer login com admin@hubdofreela.com ou subscriber@hubdofreela.com (senha: password123)");
       
     } catch (error: any) {
       console.error("Error creating test users:", error);
-      toast({
-        title: "Erro ao criar usuários de teste",
-        description: error.message || "Verifique o console para mais detalhes",
-        variant: "destructive"
-      });
+      setLoginError("Erro ao criar usuários de teste: " + (error.message || "Erro desconhecido"));
     } finally {
       setIsCreatingUsers(false);
     }
@@ -132,6 +126,7 @@ export default function Login() {
                   onChange={handleChange}
                   required
                   autoComplete="email"
+                  className="border-gray-300"
                 />
               </div>
               <div className="space-y-2">
@@ -153,7 +148,7 @@ export default function Login() {
                     value={formData.password}
                     onChange={handleChange}
                     required
-                    className="pr-10"
+                    className="pr-10 border-gray-300"
                     autoComplete="current-password"
                   />
                   <button
@@ -195,18 +190,28 @@ export default function Login() {
                   onClick={createTestUsers}
                   disabled={isCreatingUsers || isLoggingIn}
                 >
-                  {isCreatingUsers ? "Criando usuários..." : "Criar usuários de teste"}
+                  {isCreatingUsers ? (
+                    <>
+                      <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                      Criando usuários...
+                    </>
+                  ) : (
+                    "Criar usuários de teste"
+                  )}
                 </Button>
               </div>
             </CardContent>
             <CardFooter className="flex flex-col space-y-4">
               <Button
                 type="submit"
-                className="w-full bg-brand-primary hover:bg-brand-primary/90"
+                className="w-full"
                 disabled={isLoggingIn}
               >
                 {isLoggingIn ? (
-                  "Entrando..."
+                  <>
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    Entrando...
+                  </>
                 ) : (
                   <>
                     <LogInIcon className="mr-2 h-4 w-4" />
