@@ -1,11 +1,10 @@
 
-import { Users, Settings, BarChart3, CreditCard, LogOut } from "lucide-react";
+import { BarChart3, Users, Settings, CreditCard, LogOut } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
   SidebarGroup,
   SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
@@ -17,35 +16,35 @@ import { NavLink } from "react-router-dom";
 
 const navItems = [
   {
-    name: "Dashboard",
-    path: "/admin",
-    icon: BarChart3,
+    name: "Início", 
+    path: "/admin", 
+    icon: BarChart3 
   },
-  {
-    name: "Usuários",
-    path: "/admin/users",
-    icon: Users,
+  { 
+    name: "Usuários", 
+    path: "/admin/users", 
+    icon: Users 
   },
-  {
-    name: "Planos",
-    path: "/admin/plans",
-    icon: CreditCard,
+  { 
+    name: "Planos", 
+    path: "/admin/plans", 
+    icon: CreditCard 
   },
-  {
-    name: "Configurações",
-    path: "/admin/settings",
-    icon: Settings,
-  },
+  { 
+    name: "Configurações", 
+    path: "/admin/settings", 
+    icon: Settings 
+  }
 ];
 
 export function AdminSidebar() {
   return (
     <Sidebar>
-      <SidebarHeader className="h-16 flex items-center px-6 border-b bg-gray-900 text-white">
-        <h2 className="text-lg font-bold">Admin Panel</h2>
+      <SidebarHeader className="h-16 flex items-center px-6 border-b">
+        <h2 className="text-lg font-bold text-brand-primary">Painel Admin</h2>
         <SidebarTrigger className="ml-auto md:hidden" />
       </SidebarHeader>
-      <SidebarContent className="bg-gray-900 text-gray-300 h-full">
+      <SidebarContent>
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
@@ -55,7 +54,7 @@ export function AdminSidebar() {
                     <NavLink
                       to={item.path}
                       className={({ isActive }) =>
-                        `flex items-center gap-2 ${isActive ? "bg-gray-800 text-white" : "hover:bg-gray-800"}`
+                        `flex items-center gap-2 ${isActive ? "bg-brand-primary text-white" : ""}`
                       }
                     >
                       <item.icon className="h-5 w-5" />
@@ -68,8 +67,8 @@ export function AdminSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter className="border-t border-gray-800 p-4 bg-gray-900 text-gray-300">
-        <SidebarMenuButton className="w-full hover:bg-gray-800">
+      <SidebarFooter className="border-t p-4">
+        <SidebarMenuButton className="w-full">
           <LogOut className="h-5 w-5" />
           <span>Sair</span>
         </SidebarMenuButton>
