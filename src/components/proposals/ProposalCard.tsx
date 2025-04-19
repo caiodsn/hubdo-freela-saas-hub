@@ -169,9 +169,9 @@ export function ProposalCard({ proposal }: ProposalCardProps) {
             </Badge>
             <div className="flex items-center space-x-2">
               {proposal.is_public ? (
-                <Unlock className="h-4 w-4 text-gray-400" title="Acesso Público" />
+                <Unlock className="h-4 w-4 text-gray-400" aria-label="Acesso Público" />
               ) : (
-                <Lock className="h-4 w-4 text-gray-400" title="Acesso Privado" />
+                <Lock className="h-4 w-4 text-gray-400" aria-label="Acesso Privado" />
               )}
             </div>
           </div>
