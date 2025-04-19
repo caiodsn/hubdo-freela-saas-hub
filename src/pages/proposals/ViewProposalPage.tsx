@@ -1,17 +1,18 @@
 
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { useNavigate } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Copy, ExternalLink } from "lucide-react";
 import { Proposal } from "@/types";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useToast } from "@/components/ui/use-toast";
 
 export default function ViewProposalPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { toast } = useToast();
 
   const { data: proposal, isLoading } = useQuery({
     queryKey: ["proposal", id],
@@ -36,6 +37,21 @@ export default function ViewProposalPage() {
     return proposal.client.type === "business"
       ? proposal.client.trading_name || proposal.client.company_name
       : `${proposal.client.first_name} ${proposal.client.last_name}`;
+  };
+
+  const copyPublicLink = () => {
+    if (!proposal) return;
+    const url = `${window.location.origin}/proposta/${proposal.url_token}`;
+    navigator.clipboard.writeText(url);
+    toast({
+      title: "Link copiado!",
+      description: "O link público foi copiado para a área de transferência.",
+    });
+  };
+
+  const openPublicLink = () => {
+    if (!proposal) return;
+    window.open(`/proposta/${proposal.url_token}`, "_blank");
   };
 
   if (isLoading) {
@@ -86,7 +102,16 @@ export default function ViewProposalPage() {
           Voltar
         </Button>
         <h1 className="text-3xl font-bold tracking-tight">{proposal.title}</h1>
-        <div></div>
+        <div className="flex space-x-2">
+          <Button variant="outline" size="sm" onClick={copyPublicLink}>
+            <Copy className="h-4 w-4 mr-2" />
+            Copiar Link
+          </Button>
+          <Button variant="outline" size="sm" onClick={openPublicLink}>
+            <ExternalLink className="h-4 w-4 mr-2" />
+            Abrir Link Público
+          </Button>
+        </div>
       </div>
 
       <Card>
@@ -113,6 +138,25 @@ export default function ViewProposalPage() {
                 style: "currency",
                 currency: "BRL",
               }).format(proposal.total_value)}</p>
+            </div>
+            <div className="space-y-1">
+              <p className="text-sm font-medium text-muted-foreground">Link Público</p>
+              <div className="flex items-center space-x-2">
+                <code className="bg-gray-100 px-2 py-1 rounded text-sm">
+                  {`${window.location.origin}/proposta/${proposal.url_token}`}
+                </code>
+                <Button variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={copyPublicLink}>
+                  <Copy className="h-3 w-3" />
+                </Button>
+              </div>
+            </div>
+            <div className="space-y-1">
+              <p className="text-sm font-medium text-muted-foreground">Configuração de Acesso</p>
+              <p>
+                {proposal.is_public 
+                  ? "Acesso público (qualquer pessoa com o link)" 
+                  : "Acesso restrito (requer senha)"}
+              </p>
             </div>
           </div>
 

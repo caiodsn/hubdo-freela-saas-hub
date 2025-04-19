@@ -3,10 +3,11 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Proposal } from "@/types";
-import { Calendar, Eye, EyeOff, Lock, Unlock } from "lucide-react";
+import { Calendar, Eye, EyeOff, Lock, Unlock, ExternalLink } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { useNavigate } from "react-router-dom";
+import { useToast } from "@/components/ui/use-toast";
 
 interface ProposalCardProps {
   proposal: Proposal;
@@ -14,6 +15,7 @@ interface ProposalCardProps {
 
 export function ProposalCard({ proposal }: ProposalCardProps) {
   const navigate = useNavigate();
+  const { toast } = useToast();
 
   const getClientName = () => {
     if (!proposal.client) return "Cliente não selecionado";
@@ -43,6 +45,15 @@ export function ProposalCard({ proposal }: ProposalCardProps) {
   
   const handleView = () => {
     navigate(`/proposals/view/${proposal.id}`);
+  };
+  
+  const copyPublicLink = () => {
+    const url = `${window.location.origin}/proposta/${proposal.url_token}`;
+    navigator.clipboard.writeText(url);
+    toast({
+      title: "Link copiado!",
+      description: "O link público foi copiado para a área de transferência.",
+    });
   };
 
   return (
@@ -107,6 +118,10 @@ export function ProposalCard({ proposal }: ProposalCardProps) {
           </Button>
           <Button variant="secondary" size="sm" onClick={handleView}>
             Visualizar
+          </Button>
+          <Button variant="secondary" size="sm" onClick={copyPublicLink}>
+            <ExternalLink className="h-4 w-4 mr-1" />
+            Link
           </Button>
         </div>
       </div>

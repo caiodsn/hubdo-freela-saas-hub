@@ -20,6 +20,7 @@ import NotFound from "./pages/NotFound";
 import UsersManagementPage from "./pages/users/UsersManagementPage";
 import FinancesPage from "./pages/finances/FinancesPage";
 import { AuthProvider } from "./contexts/AuthContext";
+import PublicProposalPage from "./pages/PublicProposalPage";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -38,6 +39,9 @@ const AppRoutes = () => {
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route path="/welcome" element={<Welcome />} />
+      
+      {/* Public Proposal Page */}
+      <Route path="/proposta/:token" element={<PublicProposalPage />} />
       
       {/* App Routes - Protected with MainLayout */}
       <Route path="/" element={<MainLayout />}>
