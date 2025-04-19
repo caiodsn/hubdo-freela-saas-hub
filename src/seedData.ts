@@ -1,4 +1,62 @@
 
+import { supabase } from '@/integrations/supabase/client';
+
+export const createExampleUsers = async () => {
+  try {
+    // Create example clients
+    const exampleClients = [
+      {
+        type: 'individual',
+        first_name: 'João',
+        last_name: 'Silva',
+        email: 'joao.silva@example.com',
+        phone: '(11) 98765-4321',
+        address: 'Rua das Flores, 123, São Paulo - SP',
+        status: 'active',
+        user_id: 'cbe66ea0-bdbb-4110-a971-f25d6d272bbf' // This would be the actual user ID in a real scenario
+      },
+      {
+        type: 'individual',
+        first_name: 'Maria',
+        last_name: 'Santos',
+        email: 'maria.santos@example.com',
+        phone: '(21) 98765-4321',
+        address: 'Av. Atlântica, 456, Rio de Janeiro - RJ',
+        status: 'active',
+        user_id: 'cbe66ea0-bdbb-4110-a971-f25d6d272bbf'
+      },
+      {
+        type: 'business',
+        company_name: 'Tecnologia Inovadora LTDA',
+        trading_name: 'TecInova',
+        cnpj: '12.345.678/0001-90',
+        email: 'contato@tecinova.com',
+        phone: '(11) 3456-7890',
+        address: 'Av. Paulista, 1000, São Paulo - SP',
+        status: 'active',
+        user_id: 'cbe66ea0-bdbb-4110-a971-f25d6d272bbf',
+        website: 'www.tecinova.com'
+      }
+    ];
+
+    // Add each client to the database
+    for (const client of exampleClients) {
+      const { error } = await supabase.from('clients').insert([client]);
+      
+      if (error) {
+        console.error("Error creating example client:", error);
+        return { success: false, error };
+      }
+    }
+
+    console.log("Example clients created successfully!");
+    return { success: true };
+  } catch (error) {
+    console.error("Error creating example clients:", error);
+    return { success: false, error };
+  }
+};
+
 export const createExampleAuthUsers = async () => {
   const password = 'password123'; // Simple password for examples
   
