@@ -1,43 +1,34 @@
 
-import { useState, useEffect } from "react";
-import { Link, useNavigate, useLocation } from "react-router-dom";
+import { useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { EyeIcon, EyeOffIcon, LogInIcon, AlertCircle } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
-import { login } from "@/helpers/auth";
+import { useAuth } from "@/contexts/AuthContext";
+import { useAuthRedirect } from "@/hooks/useAuthRedirect";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 
 export default function Login() {
+  const { signIn } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const { toast } = useToast();
   const [showPassword, setShowPassword] = useState(false);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
+  const [isCreatingUsers, setIsCreatingUsers] = useState(false);
   const [formData, setFormData] = useState({
     email: "",
     password: "",
     remember: false,
   });
-  const [isCreatingUsers, setIsCreatingUsers] = useState(false);
-
-  useEffect(() => {
-    const checkSession = async () => {
-      const { data } = await supabase.auth.getSession();
-      
-      if (data.session) {
-        // Redirect to the location they were trying to access or to welcome
-        const from = location.state?.from || "/welcome";
-        navigate(from);
-      }
-    };
-    
-    checkSession();
-  }, [navigate, location]);
+  
+  // Redirect if already authenticated
+  useAuthRedirect();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value, type, checked } = e.target;
@@ -62,34 +53,40 @@ export default function Login() {
       }
 
       console.log(`Attempting to log in with email: ${formData.email}`);
-      console.log('Password length:', formData.password.length);
-
-      const user = await login(formData.email, formData.password);
       
-      console.log("Login successful, user data:", user);
+      const { error, user } = await signIn(formData.email, formData.password);
+      
+      if (error) {
+        let errorMessage = error.message;
+        if (errorMessage.includes("Invalid login credentials")) {
+          errorMessage = "Credenciais inválidas. Por favor, verifique seu email e senha.";
+        }
+        throw new Error(errorMessage);
+      }
+      
+      if (!user) {
+        throw new Error("Erro ao fazer login. Por favor, tente novamente.");
+      }
+
+      console.log("Login successful");
       
       toast({
         title: "Login bem-sucedido",
-        description: `Bem-vindo de volta, ${user.name}!`,
+        description: `Bem-vindo de volta!`,
       });
       
-      // Redirect to the location they were trying to access or to welcome
-      const from = location.state?.from || "/welcome";
-      navigate(from);
+      // Redirect to the location they were trying to access or to dashboard
+      const from = location.state?.from || "/dashboard";
+      navigate(from, { replace: true });
+      
     } catch (error: any) {
       console.error("Login failed:", error);
       
-      // Formate a mensagem de erro para ser mais amigável
-      let errorMessage = error.message;
-      if (errorMessage.includes("Invalid login credentials")) {
-        errorMessage = "Credenciais inválidas. Por favor, verifique seu email e senha.";
-      }
-      
-      setLoginError(errorMessage);
+      setLoginError(error.message);
       
       toast({
         title: "Erro ao fazer login",
-        description: errorMessage,
+        description: error.message,
         variant: "destructive"
       });
     } finally {
@@ -103,27 +100,73 @@ export default function Login() {
 
   const createTestUsers = async () => {
     setIsCreatingUsers(true);
-    const { createExampleAuthUsers } = await import('@/seedData');
     
     try {
-      const result = await createExampleAuthUsers();
-      if (result.success) {
-        toast({
-          title: "Usuários de teste criados",
-          description: "Agora você pode fazer login com admin@hubdofreela.com ou subscriber@hubdofreela.com (senha: password123)",
-        });
-      } else {
-        toast({
-          title: "Erro ao criar usuários de teste",
-          description: "Verifique o console para mais detalhes",
-          variant: "destructive"
-        });
+      console.log("Creating test users...");
+      
+      // Create admin user
+      const { data: adminUserData, error: adminError } = await supabase.auth.signUp({
+        email: 'admin@hubdofreela.com',
+        password: 'password123',
+        options: {
+          data: { name: 'Admin User' }
+        }
+      });
+      
+      if (adminError) {
+        throw new Error(`Error creating admin: ${adminError.message}`);
       }
-    } catch (error) {
+      
+      // Create subscriber user
+      const { data: subscriberUserData, error: subscriberError } = await supabase.auth.signUp({
+        email: 'subscriber@hubdofreela.com',
+        password: 'password123',
+        options: {
+          data: { name: 'Subscriber User' }
+        }
+      });
+      
+      if (subscriberError) {
+        throw new Error(`Error creating subscriber: ${subscriberError.message}`);
+      }
+      
+      // Wait for triggers to complete
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      
+      // Set admin role for admin user
+      if (adminUserData.user) {
+        const { data: appUser, error: userError } = await supabase
+          .from('app_users')
+          .select('id')
+          .eq('email', 'admin@hubdofreela.com')
+          .maybeSingle();
+          
+        if (userError) {
+          console.error("Error fetching admin app user:", userError);
+        } else if (appUser) {
+          const { error: updateError } = await supabase
+            .from('app_users')
+            .update({ role: 'admin' })
+            .eq('id', appUser.id);
+            
+          if (updateError) {
+            console.error("Error updating admin role:", updateError);
+          } else {
+            console.log("Admin role updated successfully");
+          }
+        }
+      }
+      
+      toast({
+        title: "Usuários de teste criados",
+        description: "Agora você pode fazer login com admin@hubdofreela.com ou subscriber@hubdofreela.com (senha: password123)",
+      });
+      
+    } catch (error: any) {
       console.error("Error creating test users:", error);
       toast({
         title: "Erro ao criar usuários de teste",
-        description: "Verifique o console para mais detalhes",
+        description: error.message || "Verifique o console para mais detalhes",
         variant: "destructive"
       });
     } finally {

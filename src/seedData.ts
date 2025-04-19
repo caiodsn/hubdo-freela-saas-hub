@@ -60,91 +60,57 @@ export const createExampleUsers = async () => {
 
 export const createExampleAuthUsers = async () => {
   try {
-    const password = 'password123'; // Simple password for examples
-    
     console.log("Creating test users...");
-
-    // Verificar se já existem usuários com esses e-mails
-    const { data: existingUsers, error: fetchError } = await supabase
-      .from('app_users')
-      .select('email')
-      .in('email', ['admin@hubdofreela.com', 'subscriber@hubdofreela.com']);
-
-    if (fetchError) {
-      console.error("Error checking existing users:", fetchError);
-      throw fetchError;
-    }
-
-    // Obter emails existentes
-    const existingEmails = existingUsers ? existingUsers.map(user => user.email) : [];
     
-    // Criar array de usuários a serem criados
-    const usersToCreate = [];
-    
-    // Admin user
-    if (!existingEmails.includes('admin@hubdofreela.com')) {
-      console.log("Creating admin user");
-      usersToCreate.push({
-        email: 'admin@hubdofreela.com',
-        password,
-        user_metadata: { name: 'Admin User' },
-        email_confirm: true
-      });
-    }
-    
-    // Subscriber user
-    if (!existingEmails.includes('subscriber@hubdofreela.com')) {
-      console.log("Creating subscriber user");
-      usersToCreate.push({
-        email: 'subscriber@hubdofreela.com',
-        password,
-        user_metadata: { name: 'Subscriber User' },
-        email_confirm: true
-      });
-    }
-    
-    // Criar usuários se necessário
-    for (const userData of usersToCreate) {
-      // Usar signUp para criar usuários em vez de admin.createUser
-      const { data, error } = await supabase.auth.signUp({
-        email: userData.email,
-        password: userData.password,
-        options: {
-          data: { name: userData.user_metadata.name }
-        }
-      });
-      
-      if (error) {
-        console.error(`Error creating user ${userData.email}:`, error);
-        throw error;
+    // Create admin user
+    const { data: adminUserData, error: adminError } = await supabase.auth.signUp({
+      email: 'admin@hubdofreela.com',
+      password: 'password123',
+      options: {
+        data: { name: 'Admin User' }
       }
-      
-      console.log(`User created successfully: ${userData.email}`);
-      
-      // Se for o admin, atualizar o papel para 'admin'
-      if (userData.email === 'admin@hubdofreela.com' && data.user) {
-        // Esperar um pouco para o trigger criar o usuário em app_users
-        await new Promise(resolve => setTimeout(resolve, 1000));
+    });
+    
+    if (adminError) {
+      throw new Error(`Error creating admin: ${adminError.message}`);
+    }
+    
+    // Create subscriber user
+    const { data: subscriberUserData, error: subscriberError } = await supabase.auth.signUp({
+      email: 'subscriber@hubdofreela.com',
+      password: 'password123',
+      options: {
+        data: { name: 'Subscriber User' }
+      }
+    });
+    
+    if (subscriberError) {
+      throw new Error(`Error creating subscriber: ${subscriberError.message}`);
+    }
+    
+    // Wait for triggers to complete
+    await new Promise(resolve => setTimeout(resolve, 2000));
+    
+    // Set admin role for admin user
+    if (adminUserData.user) {
+      const { data: appUser, error: userError } = await supabase
+        .from('app_users')
+        .select('id')
+        .eq('email', 'admin@hubdofreela.com')
+        .maybeSingle();
         
-        const { data: appUser, error: userError } = await supabase
+      if (userError) {
+        console.error("Error fetching admin app user:", userError);
+      } else if (appUser) {
+        const { error: updateError } = await supabase
           .from('app_users')
-          .select('id')
-          .eq('email', 'admin@hubdofreela.com')
-          .maybeSingle();
+          .update({ role: 'admin' })
+          .eq('id', appUser.id);
           
-        if (userError) {
-          console.error("Error fetching app user:", userError);
-        } else if (appUser) {
-          const { error: updateError } = await supabase
-            .from('app_users')
-            .update({ role: 'admin' })
-            .eq('id', appUser.id);
-            
-          if (updateError) {
-            console.error("Error updating admin role:", updateError);
-          } else {
-            console.log("Admin role updated successfully");
-          }
+        if (updateError) {
+          console.error("Error updating admin role:", updateError);
+        } else {
+          console.log("Admin role updated successfully");
         }
       }
     }

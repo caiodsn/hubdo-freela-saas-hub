@@ -6,10 +6,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { EyeIcon, EyeOffIcon, UserPlusIcon } from "lucide-react";
-import { register } from "@/helpers/auth";
+import { useAuth } from "@/contexts/AuthContext";
+import { useAuthRedirect } from "@/hooks/useAuthRedirect";
 import { useToast } from "@/hooks/use-toast";
 
 export default function Register() {
+  const { signUp } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [showPassword, setShowPassword] = useState(false);
@@ -21,6 +23,9 @@ export default function Register() {
     confirmPassword: "",
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  // Redirect if already authenticated
+  useAuthRedirect();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -53,8 +58,8 @@ export default function Register() {
     
     if (!formData.password) {
       newErrors.password = "Senha é obrigatória";
-    } else if (formData.password.length < 8) {
-      newErrors.password = "A senha deve ter pelo menos 8 caracteres";
+    } else if (formData.password.length < 6) {
+      newErrors.password = "A senha deve ter pelo menos 6 caracteres";
     }
     
     if (formData.password !== formData.confirmPassword) {
@@ -75,7 +80,22 @@ export default function Register() {
     setIsRegistering(true);
 
     try {
-      await register(formData.name, formData.email, formData.password);
+      const { error, user } = await signUp(
+        formData.name, 
+        formData.email, 
+        formData.password
+      );
+      
+      if (error) {
+        console.error("Registration error:", error);
+        
+        let errorMessage = error.message;
+        if (errorMessage.includes("already registered")) {
+          errorMessage = "Este email já está registrado. Por favor, utilize outro email ou faça login.";
+        }
+        
+        throw new Error(errorMessage);
+      }
       
       toast({
         title: "Conta criada com sucesso",
