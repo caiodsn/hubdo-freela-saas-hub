@@ -9,8 +9,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/components/ui/use-toast";
 import { BusinessProfile } from "@/types/business";
-import { Loader2, Upload } from "lucide-react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Loader2 } from "lucide-react";
 
 const businessFormSchema = z.object({
   business_type: z.enum(['company', 'individual'], {
@@ -28,15 +27,12 @@ const businessFormSchema = z.object({
   city: z.string().optional(),
   state: z.string().optional(),
   zip_code: z.string().optional(),
-  website: z.string().url("Formato de URL inválido").optional().or(z.literal('')),
-  logo_url: z.string().optional(),
 });
 
 type BusinessFormValues = z.infer<typeof businessFormSchema>;
 
 export default function BusinessProfileForm() {
   const [isLoading, setIsLoading] = useState(false);
-  const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const { toast } = useToast();
   const form = useForm<BusinessFormValues>({
     resolver: zodResolver(businessFormSchema),
@@ -58,7 +54,6 @@ export default function BusinessProfileForm() {
 
       if (error) throw error;
       if (profile) {
-        setLogoUrl(profile.logo_url);
         const typedProfile = {
           ...profile,
           business_type: profile.business_type as 'company' | 'individual',
@@ -67,45 +62,6 @@ export default function BusinessProfileForm() {
       }
     } catch (error) {
       console.error('Error loading business profile:', error);
-    }
-  };
-
-  const handleLogoUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    try {
-      if (!event.target.files || event.target.files.length === 0) {
-        return;
-      }
-      const file = event.target.files[0];
-      const fileExt = file.name.split('.').pop();
-      const fileName = `${Math.random()}.${fileExt}`;
-      const filePath = `business-logos/${fileName}`;
-
-      const { error: uploadError } = await supabase.storage
-        .from('business-logos')
-        .upload(filePath, file);
-
-      if (uploadError) throw uploadError;
-
-      const { data: publicUrl } = supabase.storage
-        .from('business-logos')
-        .getPublicUrl(filePath);
-
-      if (publicUrl) {
-        setLogoUrl(publicUrl.publicUrl);
-        form.setValue('logo_url', publicUrl.publicUrl);
-      }
-
-      toast({
-        title: "Sucesso",
-        description: "Logo atualizada com sucesso",
-      });
-    } catch (error) {
-      console.error('Error uploading logo:', error);
-      toast({
-        title: "Erro",
-        description: "Erro ao fazer upload da logo",
-        variant: "destructive",
-      });
     }
   };
 
@@ -182,28 +138,6 @@ export default function BusinessProfileForm() {
             </FormItem>
           )}
         />
-
-        <div className="flex items-center space-x-4">
-          <Avatar className="h-24 w-24">
-            <AvatarImage src={logoUrl || ''} alt="Business Logo" />
-            <AvatarFallback>Logo</AvatarFallback>
-          </Avatar>
-          <FormItem>
-            <FormLabel htmlFor="logo" className="cursor-pointer">
-              <div className="flex items-center space-x-2 text-sm">
-                <Upload className="h-4 w-4" />
-                <span>Upload Logo</span>
-              </div>
-            </FormLabel>
-            <Input
-              id="logo"
-              type="file"
-              className="hidden"
-              accept="image/*"
-              onChange={handleLogoUpload}
-            />
-          </FormItem>
-        </div>
 
         {businessType === 'company' ? (
           <>
@@ -384,20 +318,6 @@ export default function BusinessProfileForm() {
             )}
           />
         </div>
-
-        <FormField
-          control={form.control}
-          name="website"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Website</FormLabel>
-              <FormControl>
-                <Input {...field} type="url" placeholder="https://..." value={field.value || ''} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
 
         <Button type="submit" disabled={isLoading}>
           {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}

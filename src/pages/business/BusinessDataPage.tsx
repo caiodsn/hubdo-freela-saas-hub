@@ -2,6 +2,7 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import BusinessProfileForm from "./BusinessProfileForm";
 import AccessDataForm from "./AccessDataForm";
+import SocialAndIdForm from "./SocialAndIdForm";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default function BusinessDataPage() {
@@ -17,12 +18,16 @@ export default function BusinessDataPage() {
         </CardHeader>
         <CardContent>
           <Tabs defaultValue="business" className="w-full">
-            <TabsList className="grid w-full grid-cols-2">
+            <TabsList className="grid w-full grid-cols-3">
               <TabsTrigger value="business">Dados do Negócio</TabsTrigger>
+              <TabsTrigger value="social">Redes e ID</TabsTrigger>
               <TabsTrigger value="access">Dados de Acesso</TabsTrigger>
             </TabsList>
             <TabsContent value="business">
               <BusinessProfileForm />
+            </TabsContent>
+            <TabsContent value="social">
+              <SocialAndIdForm />
             </TabsContent>
             <TabsContent value="access">
               <AccessDataForm />
