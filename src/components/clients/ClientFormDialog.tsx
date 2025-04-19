@@ -1,8 +1,8 @@
 
 import React, { useState, useEffect } from 'react';
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useMediaQuery } from '@/hooks/use-media-query';
-import { Drawer, DrawerContent } from '@/components/ui/drawer';
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -80,7 +80,7 @@ export const ClientFormDialog: React.FC<ClientFormDialogProps> = ({
           onClick={() => setStep('form')}
           className="w-full md:w-auto"
         >
-          Continuar
+          Avançar
         </Button>
       </div>
     </div>
@@ -103,7 +103,10 @@ export const ClientFormDialog: React.FC<ClientFormDialogProps> = ({
   if (isMobile) {
     return (
       <Drawer open={open} onOpenChange={onClose}>
-        <DrawerContent className="px-4 pt-4 pb-6">
+        <DrawerContent className="px-4 pt-8 pb-6">
+          <DrawerHeader className="pb-6">
+            <DrawerTitle className="text-xl">Novo Cliente</DrawerTitle>
+          </DrawerHeader>
           <Content />
         </DrawerContent>
       </Drawer>
@@ -112,7 +115,10 @@ export const ClientFormDialog: React.FC<ClientFormDialogProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[600px] p-6">
+      <DialogContent className="sm:max-w-[600px] pt-8 p-6">
+        <DialogHeader className="pb-6">
+          <DialogTitle className="text-xl">Novo Cliente</DialogTitle>
+        </DialogHeader>
         <Content />
       </DialogContent>
     </Dialog>

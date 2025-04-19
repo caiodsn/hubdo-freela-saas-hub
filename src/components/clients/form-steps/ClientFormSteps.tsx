@@ -14,7 +14,7 @@ import { ContactInfoStep } from './ContactInfoStep';
 import { SocialInfoStep } from './SocialInfoStep';
 import { AdditionalInfoStep } from './AdditionalInfoStep';
 
-type Step = 'personal' | 'contact' | 'social' | 'company' | 'additional';
+export type FormStep = 'personal' | 'contact' | 'social' | 'company' | 'additional';
 
 interface ClientFormStepsProps {
   clientType: 'individual' | 'business';
@@ -57,7 +57,7 @@ export const ClientFormSteps: React.FC<ClientFormStepsProps> = ({
   onSuccess,
   onBack,
 }) => {
-  const [currentStep, setCurrentStep] = useState<Step>(
+  const [currentStep, setCurrentStep] = useState<FormStep>(
     clientType === 'individual' ? 'personal' : 'company'
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -253,7 +253,7 @@ export const ClientFormSteps: React.FC<ClientFormStepsProps> = ({
         <ProgressSteps 
           steps={steps} 
           currentStep={currentStep} 
-          setCurrentStep={setCurrentStep as any}
+          setCurrentStep={(step: FormStep) => setCurrentStep(step)}
           clientType={clientType}
         />
 
@@ -312,7 +312,7 @@ export const ClientFormSteps: React.FC<ClientFormStepsProps> = ({
               type="submit"
               className="bg-primary hover:bg-primary/90 text-white min-w-[120px]"
             >
-              Próximo
+              Avançar
             </Button>
           )}
         </div>
