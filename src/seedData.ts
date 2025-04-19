@@ -62,19 +62,20 @@ export const createExampleAuthUsers = async () => {
   try {
     const password = 'password123'; // Simple password for examples
     
-    // Create an admin user using signUp instead of admin.createUser
-    const { data: adminData, error: adminError } = await supabase.auth.signUp({
+    // Create an admin user with admin.createUser to guarantee it works
+    const { data: adminData, error: adminError } = await supabase.auth.admin.createUser({
       email: 'admin@hubdofreela.com',
       password,
-      options: {
-        data: { 
-          name: 'Admin User',
-          role: 'admin' 
-        }
+      email_confirm: true,
+      user_metadata: { 
+        name: 'Admin User'
       }
     });
     
-    if (adminError) throw adminError;
+    if (adminError) {
+      console.error("Admin creation error:", adminError);
+      throw adminError;
+    }
     
     // Wait a bit for the trigger to create the user in app_users
     await new Promise(resolve => setTimeout(resolve, 1000));
@@ -106,19 +107,20 @@ export const createExampleAuthUsers = async () => {
       }
     }
     
-    // Create a subscriber user
-    const { data: subscriberData, error: subscriberError } = await supabase.auth.signUp({
+    // Create a subscriber user with admin.createUser
+    const { data: subscriberData, error: subscriberError } = await supabase.auth.admin.createUser({
       email: 'subscriber@hubdofreela.com',
       password,
-      options: {
-        data: { 
-          name: 'Subscriber User',
-          role: 'subscriber' 
-        }
+      email_confirm: true,
+      user_metadata: { 
+        name: 'Subscriber User'
       }
     });
     
-    if (subscriberError) throw subscriberError;
+    if (subscriberError) {
+      console.error("Subscriber creation error:", subscriberError);
+      throw subscriberError;
+    }
     
     // Wait a bit for the trigger to create the user
     await new Promise(resolve => setTimeout(resolve, 1000));

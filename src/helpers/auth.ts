@@ -30,6 +30,7 @@ export const login = async (email: string, password: string): Promise<User> => {
 
     if (userError) throw new Error(userError.message);
     
+    let finalUserData = userData;
     if (!userData) {
       // If user doesn't exist in app_users table, create it
       console.log('User not found in app_users, creating profile...');
@@ -48,17 +49,17 @@ export const login = async (email: string, password: string): Promise<User> => {
         
       if (createError) throw new Error(createError.message);
       
-      userData = newUser;
+      finalUserData = newUser;
     }
 
     const user: User = {
-      id: userData.id,
-      name: userData.name,
-      email: userData.email,
-      role: userData.role,
+      id: finalUserData.id,
+      name: finalUserData.name,
+      email: finalUserData.email,
+      role: finalUserData.role,
       avatar: '',
       isActive: true,
-      createdAt: userData.created_at,
+      createdAt: finalUserData.created_at,
     };
 
     // Store user data and session
@@ -106,6 +107,7 @@ export const register = async (
     if (userError) throw new Error(userError.message);
 
     // If the user was not created by the trigger, create it manually
+    let finalUserData = userData;
     if (!userData) {
       console.log('User not found in app_users, creating profile manually...');
       
@@ -122,17 +124,17 @@ export const register = async (
         
       if (createError) throw new Error(createError.message);
       
-      userData = newUser;
+      finalUserData = newUser;
     }
 
     const user: User = {
-      id: userData.id, 
-      name: userData.name,
-      email: userData.email,
-      role: userData.role,
+      id: finalUserData.id, 
+      name: finalUserData.name,
+      email: finalUserData.email,
+      role: finalUserData.role,
       avatar: '',
       isActive: true,
-      createdAt: userData.created_at,
+      createdAt: finalUserData.created_at,
     };
 
     // Store user data
@@ -150,6 +152,27 @@ export const register = async (
 export const isAuthenticated = (): boolean => {
   const token = localStorage.getItem(TOKEN_KEY);
   return !!token; // Returns true if token exists and not empty
+};
+
+// Helper functions to check user roles
+export const isAdmin = (): boolean => {
+  const user = getCurrentUser();
+  return user?.role === 'admin';
+};
+
+export const isSubscriber = (): boolean => {
+  const user = getCurrentUser();
+  return user?.role === 'subscriber';
+};
+
+export const isLimitedAccess = (): boolean => {
+  const user = getCurrentUser();
+  return user?.role === 'limited_access';
+};
+
+export const isAdminStaff = (): boolean => {
+  const user = getCurrentUser();
+  return user?.role === 'admin_staff';
 };
 
 // Logout function
