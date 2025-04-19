@@ -24,6 +24,7 @@ export const ClientFormDialog: React.FC<ClientFormDialogProps> = ({
   const [clientType, setClientType] = useState<'individual' | 'business'>('individual');
   const isMobile = useMediaQuery("(max-width: 768px)");
 
+  // Reset form state when opening the dialog
   useEffect(() => {
     if (open) {
       setStep('type');

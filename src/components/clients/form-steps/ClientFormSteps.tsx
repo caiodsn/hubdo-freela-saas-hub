@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, FormProvider } from "react-hook-form";
 import * as z from "zod";
@@ -57,12 +57,15 @@ export const ClientFormSteps: React.FC<ClientFormStepsProps> = ({
   onSuccess,
   onBack,
 }) => {
+  // Initialize with correct first step based on client type
   const [currentStep, setCurrentStep] = useState<FormStep>(
     clientType === 'individual' ? 'personal' : 'company'
   );
+  
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
 
+  // Define steps based on client type
   const steps = clientType === 'individual'
     ? [
         { id: 'personal', title: 'Dados Pessoais' },
@@ -111,7 +114,8 @@ export const ClientFormSteps: React.FC<ClientFormStepsProps> = ({
         }
   });
 
-  const handleBack = () => {
+  // Use useCallback to memoize these functions and prevent unnecessary re-renders
+  const handleBack = useCallback(() => {
     if (clientType === 'individual') {
       if (currentStep === 'contact') setCurrentStep('personal');
       else if (currentStep === 'social') setCurrentStep('contact');
@@ -122,9 +126,9 @@ export const ClientFormSteps: React.FC<ClientFormStepsProps> = ({
       else if (currentStep === 'social') setCurrentStep('additional');
       else if (currentStep === 'company') onBack();
     }
-  };
+  }, [clientType, currentStep, onBack]);
 
-  const handleNext = async () => {
+  const handleNext = useCallback(async () => {
     if (clientType === 'individual') {
       if (currentStep === 'personal') setCurrentStep('contact');
       else if (currentStep === 'contact') setCurrentStep('social');
@@ -133,7 +137,7 @@ export const ClientFormSteps: React.FC<ClientFormStepsProps> = ({
       else if (currentStep === 'contact') setCurrentStep('additional');
       else if (currentStep === 'additional') setCurrentStep('social');
     }
-  };
+  }, [clientType, currentStep]);
 
   const onSubmit = async (data: any) => {
     const isFinalStep = 
@@ -215,6 +219,11 @@ export const ClientFormSteps: React.FC<ClientFormStepsProps> = ({
     }
   };
 
+  // Use memoized function to set step to avoid infinite loops
+  const handleSetStep = useCallback((step: FormStep) => {
+    setCurrentStep(step);
+  }, []);
+
   const renderStepContent = () => {
     if (clientType === 'individual') {
       switch (currentStep) {
@@ -253,7 +262,7 @@ export const ClientFormSteps: React.FC<ClientFormStepsProps> = ({
         <ProgressSteps 
           steps={steps} 
           currentStep={currentStep} 
-          setCurrentStep={(step: FormStep) => setCurrentStep(step)}
+          setCurrentStep={handleSetStep}
           clientType={clientType}
         />
 
@@ -309,7 +318,8 @@ export const ClientFormSteps: React.FC<ClientFormStepsProps> = ({
             </Button>
           ) : (
             <Button 
-              type="submit"
+              type="button" // Changed to type="button" to prevent form submission
+              onClick={handleNext}
               className="bg-primary hover:bg-primary/90 text-white min-w-[120px]"
             >
               Avançar

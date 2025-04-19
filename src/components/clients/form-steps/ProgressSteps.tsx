@@ -21,26 +21,30 @@ export const ProgressSteps: React.FC<ProgressStepsProps> = ({
   setCurrentStep,
   clientType
 }) => {
+  // Create a memoized handler for step clicks to avoid recreating functions on each render
+  const handleStepClick = (stepId: string, index: number, currentIndex: number) => {
+    // Only allow clicking on completed steps or the current step
+    if (index <= currentIndex) {
+      setCurrentStep(stepId as FormStep);
+    }
+  };
+
+  // Find the current step index once
+  const currentStepIndex = steps.findIndex(s => s.id === currentStep);
+
   return (
-    <div className="relative after:absolute after:top-[9px] after:left-0 after:right-0 after:h-[2px] after:bg-muted">
+    <div className="relative pb-6 after:absolute after:top-[9px] after:left-0 after:right-0 after:h-[2px] after:bg-muted">
       <div className="relative z-10 flex justify-between">
         {steps.map((step, index) => {
           const stepId = step.id as FormStep;
-          const stepIndex = steps.findIndex(s => s.id === currentStep);
-          const isCompleted = steps.findIndex(s => s.id === stepId) < stepIndex;
+          const isCompleted = index < currentStepIndex;
           const isCurrent = stepId === currentStep;
           
           return (
             <div 
               key={step.id}
               className="flex flex-col items-center cursor-pointer"
-              onClick={() => {
-                // Allow clicking on completed steps
-                const targetIndex = steps.findIndex(s => s.id === stepId);
-                if (targetIndex <= stepIndex) {
-                  setCurrentStep(stepId);
-                }
-              }}
+              onClick={() => handleStepClick(stepId, index, currentStepIndex)}
             >
               <div 
                 className={`flex h-5 w-5 items-center justify-center rounded-full text-xs font-medium ${
