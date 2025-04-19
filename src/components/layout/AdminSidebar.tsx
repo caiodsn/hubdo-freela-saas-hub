@@ -67,7 +67,7 @@ export function AdminSidebar() {
                     <NavLink
                       to={item.path}
                       className={({ isActive }) =>
-                        `flex items-center gap-6 px-8 py-5 rounded-md transition-colors text-lg group-data-[collapsible=icon]:justify-center ${
+                        `flex items-center gap-6 px-8 py-5 rounded-md transition-colors text-lg group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-4 ${
                           isActive 
                             ? "bg-brand-primary text-white" 
                             : "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
@@ -87,10 +87,10 @@ export function AdminSidebar() {
       <SidebarFooter className="border-t p-6 bg-[#f7f7ff] flex flex-col gap-4">
         <SidebarMenuButton 
           className="w-full flex items-center gap-4 px-6 py-4 rounded-md hover:bg-gray-200 transition-colors group-data-[collapsible=icon]:justify-center" 
-          tooltip="Minimizar"
+          tooltip="Colapsar"
         >
           <ChevronLeft className="h-9 w-9" />
-          <span className="font-medium text-xl">Minimizar</span>
+          <span className="font-medium text-xl">Colapsar</span>
         </SidebarMenuButton>
         <SidebarMenuButton 
           className="w-full flex items-center gap-4 px-6 py-4 rounded-md text-red-500 hover:bg-red-50 transition-colors group-data-[collapsible=icon]:justify-center" 
