@@ -106,7 +106,6 @@ export const ContactStep: React.FC = () => {
                 placeholder="+55 (00) 00000-0000"
                 value={phoneValue || ''}
                 onChange={handlePhoneChange}
-                {...register('phone')}
               />
             </FormControl>
             <FormMessage />
@@ -123,7 +122,6 @@ export const ContactStep: React.FC = () => {
               <Input 
                 placeholder="www.exemplo.com"
                 {...field}
-                {...register('website')}
               />
             </FormControl>
             <FormMessage />
