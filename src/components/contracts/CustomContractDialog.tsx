@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Dialog,
   DialogContent,
@@ -46,6 +46,7 @@ export function CustomContractDialog({
   const handleNext = () => {
     if (selectedClientId) {
       onOpenChange(false);
+      // Explicitly specify client_services as the active tab
       navigate(`/contracts/editor/${selectedClientId}`, { state: { activeTab: 'client_services' } });
     }
   };
@@ -57,6 +58,13 @@ export function CustomContractDialog({
     }
     onOpenChange(isOpen);
   };
+
+  // Clear selection when dialog is opened
+  useEffect(() => {
+    if (open) {
+      setSelectedClientId("");
+    }
+  }, [open]);
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>

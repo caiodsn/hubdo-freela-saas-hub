@@ -1,7 +1,6 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
@@ -15,14 +14,80 @@ import {
   SelectTrigger, 
   SelectValue 
 } from "@/components/ui/select";
+import { SlateEditor } from "@/components/contracts/SlateEditor";
+import { Descendant } from "slate";
 
 interface ContractEditorProps {
   clientId: string;
   templateId?: string;
-  initialContent?: string;
+  initialContent?: string | Descendant[];
   onSave: () => void;
   onCancel: () => void;
 }
+
+// Helper function to convert plain text to SlateJS format
+const textToSlateValue = (text: string): Descendant[] => {
+  // Split by double newlines for paragraphs
+  const paragraphs = text.split(/\n\n+/);
+  return paragraphs.map(paragraph => ({
+    type: 'paragraph',
+    children: [{ text: paragraph }]
+  }));
+};
+
+// Convert SlateJS content back to HTML
+const slateToHtml = (nodes: Descendant[]): string => {
+  return nodes.map(node => {
+    if ('type' in node) {
+      let html = '';
+      const element = node as any;
+      
+      // Process children first
+      const childrenHtml = element.children.map((child: any) => {
+        let text = child.text;
+        if (child.bold) text = `<strong>${text}</strong>`;
+        if (child.italic) text = `<em>${text}</em>`;
+        if (child.underline) text = `<u>${text}</u>`;
+        return text;
+      }).join('');
+      
+      // Wrap children based on node type
+      switch(element.type) {
+        case 'paragraph':
+          html = `<p>${childrenHtml}</p>`;
+          break;
+        case 'heading-one':
+          html = `<h1>${childrenHtml}</h1>`;
+          break;
+        case 'heading-two':
+          html = `<h2>${childrenHtml}</h2>`;
+          break;
+        case 'heading-three':
+          html = `<h3>${childrenHtml}</h3>`;
+          break;
+        case 'bulleted-list':
+          html = `<ul>${childrenHtml}</ul>`;
+          break;
+        case 'numbered-list':
+          html = `<ol>${childrenHtml}</ol>`;
+          break;
+        case 'list-item':
+          html = `<li>${childrenHtml}</li>`;
+          break;
+        default:
+          html = childrenHtml;
+      }
+      
+      // Apply alignment if present
+      if (element.align) {
+        html = `<div style="text-align: ${element.align}">${html}</div>`;
+      }
+      
+      return html;
+    }
+    return '';
+  }).join('\n');
+};
 
 export function ContractEditor({
   clientId,
@@ -32,7 +97,12 @@ export function ContractEditor({
   onCancel
 }: ContractEditorProps) {
   const [title, setTitle] = useState("");
-  const [content, setContent] = useState(initialContent);
+  const [slateContent, setSlateContent] = useState<Descendant[]>(() => {
+    if (typeof initialContent === 'string') {
+      return textToSlateValue(initialContent);
+    }
+    return initialContent as Descendant[] || textToSlateValue("");
+  });
   const [value, setValue] = useState("0");
   const [status, setStatus] = useState("draft");
   const [isSaving, setIsSaving] = useState(false);
@@ -55,11 +125,14 @@ export function ContractEditor({
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) throw new Error("User not authenticated");
       
+      // Convert Slate content to HTML for storage
+      const htmlContent = slateToHtml(slateContent);
+      
       const { error } = await supabase
         .from('contracts')
         .insert({
           title,
-          content,
+          content: htmlContent,
           client_id: clientId,
           template_id: templateId || null,
           value: parseFloat(value) || 0,
@@ -89,8 +162,9 @@ export function ContractEditor({
   };
 
   const handleExportPDF = () => {
+    const htmlContent = slateToHtml(slateContent);
     const element = document.createElement('div');
-    element.innerHTML = content;
+    element.innerHTML = htmlContent;
     
     const options = {
       margin: 10,
@@ -151,12 +225,10 @@ export function ContractEditor({
 
       <div className="space-y-2">
         <Label htmlFor="content">Conteúdo do Contrato</Label>
-        <Textarea
-          id="content"
-          value={content}
-          onChange={(e) => setContent(e.target.value)}
-          placeholder="Digite o conteúdo do contrato"
-          className="min-h-[400px] font-mono text-sm"
+        <SlateEditor
+          value={slateContent}
+          onChange={setSlateContent}
+          className="min-h-[400px]"
         />
       </div>
 
@@ -164,7 +236,7 @@ export function ContractEditor({
         <Button variant="outline" onClick={onCancel} disabled={isSaving}>
           Cancelar
         </Button>
-        <Button variant="outline" onClick={handleExportPDF} disabled={!content} className="flex items-center gap-2">
+        <Button variant="outline" onClick={handleExportPDF} disabled={slateContent.length === 0} className="flex items-center gap-2">
           <FileText className="h-4 w-4" />
           Exportar PDF
         </Button>
