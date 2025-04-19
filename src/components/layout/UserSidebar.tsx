@@ -1,6 +1,6 @@
 import { 
-  LayoutDashboard, Users, ClipboardList, Calendar, Clock,
-  FileText, Book, Briefcase, Files, Package, Wallet,
+  LayoutDashboard, Users, ClipboardList, Calendar,
+  FileText, Briefcase, Files, Package, Wallet,
   LogOut, Menu 
 } from "lucide-react";
 import {
@@ -38,18 +38,6 @@ const navItems = [
     name: "Calendário", 
     path: "/calendar", 
     icon: Calendar,
-    requiredRole: ['subscriber', 'limited_access', 'admin']
-  },
-  { 
-    name: "Horas", 
-    path: "/hours", 
-    icon: Clock,
-    requiredRole: ['subscriber', 'limited_access', 'admin']
-  },
-  { 
-    name: "Portfólio", 
-    path: "/portfolio", 
-    icon: Book,
     requiredRole: ['subscriber', 'limited_access', 'admin']
   },
   { 
@@ -120,14 +108,11 @@ export function UserSidebar() {
           <img 
             src="/logo.svg" 
             alt="Logo" 
-            className="h-8 w-8 text-brand-primary group-data-[collapsible=icon]:w-6 group-data-[collapsible=icon]:h-6" 
+            className="h-9 w-9 text-brand-primary group-data-[collapsible=icon]:w-8 group-data-[collapsible=icon]:h-8" 
           />
-          <span className="text-xl font-semibold text-brand-primary group-data-[collapsible=icon]:hidden">
-            HubdoFreela
-          </span>
         </div>
         <SidebarTrigger className="ml-auto">
-          <Menu className="h-5 w-5" />
+          <Menu className="h-6 w-6" />
         </SidebarTrigger>
       </SidebarHeader>
       <SidebarContent className="py-4">
@@ -140,14 +125,14 @@ export function UserSidebar() {
                     <NavLink
                       to={item.path}
                       className={({ isActive }) =>
-                        `flex items-center gap-3 px-3 py-3 rounded-md transition-colors ${
+                        `flex items-center gap-4 px-4 py-3 rounded-md transition-colors text-base ${
                           isActive 
                             ? "bg-brand-primary text-white" 
                             : "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                         }`
                       }
                     >
-                      <item.icon className="h-5 w-5" />
+                      <item.icon className="h-6 w-6" />
                       <span className="font-medium">{item.name}</span>
                     </NavLink>
                   </SidebarMenuButton>
@@ -159,12 +144,12 @@ export function UserSidebar() {
       </SidebarContent>
       <SidebarFooter className="border-t p-4">
         <SidebarMenuButton 
-          className="w-full flex items-center gap-3 px-3 py-3 rounded-md text-red-500 hover:bg-red-50 transition-colors" 
+          className="w-full flex items-center gap-4 px-4 py-3 rounded-md text-red-500 hover:bg-red-50 transition-colors text-base" 
           onClick={handleLogout} 
           disabled={isLoggingOut}
           tooltip="Sair"
         >
-          <LogOut className="h-5 w-5" />
+          <LogOut className="h-6 w-6" />
           <span className="font-medium">{isLoggingOut ? 'Saindo...' : 'Sair'}</span>
         </SidebarMenuButton>
       </SidebarFooter>
