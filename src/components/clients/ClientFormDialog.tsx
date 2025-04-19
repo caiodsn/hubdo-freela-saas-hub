@@ -1,7 +1,6 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { IndividualClientForm } from './IndividualClientForm';
 import { BusinessClientForm } from './BusinessClientForm';
 import { useMediaQuery } from '@/hooks/use-media-query';
@@ -25,6 +24,14 @@ export const ClientFormDialog: React.FC<ClientFormDialogProps> = ({
   const [step, setStep] = useState<'type' | 'form'>('type');
   const [clientType, setClientType] = useState<'individual' | 'business'>('individual');
   const isMobile = useMediaQuery("(max-width: 768px)");
+
+  // Reset the form state when the dialog is opened
+  useEffect(() => {
+    if (open) {
+      setStep('type');
+      setClientType('individual');
+    }
+  }, [open]);
 
   const handleTypeSelect = () => {
     setStep('form');

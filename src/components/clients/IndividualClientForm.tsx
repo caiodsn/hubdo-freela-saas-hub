@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -16,7 +17,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from "@/hooks/use-toast";
 import { generatePassword } from '@/utils/passwordUtils';
 import { Separator } from '@/components/ui/separator';
-import { Check } from 'lucide-react';
+import { Check, AlertCircle } from 'lucide-react';
+import { Sheet, SheetContent } from "@/components/ui/sheet";
 
 const formSchema = z.object({
   first_name: z.string().min(1, { message: "Nome é obrigatório" }),
@@ -57,8 +59,26 @@ const STEPS = {
   },
 };
 
+// Common email domains for suggestions
+const EMAIL_DOMAINS = [
+  'gmail.com',
+  'hotmail.com',
+  'outlook.com',
+  'yahoo.com',
+  'icloud.com',
+  'protonmail.com',
+  'uol.com.br',
+  'bol.com.br',
+  'terra.com.br',
+  'globo.com'
+];
+
 export const IndividualClientForm: React.FC<IndividualClientFormProps> = ({ onSuccess }) => {
   const [currentStep, setCurrentStep] = useState<Step>('personal');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [emailSuggestions, setEmailSuggestions] = useState<string[]>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  
   const { toast } = useToast();
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -79,13 +99,12 @@ export const IndividualClientForm: React.FC<IndividualClientFormProps> = ({ onSu
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     // Only proceed with the submission if we're on the final step
     if (currentStep !== 'social') {
-      console.log('Not on final step, skipping submission');
       return;
     }
 
-    console.log('Final step reached, proceeding with client creation');
-    
     try {
+      setIsSubmitting(true);
+      
       // Get the current authenticated user's session
       const { data: { session }, error: sessionError } = await supabase.auth.getSession();
       
@@ -100,7 +119,6 @@ export const IndividualClientForm: React.FC<IndividualClientFormProps> = ({ onSu
       }
       
       const userId = session.user.id;
-      console.log('Creating individual client for user ID:', userId);
       
       const { error } = await supabase.from('clients').insert({
         user_id: userId,
@@ -108,7 +126,7 @@ export const IndividualClientForm: React.FC<IndividualClientFormProps> = ({ onSu
         document_type: 'cpf',
         first_name: values.first_name,
         last_name: values.last_name,
-        cpf: values.cpf,
+        cpf: values.cpf.replace(/\D/g, ''), // Store without formatting
         email: values.email,
         phone: values.phone,
         address: values.address,
@@ -123,15 +141,22 @@ export const IndividualClientForm: React.FC<IndividualClientFormProps> = ({ onSu
         throw error;
       }
       
-      console.log('Individual client created successfully');
+      toast({
+        title: "Cliente adicionado com sucesso",
+        description: "O cliente foi cadastrado e já pode ser gerenciado.",
+        variant: "default",
+      });
+      
       onSuccess();
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error adding client:", error);
       toast({
         title: "Erro ao adicionar cliente",
-        description: "Não foi possível adicionar o cliente. Por favor, tente novamente.",
+        description: error.message || "Não foi possível adicionar o cliente. Por favor, tente novamente.",
         variant: "destructive",
       });
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -143,23 +168,42 @@ export const IndividualClientForm: React.FC<IndividualClientFormProps> = ({ onSu
 
     if (currentStep === 'personal') {
       setCurrentStep('contact');
-      // Reset the contact fields to prevent field values carrying over
-      form.setValue('email', '');
-      form.setValue('phone', '');
-      form.setValue('address', '');
     } else if (currentStep === 'contact') {
       setCurrentStep('social');
-      // Reset the social fields to prevent field values carrying over
-      form.setValue('instagram', '');
-      form.setValue('facebook', '');
-      form.setValue('tiktok', '');
-      // Keep password as is since we generate it
     }
   };
 
   const handleBack = () => {
     if (currentStep === 'contact') setCurrentStep('personal');
     else if (currentStep === 'social') setCurrentStep('contact');
+  };
+
+  // Handle email domain suggestions
+  const handleEmailInput = (value: string) => {
+    const atIndex = value.indexOf('@');
+    if (atIndex !== -1 && atIndex < value.length - 1) {
+      const prefix = value.substring(0, atIndex + 1);
+      const partial = value.substring(atIndex + 1).toLowerCase();
+      
+      if (partial) {
+        const matches = EMAIL_DOMAINS.filter(domain => 
+          domain.startsWith(partial)
+        ).map(domain => `${prefix}${domain}`);
+        
+        setEmailSuggestions(matches.slice(0, 5));
+        setShowSuggestions(matches.length > 0);
+      } else {
+        setEmailSuggestions(EMAIL_DOMAINS.map(domain => `${prefix}${domain}`).slice(0, 5));
+        setShowSuggestions(true);
+      }
+    } else {
+      setShowSuggestions(false);
+    }
+  };
+
+  const selectEmailSuggestion = (suggestion: string) => {
+    form.setValue('email', suggestion);
+    setShowSuggestions(false);
   };
 
   const renderFormFields = () => {
@@ -204,16 +248,17 @@ export const IndividualClientForm: React.FC<IndividualClientFormProps> = ({ onSu
                   <FormControl>
                     <Input 
                       placeholder="000.000.000-00" 
-                      {...field}
-                      onInput={(e) => {
-                        const input = e.currentTarget;
-                        const value = input.value.replace(/\D/g, '');
+                      value={field.value}
+                      onChange={(e) => {
+                        // Only allow numbers in the input
+                        const value = e.target.value.replace(/\D/g, '');
                         
                         if (value.length <= 11) {
+                          // Apply formatting
                           let formattedValue = '';
                           
                           if (value.length > 0) {
-                            formattedValue += `${value.substring(0, 3)}`;
+                            formattedValue = value.substring(0, 3);
                           }
                           if (value.length > 3) {
                             formattedValue += `.${value.substring(3, 6)}`;
@@ -243,11 +288,42 @@ export const IndividualClientForm: React.FC<IndividualClientFormProps> = ({ onSu
               control={form.control}
               name="email"
               render={({ field }) => (
-                <FormItem>
+                <FormItem className="relative">
                   <FormLabel>Email*</FormLabel>
                   <FormControl>
-                    <Input type="email" placeholder="email@exemplo.com" {...field} />
+                    <Input 
+                      type="email" 
+                      placeholder="email@exemplo.com" 
+                      {...field} 
+                      onChange={(e) => {
+                        field.onChange(e);
+                        handleEmailInput(e.target.value);
+                      }}
+                      onBlur={() => {
+                        setTimeout(() => setShowSuggestions(false), 200);
+                      }}
+                      onFocus={(e) => {
+                        if (e.target.value.includes('@')) {
+                          handleEmailInput(e.target.value);
+                        }
+                      }}
+                    />
                   </FormControl>
+                  {showSuggestions && emailSuggestions.length > 0 && (
+                    <div className="absolute z-10 mt-1 w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md shadow-lg max-h-60 overflow-auto">
+                      <ul className="py-1">
+                        {emailSuggestions.map((suggestion, index) => (
+                          <li
+                            key={index}
+                            className="px-3 py-2 text-sm cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700"
+                            onClick={() => selectEmailSuggestion(suggestion)}
+                          >
+                            {suggestion}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                   <FormMessage />
                 </FormItem>
               )}
@@ -260,26 +336,34 @@ export const IndividualClientForm: React.FC<IndividualClientFormProps> = ({ onSu
                   <FormLabel>Telefone/WhatsApp</FormLabel>
                   <FormControl>
                     <Input 
-                      placeholder="(00) 0 0000-0000" 
-                      {...field}
-                      onInput={(e) => {
-                        const input = e.currentTarget;
-                        const value = input.value.replace(/\D/g, '');
+                      placeholder="+55 (00) 00000-0000" 
+                      value={field.value}
+                      onChange={(e) => {
+                        // Only allow numbers in the input
+                        const value = e.target.value.replace(/\D/g, '');
                         
-                        if (value.length <= 11) {
+                        if (value.length <= 13) { // Allow for country code (2) + area code (2) + phone number (9)
+                          // Apply formatting
                           let formattedValue = '';
                           
+                          // Add +55 if there's any input
                           if (value.length > 0) {
-                            formattedValue += `(${value.substring(0, 2)}`;
+                            formattedValue = '+55 ';
                           }
+                          
+                          // Add area code in parentheses
                           if (value.length > 2) {
-                            formattedValue += `) ${value.substring(2, 3)}`;
+                            formattedValue += `(${value.substring(2, 4)}`;
                           }
-                          if (value.length > 3) {
-                            formattedValue += ` ${value.substring(3, 7)}`;
+                          
+                          // Close parentheses and add first part of number
+                          if (value.length > 4) {
+                            formattedValue += `) ${value.substring(4, 9)}`;
                           }
-                          if (value.length > 7) {
-                            formattedValue += `-${value.substring(7, 11)}`;
+                          
+                          // Add hyphen and second part of number
+                          if (value.length > 9) {
+                            formattedValue += `-${value.substring(9, 13)}`;
                           }
                           
                           field.onChange(formattedValue);
@@ -387,13 +471,24 @@ export const IndividualClientForm: React.FC<IndividualClientFormProps> = ({ onSu
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-        <div className="space-y-4">
+        <div className="space-y-6">
           <div className="relative after:absolute after:top-[9px] after:left-0 after:right-0 after:h-[2px] after:bg-muted">
             <div className="relative z-10 flex justify-between">
               {(['personal', 'contact', 'social'] as const).map((step, index) => (
-                <div key={step} className="flex flex-col items-center">
+                <div 
+                  key={step} 
+                  className="flex flex-col items-center"
+                  onClick={() => {
+                    // Allow clicking on completed steps
+                    const stepIndex = ['personal', 'contact', 'social'].indexOf(currentStep);
+                    const targetIndex = ['personal', 'contact', 'social'].indexOf(step);
+                    if (targetIndex < stepIndex) {
+                      setCurrentStep(step);
+                    }
+                  }}
+                >
                   <div 
-                    className={`flex h-5 w-5 items-center justify-center rounded-full text-xs font-medium ${
+                    className={`flex h-6 w-6 items-center justify-center rounded-full text-sm font-medium cursor-pointer transition-colors ${
                       step === currentStep
                         ? 'bg-primary text-primary-foreground'
                         : index < ['personal', 'contact', 'social'].indexOf(currentStep)
@@ -402,25 +497,25 @@ export const IndividualClientForm: React.FC<IndividualClientFormProps> = ({ onSu
                     }`}
                   >
                     {index < ['personal', 'contact', 'social'].indexOf(currentStep) ? (
-                      <Check className="h-3 w-3" />
+                      <Check className="h-4 w-4" />
                     ) : (
                       index + 1
                     )}
                   </div>
-                  <span className="text-xs mt-1 text-muted-foreground">
+                  <span className="text-xs mt-2 font-medium text-center">
                     {STEPS[step].title}
                   </span>
                 </div>
               ))}
             </div>
           </div>
-          <div>
+          <div className="bg-muted/20 p-4 rounded-lg border border-muted">
             <h2 className="text-lg font-medium">{STEPS[currentStep].title}</h2>
             <p className="text-sm text-muted-foreground">{STEPS[currentStep].description}</p>
           </div>
         </div>
 
-        <div className="space-y-4">
+        <div className="space-y-6 py-4">
           {renderFormFields()}
         </div>
 
@@ -435,7 +530,13 @@ export const IndividualClientForm: React.FC<IndividualClientFormProps> = ({ onSu
             </Button>
           )}
           {currentStep === 'social' ? (
-            <Button type="submit" className="ml-auto">Finalizar</Button>
+            <Button 
+              type="submit" 
+              className="ml-auto"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? "Cadastrando..." : "Concluir Cadastro"}
+            </Button>
           ) : (
             <Button 
               type="button" 
