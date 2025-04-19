@@ -17,15 +17,7 @@ import NotFound from "./pages/NotFound";
 import ContractsPage from "./pages/contracts/ContractsPage";
 import UsersManagementPage from "./pages/users/UsersManagementPage";
 import { AuthProvider } from "./contexts/AuthContext";
-
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      retry: 1,
-      refetchOnWindowFocus: false
-    }
-  }
-});
+import { useState } from "react";
 
 const AppRoutes = () => {
   return (
@@ -59,6 +51,16 @@ const AppRoutes = () => {
 };
 
 const App = () => {
+  // Create a new QueryClient instance inside the component
+  const [queryClient] = useState(() => new QueryClient({
+    defaultOptions: {
+      queries: {
+        retry: 1,
+        refetchOnWindowFocus: false
+      }
+    }
+  }));
+
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
