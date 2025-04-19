@@ -64,6 +64,18 @@ export function AddFinancialRecordDialog({ open, onOpenChange }: AddFinancialRec
     }
 
     try {
+      // Get current user session
+      const { data: sessionData } = await supabase.auth.getSession();
+      
+      if (!sessionData.session?.user) {
+        toast({
+          variant: "destructive",
+          title: "Erro de autenticação",
+          description: "Você precisa estar logado para adicionar registros financeiros.",
+        });
+        return;
+      }
+      
       // Create new record with proper type handling and include the user_id
       const newRecord = {
         type: formData.type,
@@ -72,11 +84,10 @@ export function AddFinancialRecordDialog({ open, onOpenChange }: AddFinancialRec
         category: formData.category as Tables<"financial_records">["category"],
         date: date?.toISOString().split('T')[0] || new Date().toISOString().split('T')[0],
         is_recurring: formData.isRecurring,
-        recurrence_type: formData.isRecurring ? formData.recurrenceType : null
+        recurrence_type: formData.isRecurring ? formData.recurrenceType : null,
+        user_id: sessionData.session.user.id
       };
 
-      // The user_id is automatically set by Supabase RLS policies based on the authenticated user
-      // You don't need to explicitly set it when using the Supabase client
       const { error } = await supabase
         .from('financial_records')
         .insert(newRecord);
