@@ -37,6 +37,7 @@ export function RichTextEditor({ value, onChange, className }: RichTextEditorPro
   }, [handleFormatting]);
 
   const handleEditorChange = (e: React.FormEvent<HTMLDivElement>) => {
+    // Get the content directly from the target element, avoiding any text inversion
     const content = e.currentTarget.innerHTML;
     onChange(content);
   };
@@ -183,6 +184,7 @@ export function RichTextEditor({ value, onChange, className }: RichTextEditorPro
         dangerouslySetInnerHTML={{ __html: value }}
         onInput={handleEditorChange}
         suppressContentEditableWarning={true}
+        dir="ltr" // Ensure left-to-right text direction
       />
     </div>
   );
