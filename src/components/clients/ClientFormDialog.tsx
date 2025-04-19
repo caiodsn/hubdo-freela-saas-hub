@@ -104,7 +104,7 @@ export const ClientFormDialog: React.FC<ClientFormDialogProps> = ({
   if (isMobile) {
     return (
       <Drawer open={open} onOpenChange={onClose}>
-        <DrawerContent className="px-4 pt-8 pb-6">
+        <DrawerContent className="px-4 pt-12 pb-6"> {/* Added more top padding */}
           <DrawerHeader className="pb-6">
             <DrawerTitle className="text-xl">Novo Cliente</DrawerTitle>
           </DrawerHeader>
@@ -116,7 +116,7 @@ export const ClientFormDialog: React.FC<ClientFormDialogProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[600px] pt-8 p-6">
+      <DialogContent className="sm:max-w-[600px] pt-12 p-6"> {/* Added more top padding */}
         <DialogHeader className="pb-6">
           <DialogTitle className="text-xl">Novo Cliente</DialogTitle>
         </DialogHeader>

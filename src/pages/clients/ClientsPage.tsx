@@ -46,6 +46,7 @@ export default function ClientsPage() {
     toast({
       title: "Cliente adicionado",
       description: "O cliente foi adicionado com sucesso",
+      duration: 3000, // Add explicit duration of 3 seconds
     });
   };
 
@@ -59,6 +60,7 @@ export default function ClientsPage() {
       title: "Erro ao carregar clientes",
       description: "Não foi possível carregar seus clientes. Por favor, tente novamente.",
       variant: "destructive",
+      duration: 3000, // Add explicit duration
     });
   }
 

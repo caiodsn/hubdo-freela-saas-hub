@@ -41,6 +41,7 @@ export const ClientDeleteDialog: React.FC<ClientDeleteDialogProps> = ({
       toast({
         title: "Cliente excluído",
         description: "O cliente foi excluído com sucesso",
+        duration: 3000, // Add explicit duration
       });
       
       onSuccess();
@@ -51,6 +52,7 @@ export const ClientDeleteDialog: React.FC<ClientDeleteDialogProps> = ({
         title: "Erro ao excluir cliente",
         description: "Não foi possível excluir o cliente. Por favor, tente novamente.",
         variant: "destructive",
+        duration: 3000, // Add explicit duration
       });
     }
   };

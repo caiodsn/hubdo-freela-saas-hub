@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
@@ -67,6 +66,7 @@ export function ServicesList({ services }: ServicesListProps) {
       toast({
         title: "Serviço excluído",
         description: "O serviço foi excluído com sucesso",
+        duration: 3000,
       });
       
       // Refresh the services list
@@ -77,6 +77,7 @@ export function ServicesList({ services }: ServicesListProps) {
         title: "Erro ao excluir serviço",
         description: "Não foi possível excluir o serviço. Tente novamente.",
         variant: "destructive",
+        duration: 3000,
       });
     } finally {
       setServiceToDelete(null);
@@ -89,6 +90,7 @@ export function ServicesList({ services }: ServicesListProps) {
     toast({
       title: "Editar serviço",
       description: "Funcionalidade de edição será implementada em breve.",
+      duration: 3000,
     });
   };
 
