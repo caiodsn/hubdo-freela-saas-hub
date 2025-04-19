@@ -10,7 +10,7 @@ export const MainLayout = () => {
   const isAdminRoute = location.pathname.startsWith('/admin');
 
   return (
-    <SidebarProvider>
+    <SidebarProvider defaultOpen={true}>
       <div className="min-h-screen flex w-full">
         {isAdminRoute ? <AdminSidebar /> : <UserSidebar />}
         <div className="flex-1">

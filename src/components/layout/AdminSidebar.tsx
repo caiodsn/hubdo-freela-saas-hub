@@ -1,5 +1,5 @@
 
-import { BarChart3, Users, Settings, CreditCard, LogOut } from "lucide-react";
+import { BarChart3, Users, Settings, CreditCard, LogOut, Menu } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -11,6 +11,7 @@ import {
   SidebarHeader,
   SidebarTrigger,
   SidebarFooter,
+  SidebarRail,
 } from "@/components/ui/sidebar";
 import { NavLink } from "react-router-dom";
 
@@ -39,10 +40,13 @@ const navItems = [
 
 export function AdminSidebar() {
   return (
-    <Sidebar>
+    <Sidebar collapsible="icon">
+      <SidebarRail />
       <SidebarHeader className="h-16 flex items-center px-6 border-b">
         <h2 className="text-lg font-bold text-brand-primary">Painel Admin</h2>
-        <SidebarTrigger className="ml-auto md:hidden" />
+        <SidebarTrigger className="ml-auto md:hidden">
+          <Menu className="h-5 w-5" />
+        </SidebarTrigger>
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
