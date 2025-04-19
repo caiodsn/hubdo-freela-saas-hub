@@ -3,6 +3,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { DateTimePicker } from "@/components/ui/date-time-picker";
 
 interface HourlyServiceFormProps {
   form: {
@@ -12,15 +14,9 @@ interface HourlyServiceFormProps {
     hourly_rate: number;
     price: number;
     deadline: string;
+    duration_type?: "hour" | "day";
   };
-  setForm: (form: {
-    name: string;
-    description: string;
-    duration: string;
-    hourly_rate: number;
-    price: number;
-    deadline: string;
-  }) => void;
+  setForm: (form: any) => void;
   onSubmit: () => Promise<void>;
   onCancel: () => void;
 }
@@ -31,15 +27,6 @@ export default function HourlyServiceForm({
   onSubmit,
   onCancel
 }: HourlyServiceFormProps) {
-  // Function to update both hourly rate and total price
-  const updateHourlyRate = (rate: number) => {
-    setForm({
-      ...form,
-      hourly_rate: rate,
-      price: rate // Set the same value for price (can be adjusted if needed)
-    });
-  };
-
   return (
     <div className="space-y-4">
       <div className="grid gap-4">
@@ -66,34 +53,63 @@ export default function HourlyServiceForm({
         </div>
         
         <div className="space-y-2">
-          <Label htmlFor="duration">Tempo estimado (opcional)</Label>
-          <Input
-            id="duration"
-            placeholder="Ex: 10 horas, 2 dias, etc."
-            value={form.duration}
-            onChange={(e) => setForm({ ...form, duration: e.target.value })}
-          />
+          <Label>Tipo de Duração</Label>
+          <Select
+            value={form.duration_type || "hour"}
+            onValueChange={(value: "hour" | "day") => 
+              setForm({ ...form, duration_type: value, duration: "" })}
+          >
+            <SelectTrigger>
+              <SelectValue placeholder="Selecione o tipo" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="hour">Por Hora</SelectItem>
+              <SelectItem value="day">Por Dia</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
         
         <div className="space-y-2">
-          <Label htmlFor="hourlyRate">Valor hora (R$)</Label>
+          <Label htmlFor="duration">Duração</Label>
+          <div className="flex space-x-2">
+            <Input
+              id="duration"
+              type="number"
+              placeholder={form.duration_type === "hour" ? "Número de horas" : "Número de dias"}
+              value={form.duration}
+              onChange={(e) => setForm({ ...form, duration: e.target.value })}
+              min="1"
+            />
+            <span className="flex items-center">
+              {form.duration_type === "hour" ? "hora(s)" : "dia(s)"}
+            </span>
+          </div>
+        </div>
+        
+        <div className="space-y-2">
+          <Label htmlFor="hourly_rate">Valor {form.duration_type === "hour" ? "hora" : "dia"} (R$)</Label>
           <Input
-            id="hourlyRate"
+            id="hourly_rate"
             type="number"
             placeholder="0.00"
             value={form.hourly_rate || ""}
-            onChange={(e) => updateHourlyRate(parseFloat(e.target.value) || 0)}
+            onChange={(e) => setForm({ 
+              ...form, 
+              hourly_rate: parseFloat(e.target.value) || 0,
+              price: parseFloat(e.target.value) || 0
+            })}
             required
           />
         </div>
         
         <div className="space-y-2">
-          <Label htmlFor="deadline">Prazo de entrega (opcional)</Label>
-          <Input
-            id="deadline"
-            placeholder="Ex: 30/06/2023"
-            value={form.deadline}
-            onChange={(e) => setForm({ ...form, deadline: e.target.value })}
+          <Label>Prazo de entrega</Label>
+          <DateTimePicker
+            value={form.deadline ? new Date(form.deadline) : undefined}
+            onChange={(date) => setForm({ 
+              ...form, 
+              deadline: date ? date.toISOString() : "" 
+            })}
           />
         </div>
       </div>

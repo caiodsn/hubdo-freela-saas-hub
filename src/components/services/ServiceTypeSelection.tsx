@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Database } from "@/integrations/supabase/types";
+import { Clock, Calendar, ArrowRight } from "lucide-react";
 
 type ServiceType = Database["public"]["Enums"]["service_type"];
 
@@ -27,44 +28,58 @@ export default function ServiceTypeSelection({
       <RadioGroup 
         value={serviceType || ""} 
         onValueChange={(value) => setServiceType(value as ServiceType)}
+        className="grid gap-4"
       >
-        <div className="grid gap-4 md:grid-cols-3">
-          <Card className={`cursor-pointer ${serviceType === 'hourly' ? 'border-primary' : ''}`} 
-                onClick={() => setServiceType('hourly')}>
-            <CardHeader>
-              <RadioGroupItem value="hourly" id="hourly" className="sr-only" />
-              <CardTitle>Por Hora</CardTitle>
-              <CardDescription>Serviço cobrado por hora trabalhada</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Label htmlFor="hourly">Ideal para consultoria, desenvolvimento e trabalhos por demanda.</Label>
-            </CardContent>
-          </Card>
-          
-          <Card className={`cursor-pointer ${serviceType === 'one_time' ? 'border-primary' : ''}`}
-                onClick={() => setServiceType('one_time')}>
-            <CardHeader>
-              <RadioGroupItem value="one_time" id="one_time" className="sr-only" />
-              <CardTitle>Pontual</CardTitle>
-              <CardDescription>Serviço cobrado uma única vez</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Label htmlFor="one_time">Ideal para entregas específicas, projetos com escopo fechado.</Label>
-            </CardContent>
-          </Card>
-          
-          <Card className={`cursor-pointer ${serviceType === 'recurring' ? 'border-primary' : ''}`}
-                onClick={() => setServiceType('recurring')}>
-            <CardHeader>
-              <RadioGroupItem value="recurring" id="recurring" className="sr-only" />
-              <CardTitle>Recorrente</CardTitle>
-              <CardDescription>Serviço cobrado periodicamente</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Label htmlFor="recurring">Ideal para manutenção, assinaturas e serviços contínuos.</Label>
-            </CardContent>
-          </Card>
-        </div>
+        <Card className={`cursor-pointer ${serviceType === 'hourly' ? 'border-primary' : ''}`} 
+              onClick={() => setServiceType('hourly')}>
+          <CardHeader>
+            <div className="flex items-center space-x-4">
+              <Clock className="h-6 w-6" />
+              <div>
+                <RadioGroupItem value="hourly" id="hourly" className="sr-only" />
+                <CardTitle>Por Hora</CardTitle>
+                <CardDescription>Serviço cobrado por hora trabalhada</CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <Label htmlFor="hourly">Ideal para consultoria, desenvolvimento e trabalhos por demanda.</Label>
+          </CardContent>
+        </Card>
+        
+        <Card className={`cursor-pointer ${serviceType === 'one_time' ? 'border-primary' : ''}`}
+              onClick={() => setServiceType('one_time')}>
+          <CardHeader>
+            <div className="flex items-center space-x-4">
+              <Calendar className="h-6 w-6" />
+              <div>
+                <RadioGroupItem value="one_time" id="one_time" className="sr-only" />
+                <CardTitle>Pontual</CardTitle>
+                <CardDescription>Serviço cobrado uma única vez</CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <Label htmlFor="one_time">Ideal para entregas específicas, projetos com escopo fechado.</Label>
+          </CardContent>
+        </Card>
+        
+        <Card className={`cursor-pointer ${serviceType === 'recurring' ? 'border-primary' : ''}`}
+              onClick={() => setServiceType('recurring')}>
+          <CardHeader>
+            <div className="flex items-center space-x-4">
+              <ArrowRight className="h-6 w-6" />
+              <div>
+                <RadioGroupItem value="recurring" id="recurring" className="sr-only" />
+                <CardTitle>Recorrente</CardTitle>
+                <CardDescription>Serviço cobrado periodicamente</CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <Label htmlFor="recurring">Ideal para manutenção, assinaturas e serviços contínuos.</Label>
+          </CardContent>
+        </Card>
       </RadioGroup>
       
       <div className="flex justify-end">

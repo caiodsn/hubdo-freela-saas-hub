@@ -3,6 +3,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { DateTimePicker } from "@/components/ui/date-time-picker";
 
 interface OneTimeServiceFormProps {
   form: {
@@ -11,14 +13,9 @@ interface OneTimeServiceFormProps {
     duration: string;
     price: number;
     deadline: string;
+    duration_type?: "days" | "weeks" | "months";
   };
-  setForm: (form: {
-    name: string;
-    description: string;
-    duration: string;
-    price: number;
-    deadline: string;
-  }) => void;
+  setForm: (form: any) => void;
   onSubmit: () => Promise<void>;
   onCancel: () => void;
 }
@@ -55,13 +52,38 @@ export default function OneTimeServiceForm({
         </div>
         
         <div className="space-y-2">
+          <Label>Tipo de Duração</Label>
+          <Select
+            value={form.duration_type || "days"}
+            onValueChange={(value: "days" | "weeks" | "months") => 
+              setForm({ ...form, duration_type: value, duration: "" })}
+          >
+            <SelectTrigger>
+              <SelectValue placeholder="Selecione o tipo" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="days">Dias</SelectItem>
+              <SelectItem value="weeks">Semanas</SelectItem>
+              <SelectItem value="months">Meses</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        
+        <div className="space-y-2">
           <Label htmlFor="duration">Duração</Label>
-          <Input
-            id="duration"
-            placeholder="Ex: 2 semanas, 1 mês, etc."
-            value={form.duration}
-            onChange={(e) => setForm({ ...form, duration: e.target.value })}
-          />
+          <div className="flex space-x-2">
+            <Input
+              id="duration"
+              type="number"
+              placeholder={`Número de ${form.duration_type || 'dias'}`}
+              value={form.duration}
+              onChange={(e) => setForm({ ...form, duration: e.target.value })}
+              min="1"
+            />
+            <span className="flex items-center">
+              {form.duration_type || 'dia(s)'}
+            </span>
+          </div>
         </div>
         
         <div className="space-y-2">
@@ -77,12 +99,13 @@ export default function OneTimeServiceForm({
         </div>
         
         <div className="space-y-2">
-          <Label htmlFor="deadline">Prazo de entrega (opcional)</Label>
-          <Input
-            id="deadline"
-            placeholder="Ex: 30/06/2023"
-            value={form.deadline}
-            onChange={(e) => setForm({ ...form, deadline: e.target.value })}
+          <Label>Prazo de entrega</Label>
+          <DateTimePicker
+            value={form.deadline ? new Date(form.deadline) : undefined}
+            onChange={(date) => setForm({ 
+              ...form, 
+              deadline: date ? date.toISOString() : "" 
+            })}
           />
         </div>
       </div>
