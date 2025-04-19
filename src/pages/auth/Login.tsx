@@ -7,9 +7,12 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { EyeIcon, EyeOffIcon, LogInIcon } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
+import { login } from "@/helpers/auth";
+import { useToast } from "@/hooks/use-toast";
 
 export default function Login() {
   const navigate = useNavigate();
+  const { toast } = useToast();
   const [showPassword, setShowPassword] = useState(false);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [formData, setFormData] = useState({
@@ -31,14 +34,22 @@ export default function Login() {
     setIsLoggingIn(true);
 
     try {
-      // In a real app, you would validate the credentials with an API
-      // For demo purposes, we'll navigate to the dashboard after a simulated delay
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+      if (!formData.email || !formData.password) {
+        throw new Error("Por favor, preencha todos os campos");
+      }
+
+      // Autenticar com o Supabase
+      await login(formData.email, formData.password);
       
-      // Mock authentication
+      // Redirecionar para página de boas-vindas
       navigate("/welcome");
-    } catch (error) {
+    } catch (error: any) {
       console.error("Login failed:", error);
+      toast({
+        title: "Erro ao fazer login",
+        description: error.message || "Credenciais inválidas. Por favor, tente novamente.",
+        variant: "destructive"
+      });
     } finally {
       setIsLoggingIn(false);
     }

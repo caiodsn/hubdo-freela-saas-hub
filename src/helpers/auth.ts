@@ -116,7 +116,7 @@ export const logout = async (): Promise<void> => {
 
 // Check if user is authenticated
 export const isAuthenticated = (): boolean => {
-  return localStorage.getItem(TOKEN_KEY) !== null;
+  return localStorage.getItem(USER_KEY) !== null && localStorage.getItem(TOKEN_KEY) !== null;
 };
 
 // Get current user

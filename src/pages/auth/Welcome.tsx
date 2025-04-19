@@ -7,11 +7,14 @@ import { Button } from "@/components/ui/button";
 import { Check, ArrowRight } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
+import { isAuthenticated } from "@/helpers/auth";
+import { useToast } from "@/hooks/use-toast";
 
 export default function Welcome() {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState("freelancer");
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
+  const { toast } = useToast();
 
   const freelancerServices = [
     { id: "design", label: "Design Gráfico" },
@@ -44,6 +47,17 @@ export default function Welcome() {
   };
 
   const handleContinue = () => {
+    // Verificar se o usuário está autenticado antes de prosseguir
+    if (!isAuthenticated()) {
+      toast({
+        title: "Sessão expirada",
+        description: "Por favor, faça login novamente.",
+        variant: "destructive"
+      });
+      navigate("/login");
+      return;
+    }
+
     // In a real app, save these selections to user profile
     navigate("/dashboard");
   };

@@ -1,11 +1,11 @@
 
 import { supabase } from '@/integrations/supabase/client';
-import { Tables } from '@/integrations/supabase/types';
+import { Database } from '@/integrations/supabase/types';
 
 export const createExampleUsers = async () => {
   try {
-    // Create example clients with correct type
-    const exampleClients: Tables<'clients'>[] = [
+    // Define o tipo específico dos clientes usando o tipo Database
+    const exampleClients: Partial<Database['public']['Tables']['clients']['Insert']>[] = [
       {
         type: 'individual',
         first_name: 'João',
