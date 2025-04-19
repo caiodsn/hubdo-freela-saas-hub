@@ -7,8 +7,6 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarHeader,
-  SidebarTrigger,
   SidebarFooter,
   SidebarRail,
 } from "@/components/ui/sidebar";
@@ -58,8 +56,8 @@ export function AdminSidebar() {
 
   return (
     <Sidebar collapsible="icon" className="border-r w-[280px] group-data-[collapsible=icon]:w-[70px]">
-      <SidebarRail className="bg-gray-100" />
-      <SidebarContent className="py-8 bg-gray-100">
+      <SidebarRail className="bg-[#f7f7ff]" />
+      <SidebarContent className="py-8 bg-[#f7f7ff]">
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
@@ -69,7 +67,7 @@ export function AdminSidebar() {
                     <NavLink
                       to={item.path}
                       className={({ isActive }) =>
-                        `flex items-center gap-6 px-8 py-5 rounded-md transition-colors text-lg ${
+                        `flex items-center gap-6 px-8 py-5 rounded-md transition-colors text-lg group-data-[collapsible=icon]:justify-center ${
                           isActive 
                             ? "bg-brand-primary text-white" 
                             : "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
@@ -86,16 +84,16 @@ export function AdminSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter className="border-t p-6 bg-gray-100 flex flex-col gap-4">
+      <SidebarFooter className="border-t p-6 bg-[#f7f7ff] flex flex-col gap-4">
         <SidebarMenuButton 
-          className="w-full flex items-center gap-4 px-6 py-4 rounded-md hover:bg-gray-200 transition-colors" 
+          className="w-full flex items-center gap-4 px-6 py-4 rounded-md hover:bg-gray-200 transition-colors group-data-[collapsible=icon]:justify-center" 
           tooltip="Minimizar"
         >
           <ChevronLeft className="h-9 w-9" />
           <span className="font-medium text-xl">Minimizar</span>
         </SidebarMenuButton>
         <SidebarMenuButton 
-          className="w-full flex items-center gap-4 px-6 py-4 rounded-md text-red-500 hover:bg-red-50 transition-colors" 
+          className="w-full flex items-center gap-4 px-6 py-4 rounded-md text-red-500 hover:bg-red-50 transition-colors group-data-[collapsible=icon]:justify-center" 
           onClick={handleLogout} 
           disabled={isLoggingOut}
           tooltip="Sair"
