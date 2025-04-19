@@ -8,10 +8,12 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { Pencil, Trash2 } from "lucide-react";
+import { FileText, Pencil, Trash2 } from "lucide-react";
 import { format } from "date-fns";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { Badge } from "@/components/ui/badge";
+import { useNavigate } from "react-router-dom";
 
 interface ContractsTableProps {
   onEdit: (contract: any) => void;
@@ -19,6 +21,7 @@ interface ContractsTableProps {
 }
 
 export function ContractsTable({ onEdit, onDelete }: ContractsTableProps) {
+  const navigate = useNavigate();
   const { data: contracts, isLoading } = useQuery({
     queryKey: ['contracts'],
     queryFn: async () => {
@@ -39,6 +42,37 @@ export function ContractsTable({ onEdit, onDelete }: ContractsTableProps) {
       return data;
     }
   });
+
+  const getStatusVariant = (status: string) => {
+    switch (status) {
+      case 'draft':
+        return 'secondary';
+      case 'active':
+        return 'default';
+      case 'completed':
+        return 'success';
+      case 'canceled':
+        return 'destructive';
+      default:
+        return 'outline';
+    }
+  };
+
+  const getStatusLabel = (status: string) => {
+    const labels = {
+      'draft': 'Rascunho',
+      'active': 'Ativo',
+      'completed': 'Concluído',
+      'canceled': 'Cancelado'
+    };
+    return labels[status as keyof typeof labels] || status;
+  };
+
+  const handlePreviewContract = (contract: any) => {
+    navigate(`/contracts/editor/${contract.client_id}`, { 
+      state: { contract } 
+    });
+  };
 
   if (isLoading) {
     return <div>Carregando...</div>;
@@ -61,14 +95,18 @@ export function ContractsTable({ onEdit, onDelete }: ContractsTableProps) {
         <TableBody>
           {contracts?.map((contract) => (
             <TableRow key={contract.id}>
-              <TableCell>{contract.title}</TableCell>
+              <TableCell className="font-medium">{contract.title}</TableCell>
               <TableCell>
                 {contract.clients?.company_name || 
                   `${contract.clients?.first_name} ${contract.clients?.last_name}`}
               </TableCell>
-              <TableCell>{contract.status}</TableCell>
               <TableCell>
-                {format(new Date(contract.start_date), 'dd/MM/yyyy')}
+                <Badge variant={getStatusVariant(contract.status)}>
+                  {getStatusLabel(contract.status)}
+                </Badge>
+              </TableCell>
+              <TableCell>
+                {contract.start_date && format(new Date(contract.start_date), 'dd/MM/yyyy')}
               </TableCell>
               <TableCell>
                 {contract.end_date 
@@ -83,6 +121,13 @@ export function ContractsTable({ onEdit, onDelete }: ContractsTableProps) {
               </TableCell>
               <TableCell>
                 <div className="flex gap-2">
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={() => handlePreviewContract(contract)}
+                  >
+                    <FileText className="h-4 w-4" />
+                  </Button>
                   <Button
                     variant="outline"
                     size="icon"
@@ -101,6 +146,13 @@ export function ContractsTable({ onEdit, onDelete }: ContractsTableProps) {
               </TableCell>
             </TableRow>
           ))}
+          {contracts?.length === 0 && (
+            <TableRow>
+              <TableCell colSpan={7} className="text-center py-6 text-muted-foreground">
+                Nenhum contrato encontrado
+              </TableCell>
+            </TableRow>
+          )}
         </TableBody>
       </Table>
     </div>

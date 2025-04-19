@@ -6,6 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import { FileText } from "lucide-react";
+import html2pdf from "html2pdf.js";
 
 interface ContractEditorProps {
   clientId: string;
@@ -41,6 +43,10 @@ export function ContractEditor({
     try {
       setIsSaving(true);
       
+      // Get current user
+      const { data: userData } = await supabase.auth.getUser();
+      if (!userData.user) throw new Error("User not authenticated");
+      
       const { error } = await supabase
         .from('contracts')
         .insert({
@@ -50,7 +56,8 @@ export function ContractEditor({
           template_id: templateId || null,
           value: parseFloat(value) || 0,
           type: templateId ? 'template' : 'custom',
-          status: 'draft'
+          status: 'draft',
+          user_id: userData.user.id // Added the missing user_id field
         });
 
       if (error) throw error;
@@ -71,6 +78,26 @@ export function ContractEditor({
     } finally {
       setIsSaving(false);
     }
+  };
+
+  const handleExportPDF = () => {
+    const element = document.createElement('div');
+    element.innerHTML = content;
+    
+    const options = {
+      margin: 10,
+      filename: `contrato-${title || 'sem-titulo'}.pdf`,
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2 },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    };
+    
+    html2pdf().set(options).from(element).save();
+    
+    toast({
+      title: "PDF Exportado",
+      description: "O contrato foi exportado como PDF com sucesso",
+    });
   };
 
   return (
@@ -111,6 +138,10 @@ export function ContractEditor({
       <div className="flex justify-end space-x-2">
         <Button variant="outline" onClick={onCancel} disabled={isSaving}>
           Cancelar
+        </Button>
+        <Button variant="outline" onClick={handleExportPDF} disabled={!content} className="flex items-center gap-2">
+          <FileText className="h-4 w-4" />
+          Exportar PDF
         </Button>
         <Button onClick={handleSave} disabled={isSaving}>
           {isSaving ? "Salvando..." : "Salvar Contrato"}

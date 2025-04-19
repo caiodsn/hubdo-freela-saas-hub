@@ -31,6 +31,8 @@ export function ClientDataInsert({ client, onInsert }: ClientDataInsertProps) {
             size="sm"
             onClick={() => onInsert(item.field)}
             disabled={!client[item.field]}
+            className={!client[item.field] ? "opacity-50" : ""}
+            title={client[item.field] || "Dado não disponível"}
           >
             {item.label}
           </Button>
