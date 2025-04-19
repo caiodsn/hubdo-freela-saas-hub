@@ -142,7 +142,7 @@ export default function ViewProposalPage() {
             <div className="space-y-1">
               <p className="text-sm font-medium text-muted-foreground">Link Público</p>
               <div className="flex items-center space-x-2">
-                <code className="bg-gray-100 px-2 py-1 rounded text-sm">
+                <code className="bg-gray-100 px-2 py-1 rounded text-sm break-all">
                   {`${window.location.origin}/proposta/${proposal.url_token}`}
                 </code>
                 <Button variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={copyPublicLink}>

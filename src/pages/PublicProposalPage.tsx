@@ -15,6 +15,7 @@ export default function PublicProposalPage() {
   const { toast } = useToast();
   const [proposal, setProposal] = useState<Proposal | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [password, setPassword] = useState("");
   const [needsPassword, setNeedsPassword] = useState(false);
   const [companyLogo, setCompanyLogo] = useState("");
@@ -25,6 +26,7 @@ export default function PublicProposalPage() {
     const fetchProposal = async () => {
       setLoading(true);
       try {
+        console.log("Fetching proposal with token:", token);
         const { data, error } = await supabase
           .from("proposals")
           .select(`
@@ -35,7 +37,14 @@ export default function PublicProposalPage() {
           .eq("url_token", token)
           .single();
 
-        if (error) throw error;
+        if (error) {
+          console.error("Error fetching proposal:", error);
+          setError("Proposta não encontrada ou não está mais disponível.");
+          setLoading(false);
+          return;
+        }
+
+        console.log("Fetched proposal:", data);
 
         // Check if the proposal requires a password
         if (data.requires_password && !data.viewed_by_client) {
@@ -53,23 +62,20 @@ export default function PublicProposalPage() {
         }
 
         // Fetch company logo from business profile
-        const { data: businessData } = await supabase
-          .from("business_profiles")
-          .select("logo_url")
-          .eq("user_id", data.user_id)
-          .single();
+        if (data && data.user_id) {
+          const { data: businessData } = await supabase
+            .from("business_profiles")
+            .select("logo_url")
+            .eq("user_id", data.user_id)
+            .maybeSingle();
 
-        if (businessData?.logo_url) {
-          setCompanyLogo(businessData.logo_url);
+          if (businessData?.logo_url) {
+            setCompanyLogo(businessData.logo_url);
+          }
         }
       } catch (error) {
-        console.error("Error fetching proposal:", error);
-        toast({
-          title: "Erro",
-          description: "Proposta não encontrada ou não está mais disponível.",
-          variant: "destructive",
-        });
-        navigate("/");
+        console.error("Error in fetchProposal:", error);
+        setError("Ocorreu um erro ao carregar a proposta.");
       } finally {
         setLoading(false);
       }
@@ -78,7 +84,7 @@ export default function PublicProposalPage() {
     if (token) {
       fetchProposal();
     }
-  }, [token, navigate, toast]);
+  }, [token]);
 
   const handlePasswordSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -166,12 +172,6 @@ export default function PublicProposalPage() {
       : `${proposal.client.first_name} ${proposal.client.last_name}`;
   };
 
-  // Calculate total
-  const calculateTotal = () => {
-    if (!proposal?.items || proposal.items.length === 0) return 0;
-    return proposal.items.reduce((sum, item) => sum + item.total, 0);
-  };
-
   // Password form
   if (needsPassword) {
     return (
@@ -226,6 +226,23 @@ export default function PublicProposalPage() {
           <Loader2 className="h-10 w-10 animate-spin mx-auto mb-4 text-primary" />
           <p className="text-lg text-muted-foreground">Carregando proposta...</p>
         </div>
+      </div>
+    );
+  }
+
+  // Error state
+  if (error) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-100 flex items-center justify-center p-4">
+        <Card className="max-w-md w-full border-0 shadow-lg">
+          <CardContent className="pt-6 text-center">
+            <h1 className="text-2xl font-bold mb-4">Oops!</h1>
+            <p className="text-muted-foreground mb-6">{error}</p>
+            <Button onClick={() => navigate("/")}>
+              Voltar para a página inicial
+            </Button>
+          </CardContent>
+        </Card>
       </div>
     );
   }
@@ -326,35 +343,41 @@ export default function PublicProposalPage() {
           <h2 className="text-3xl font-bold mb-10 text-center">Serviços e Valores</h2>
           
           <div className="space-y-6">
-            {proposal?.items && proposal.items.map((item) => (
-              <Card key={item.id} className="overflow-hidden border-0 shadow-md">
-                <CardContent className="p-0">
-                  <div className="grid grid-cols-1 md:grid-cols-4">
-                    <div className="p-6 md:col-span-3">
-                      <h3 className="text-xl font-bold mb-2">{item.name}</h3>
-                      {item.description && (
-                        <p className="text-muted-foreground">{item.description}</p>
-                      )}
+            {proposal?.items && proposal.items.length > 0 ? (
+              proposal.items.map((item) => (
+                <Card key={item.id} className="overflow-hidden border-0 shadow-md">
+                  <CardContent className="p-0">
+                    <div className="grid grid-cols-1 md:grid-cols-4">
+                      <div className="p-6 md:col-span-3">
+                        <h3 className="text-xl font-bold mb-2">{item.name}</h3>
+                        {item.description && (
+                          <p className="text-muted-foreground">{item.description}</p>
+                        )}
+                      </div>
+                      <div className="bg-gray-50 p-6 flex flex-col justify-center items-center border-t md:border-t-0 md:border-l">
+                        <p className="text-sm text-muted-foreground mb-1">
+                          {item.quantity} {item.quantity > 1 ? "unidades" : "unidade"} x{" "}
+                          {new Intl.NumberFormat("pt-BR", {
+                            style: "currency",
+                            currency: "BRL",
+                          }).format(item.price)}
+                        </p>
+                        <p className="text-xl font-bold">
+                          {new Intl.NumberFormat("pt-BR", {
+                            style: "currency",
+                            currency: "BRL",
+                          }).format(item.total)}
+                        </p>
+                      </div>
                     </div>
-                    <div className="bg-gray-50 p-6 flex flex-col justify-center items-center border-t md:border-t-0 md:border-l">
-                      <p className="text-sm text-muted-foreground mb-1">
-                        {item.quantity} {item.quantity > 1 ? "unidades" : "unidade"} x{" "}
-                        {new Intl.NumberFormat("pt-BR", {
-                          style: "currency",
-                          currency: "BRL",
-                        }).format(item.price)}
-                      </p>
-                      <p className="text-xl font-bold">
-                        {new Intl.NumberFormat("pt-BR", {
-                          style: "currency",
-                          currency: "BRL",
-                        }).format(item.total)}
-                      </p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+                  </CardContent>
+                </Card>
+              ))
+            ) : (
+              <div className="text-center py-8 text-muted-foreground">
+                Nenhum item adicionado a esta proposta.
+              </div>
+            )}
           </div>
 
           {/* Summary */}
