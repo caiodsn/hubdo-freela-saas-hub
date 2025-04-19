@@ -1,11 +1,13 @@
 
-import { BarChart3, Users, FileText, ClipboardList, Banknote, LayoutDashboard, PackageOpen, LogOut, Menu, UserCog } from "lucide-react";
+import { 
+  BarChart3, Users, FileText, ClipboardList, Banknote, 
+  LayoutDashboard, PackageOpen, LogOut, Menu, UserCog 
+} from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
   SidebarGroup,
   SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
@@ -94,22 +96,16 @@ export function UserSidebar() {
 
   // Determine which nav items to show based on user roles
   const filteredNavItems = navItems.filter(item => {
-    // If user has admin role, show all items
     if (isAdmin()) return true;
-    
-    // If user has subscriber role, show items for subscribers
     if (isSubscriber()) return item.requiredRole.includes('subscriber');
-    
-    // For limited_access users, show items for limited_access
-    // (in a real app, we'd check specific permissions from the database here)
     return item.requiredRole.includes('limited_access');
   });
   
   return (
-    <Sidebar collapsible="icon">
+    <Sidebar collapsible="icon" className="border-r">
       <SidebarRail />
-      <SidebarHeader className="h-16 flex items-center px-6 border-b">
-        <h2 className="text-lg font-bold text-brand-primary">HubdoFreela</h2>
+      <SidebarHeader className="h-14 flex items-center px-4 border-b bg-sidebar">
+        <h2 className="text-lg font-semibold text-brand-primary">HubdoFreela</h2>
         <SidebarTrigger className="ml-auto md:hidden">
           <Menu className="h-5 w-5" />
         </SidebarTrigger>
@@ -124,11 +120,15 @@ export function UserSidebar() {
                     <NavLink
                       to={item.path}
                       className={({ isActive }) =>
-                        `flex items-center gap-2 ${isActive ? "bg-brand-primary text-white" : ""}`
+                        `flex items-center gap-3 px-3 py-2 rounded-md transition-colors ${
+                          isActive 
+                            ? "bg-brand-primary text-white" 
+                            : "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        }`
                       }
                     >
                       <item.icon className="h-5 w-5" />
-                      <span>{item.name}</span>
+                      <span className="font-medium">{item.name}</span>
                     </NavLink>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -138,9 +138,14 @@ export function UserSidebar() {
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter className="border-t p-4">
-        <SidebarMenuButton className="w-full" onClick={handleLogout} disabled={isLoggingOut} tooltip="Sair">
+        <SidebarMenuButton 
+          className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-red-500 hover:bg-red-50 transition-colors" 
+          onClick={handleLogout} 
+          disabled={isLoggingOut}
+          tooltip="Sair"
+        >
           <LogOut className="h-5 w-5" />
-          <span>{isLoggingOut ? 'Saindo...' : 'Sair'}</span>
+          <span className="font-medium">{isLoggingOut ? 'Saindo...' : 'Sair'}</span>
         </SidebarMenuButton>
       </SidebarFooter>
     </Sidebar>
