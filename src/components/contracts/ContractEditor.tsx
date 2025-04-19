@@ -27,6 +27,7 @@ export function ContractEditor({
   const [title, setTitle] = useState("");
   const [content, setContent] = useState(initialContent);
   const [value, setValue] = useState("0");
+  const [status, setStatus] = useState("draft");
   const [isSaving, setIsSaving] = useState(false);
   const { toast } = useToast();
 
@@ -56,8 +57,8 @@ export function ContractEditor({
           template_id: templateId || null,
           value: parseFloat(value) || 0,
           type: templateId ? 'template' : 'custom',
-          status: 'draft',
-          user_id: userData.user.id // Added the missing user_id field
+          status,
+          user_id: userData.user.id
         });
 
       if (error) throw error;
@@ -113,15 +114,32 @@ export function ContractEditor({
         />
       </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="value">Valor do Contrato (R$)</Label>
-        <Input
-          id="value"
-          type="number"
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          placeholder="0.00"
-        />
+      <div className="grid grid-cols-2 gap-4">
+        <div className="space-y-2">
+          <Label htmlFor="value">Valor do Contrato (R$)</Label>
+          <Input
+            id="value"
+            type="number"
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            placeholder="0.00"
+          />
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="status">Status do Contrato</Label>
+          <Select value={status} onValueChange={setStatus}>
+            <SelectTrigger>
+              <SelectValue placeholder="Selecione o status" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="draft">Rascunho</SelectItem>
+              <SelectItem value="active">Ativo</SelectItem>
+              <SelectItem value="completed">Concluído</SelectItem>
+              <SelectItem value="canceled">Cancelado</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
       <div className="space-y-2">
