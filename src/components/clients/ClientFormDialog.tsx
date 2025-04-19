@@ -6,6 +6,10 @@ import { IndividualClientForm } from './IndividualClientForm';
 import { BusinessClientForm } from './BusinessClientForm';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import { User, Building } from "lucide-react";
 
 interface ClientFormDialogProps {
   open: boolean;
@@ -18,11 +22,16 @@ export const ClientFormDialog: React.FC<ClientFormDialogProps> = ({
   onClose,
   onSuccess
 }) => {
-  const [activeTab, setActiveTab] = useState<string>("individual");
+  const [step, setStep] = useState<'type' | 'form'>('type');
+  const [clientType, setClientType] = useState<'individual' | 'business'>('individual');
   const isMobile = useMediaQuery("(max-width: 768px)");
 
-  const handleTabChange = (value: string) => {
-    setActiveTab(value);
+  const handleTypeSelect = () => {
+    setStep('form');
+  };
+
+  const handleBack = () => {
+    setStep('type');
   };
 
   if (isMobile) {
@@ -31,21 +40,65 @@ export const ClientFormDialog: React.FC<ClientFormDialogProps> = ({
         <DrawerContent className="max-h-[90%]">
           <DrawerHeader>
             <DrawerTitle className="text-xl font-bold mb-2">Novo Cliente</DrawerTitle>
-            <p className="text-muted-foreground text-sm">Selecione o tipo de cliente que deseja cadastrar</p>
+            {step === 'type' ? (
+              <p className="text-muted-foreground text-sm">Selecione o tipo de cliente que deseja cadastrar</p>
+            ) : (
+              <Button variant="ghost" onClick={handleBack} className="mb-4">Voltar</Button>
+            )}
           </DrawerHeader>
           <div className="px-4 pb-8 overflow-y-auto">
-            <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
-              <TabsList className="grid w-full grid-cols-2 mb-6">
-                <TabsTrigger value="individual">Pessoa Física</TabsTrigger>
-                <TabsTrigger value="business">Pessoa Jurídica</TabsTrigger>
-              </TabsList>
-              <TabsContent value="individual">
+            {step === 'type' ? (
+              <div className="space-y-6">
+                <RadioGroup
+                  value={clientType}
+                  onValueChange={(value: 'individual' | 'business') => setClientType(value)}
+                  className="grid grid-cols-1 gap-4"
+                >
+                  <div>
+                    <RadioGroupItem
+                      value="individual"
+                      id="individual"
+                      className="peer sr-only"
+                    />
+                    <Label
+                      htmlFor="individual"
+                      className="flex flex-col items-center justify-between rounded-lg border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary"
+                    >
+                      <User className="mb-3 h-6 w-6" />
+                      <div className="space-y-1 text-center">
+                        <p className="text-sm font-medium leading-none">Pessoa Física</p>
+                      </div>
+                    </Label>
+                  </div>
+
+                  <div>
+                    <RadioGroupItem
+                      value="business"
+                      id="business"
+                      className="peer sr-only"
+                    />
+                    <Label
+                      htmlFor="business"
+                      className="flex flex-col items-center justify-between rounded-lg border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary"
+                    >
+                      <Building className="mb-3 h-6 w-6" />
+                      <div className="space-y-1 text-center">
+                        <p className="text-sm font-medium leading-none">Pessoa Jurídica</p>
+                      </div>
+                    </Label>
+                  </div>
+                </RadioGroup>
+                <div className="flex justify-end">
+                  <Button onClick={handleTypeSelect}>Continuar</Button>
+                </div>
+              </div>
+            ) : (
+              clientType === 'individual' ? (
                 <IndividualClientForm onSuccess={onSuccess} />
-              </TabsContent>
-              <TabsContent value="business">
+              ) : (
                 <BusinessClientForm onSuccess={onSuccess} />
-              </TabsContent>
-            </Tabs>
+              )
+            )}
           </div>
         </DrawerContent>
       </Drawer>
@@ -57,20 +110,65 @@ export const ClientFormDialog: React.FC<ClientFormDialogProps> = ({
       <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-xl font-bold">Novo Cliente</DialogTitle>
-          <p className="text-muted-foreground text-sm">Selecione o tipo de cliente que deseja cadastrar</p>
+          {step === 'type' ? (
+            <p className="text-muted-foreground text-sm">Selecione o tipo de cliente que deseja cadastrar</p>
+          ) : (
+            <Button variant="ghost" onClick={handleBack} className="mb-4">Voltar</Button>
+          )}
         </DialogHeader>
-        <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
-          <TabsList className="grid w-full grid-cols-2 mb-6">
-            <TabsTrigger value="individual">Pessoa Física</TabsTrigger>
-            <TabsTrigger value="business">Pessoa Jurídica</TabsTrigger>
-          </TabsList>
-          <TabsContent value="individual" className="pt-4">
+        
+        {step === 'type' ? (
+          <div className="space-y-6">
+            <RadioGroup
+              value={clientType}
+              onValueChange={(value: 'individual' | 'business') => setClientType(value)}
+              className="grid grid-cols-2 gap-4"
+            >
+              <div>
+                <RadioGroupItem
+                  value="individual"
+                  id="individual-desktop"
+                  className="peer sr-only"
+                />
+                <Label
+                  htmlFor="individual-desktop"
+                  className="flex flex-col items-center justify-between rounded-lg border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary"
+                >
+                  <User className="mb-3 h-6 w-6" />
+                  <div className="space-y-1 text-center">
+                    <p className="text-sm font-medium leading-none">Pessoa Física</p>
+                  </div>
+                </Label>
+              </div>
+
+              <div>
+                <RadioGroupItem
+                  value="business"
+                  id="business-desktop"
+                  className="peer sr-only"
+                />
+                <Label
+                  htmlFor="business-desktop"
+                  className="flex flex-col items-center justify-between rounded-lg border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary"
+                >
+                  <Building className="mb-3 h-6 w-6" />
+                  <div className="space-y-1 text-center">
+                    <p className="text-sm font-medium leading-none">Pessoa Jurídica</p>
+                  </div>
+                </Label>
+              </div>
+            </RadioGroup>
+            <div className="flex justify-end">
+              <Button onClick={handleTypeSelect}>Continuar</Button>
+            </div>
+          </div>
+        ) : (
+          clientType === 'individual' ? (
             <IndividualClientForm onSuccess={onSuccess} />
-          </TabsContent>
-          <TabsContent value="business" className="pt-4">
+          ) : (
             <BusinessClientForm onSuccess={onSuccess} />
-          </TabsContent>
-        </Tabs>
+          )
+        )}
       </DialogContent>
     </Dialog>
   );

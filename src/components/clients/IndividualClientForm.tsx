@@ -1,4 +1,5 @@
-import React from 'react';
+
+import React, { useState } from 'react';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
@@ -20,6 +21,7 @@ import { Separator } from '@/components/ui/separator';
 const formSchema = z.object({
   first_name: z.string().min(1, { message: "Nome é obrigatório" }),
   last_name: z.string().optional(),
+  cpf: z.string().min(11, { message: "CPF inválido" }),
   email: z.string().email({ message: "Email inválido" }),
   phone: z.string().optional(),
   address: z.string().optional(),
@@ -33,13 +35,32 @@ interface IndividualClientFormProps {
   onSuccess: () => void;
 }
 
+type Step = 'personal' | 'contact' | 'social';
+
+const STEPS = {
+  personal: {
+    title: 'Dados Pessoais',
+    fields: ['first_name', 'last_name', 'cpf'],
+  },
+  contact: {
+    title: 'Contato',
+    fields: ['email', 'phone', 'address'],
+  },
+  social: {
+    title: 'Redes Sociais e Login',
+    fields: ['instagram', 'facebook', 'tiktok', 'password'],
+  },
+};
+
 export const IndividualClientForm: React.FC<IndividualClientFormProps> = ({ onSuccess }) => {
+  const [currentStep, setCurrentStep] = useState<Step>('personal');
   const { toast } = useToast();
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       first_name: "",
       last_name: "",
+      cpf: "",
       email: "",
       phone: "",
       address: "",
@@ -52,8 +73,6 @@ export const IndividualClientForm: React.FC<IndividualClientFormProps> = ({ onSu
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     try {
-      // Contornar a necessidade de autenticação usando um user_id genérico temporário
-      // Em um ambiente de produção, isso deve ser substituído pela autenticação adequada
       const tempUserId = "00000000-0000-0000-0000-000000000000";
       
       const { error } = await supabase.from('clients').insert({
@@ -61,6 +80,7 @@ export const IndividualClientForm: React.FC<IndividualClientFormProps> = ({ onSu
         type: 'individual',
         first_name: values.first_name,
         last_name: values.last_name,
+        cpf: values.cpf,
         email: values.email,
         phone: values.phone,
         address: values.address,
@@ -83,179 +103,290 @@ export const IndividualClientForm: React.FC<IndividualClientFormProps> = ({ onSu
     }
   };
 
+  const currentStepFields = STEPS[currentStep].fields;
+
+  const handleNext = async () => {
+    const fields = STEPS[currentStep].fields as Array<keyof z.infer<typeof formSchema>>;
+    
+    const result = await form.trigger(fields);
+    if (!result) return;
+
+    if (currentStep === 'personal') setCurrentStep('contact');
+    else if (currentStep === 'contact') setCurrentStep('social');
+  };
+
+  const handleBack = () => {
+    if (currentStep === 'contact') setCurrentStep('personal');
+    else if (currentStep === 'social') setCurrentStep('contact');
+  };
+
+  const renderFormFields = () => {
+    switch (currentStep) {
+      case 'personal':
+        return (
+          <>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="first_name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Nome*</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Nome" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="last_name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Sobrenome</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Sobrenome" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+            <FormField
+              control={form.control}
+              name="cpf"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>CPF*</FormLabel>
+                  <FormControl>
+                    <Input 
+                      placeholder="000.000.000-00" 
+                      {...field}
+                      onInput={(e) => {
+                        const input = e.currentTarget;
+                        const value = input.value.replace(/\D/g, '');
+                        
+                        if (value.length <= 11) {
+                          let formattedValue = '';
+                          
+                          if (value.length > 0) {
+                            formattedValue += `${value.substring(0, 3)}`;
+                          }
+                          if (value.length > 3) {
+                            formattedValue += `.${value.substring(3, 6)}`;
+                          }
+                          if (value.length > 6) {
+                            formattedValue += `.${value.substring(6, 9)}`;
+                          }
+                          if (value.length > 9) {
+                            formattedValue += `-${value.substring(9, 11)}`;
+                          }
+                          
+                          field.onChange(formattedValue);
+                        }
+                      }}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </>
+        );
+      case 'contact':
+        return (
+          <>
+            <FormField
+              control={form.control}
+              name="email"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Email*</FormLabel>
+                  <FormControl>
+                    <Input type="email" placeholder="email@exemplo.com" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="phone"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Telefone/WhatsApp</FormLabel>
+                  <FormControl>
+                    <Input 
+                      placeholder="(00) 0 0000-0000" 
+                      {...field}
+                      onInput={(e) => {
+                        const input = e.currentTarget;
+                        const value = input.value.replace(/\D/g, '');
+                        
+                        if (value.length <= 11) {
+                          let formattedValue = '';
+                          
+                          if (value.length > 0) {
+                            formattedValue += `(${value.substring(0, 2)}`;
+                          }
+                          if (value.length > 2) {
+                            formattedValue += `) ${value.substring(2, 3)}`;
+                          }
+                          if (value.length > 3) {
+                            formattedValue += ` ${value.substring(3, 7)}`;
+                          }
+                          if (value.length > 7) {
+                            formattedValue += `-${value.substring(7, 11)}`;
+                          }
+                          
+                          field.onChange(formattedValue);
+                        }
+                      }}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="address"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Endereço</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Endereço completo" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </>
+        );
+      case 'social':
+        return (
+          <>
+            <div className="space-y-4">
+              <h3 className="text-md font-medium">Redes Sociais</h3>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <FormField
+                  control={form.control}
+                  name="instagram"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Instagram</FormLabel>
+                      <FormControl>
+                        <Input placeholder="@usuário" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="facebook"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Facebook</FormLabel>
+                      <FormControl>
+                        <Input placeholder="@usuário" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="tiktok"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>TikTok</FormLabel>
+                      <FormControl>
+                        <Input placeholder="@usuário" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+            </div>
+            <Separator className="my-4" />
+            <div className="space-y-4">
+              <h3 className="text-md font-medium">Dados de Login</h3>
+              <FormField
+                control={form.control}
+                name="password"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Senha</FormLabel>
+                    <div className="flex gap-2">
+                      <FormControl>
+                        <Input {...field} type="text" />
+                      </FormControl>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => form.setValue("password", generatePassword(10))}
+                      >
+                        Gerar
+                      </Button>
+                    </div>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+          </>
+        );
+    }
+  };
+
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 pt-4">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <FormField
-            control={form.control}
-            name="first_name"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Nome*</FormLabel>
-                <FormControl>
-                  <Input placeholder="Nome" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="last_name"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Sobrenome</FormLabel>
-                <FormControl>
-                  <Input placeholder="Sobrenome" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </div>
-
-        <FormField
-          control={form.control}
-          name="email"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Email*</FormLabel>
-              <FormControl>
-                <Input type="email" placeholder="email@exemplo.com" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <FormField
-          control={form.control}
-          name="phone"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Telefone/WhatsApp</FormLabel>
-              <FormControl>
-                <Input 
-                  placeholder="(00) 0 0000-0000" 
-                  {...field}
-                  onInput={(e) => {
-                    const input = e.currentTarget;
-                    const value = input.value.replace(/\D/g, '');
-                    
-                    if (value.length <= 11) {
-                      let formattedValue = '';
-                      
-                      if (value.length > 0) {
-                        formattedValue += `(${value.substring(0, 2)}`;
-                      }
-                      if (value.length > 2) {
-                        formattedValue += `) ${value.substring(2, 3)}`;
-                      }
-                      if (value.length > 3) {
-                        formattedValue += ` ${value.substring(3, 7)}`;
-                      }
-                      if (value.length > 7) {
-                        formattedValue += `-${value.substring(7, 11)}`;
-                      }
-                      
-                      field.onChange(formattedValue);
-                    }
-                  }}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <FormField
-          control={form.control}
-          name="address"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Endereço</FormLabel>
-              <FormControl>
-                <Input placeholder="Endereço completo" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <Separator />
-        <h3 className="text-md font-medium">Redes Sociais</h3>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <FormField
-            control={form.control}
-            name="instagram"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Instagram</FormLabel>
-                <FormControl>
-                  <Input placeholder="@usuário" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="facebook"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Facebook</FormLabel>
-                <FormControl>
-                  <Input placeholder="@usuário" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="tiktok"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>TikTok</FormLabel>
-                <FormControl>
-                  <Input placeholder="@usuário" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </div>
-
-        <Separator />
-        <h3 className="text-md font-medium">Dados de Login</h3>
-
-        <FormField
-          control={form.control}
-          name="password"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Senha</FormLabel>
-              <div className="flex gap-2">
-                <FormControl>
-                  <Input {...field} type="text" />
-                </FormControl>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => form.setValue("password", generatePassword(10))}
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        <div className="space-y-4">
+          <div className="relative after:absolute after:top-[9px] after:left-0 after:right-0 after:h-[2px] after:bg-muted">
+            <div className="relative z-10 flex justify-between">
+              {(['personal', 'contact', 'social'] as const).map((step, index) => (
+                <div
+                  key={step}
+                  className={`flex h-5 w-5 items-center justify-center rounded-full text-xs font-medium ${
+                    step === currentStep
+                      ? 'bg-primary text-primary-foreground'
+                      : index < ['personal', 'contact', 'social'].indexOf(currentStep)
+                      ? 'bg-primary text-primary-foreground'
+                      : 'bg-muted text-muted-foreground'
+                  }`}
                 >
-                  Gerar
-                </Button>
-              </div>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+                  {index + 1}
+                </div>
+              ))}
+            </div>
+          </div>
+          <h2 className="text-lg font-medium">{STEPS[currentStep].title}</h2>
+        </div>
 
-        <div className="flex justify-end">
-          <Button type="submit">Adicionar Cliente</Button>
+        <div className="space-y-4">
+          {renderFormFields()}
+        </div>
+
+        <div className="flex justify-between pt-4">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleBack}
+            disabled={currentStep === 'personal'}
+          >
+            Voltar
+          </Button>
+          {currentStep === 'social' ? (
+            <Button type="submit">Finalizar</Button>
+          ) : (
+            <Button type="button" onClick={handleNext}>
+              Próximo
+            </Button>
+          )}
         </div>
       </form>
     </Form>

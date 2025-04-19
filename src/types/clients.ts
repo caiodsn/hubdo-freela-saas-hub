@@ -16,6 +16,7 @@ export interface Client {
   // Individual fields
   first_name?: string;
   last_name?: string;
+  cpf?: string;
   
   // Business fields
   company_name?: string;
