@@ -36,12 +36,6 @@ export function RichTextEditor({ value, onChange, className }: RichTextEditorPro
     handleFormatting('formatBlock', `h${level}`);
   }, [handleFormatting]);
 
-  const handleEditorChange = (e: React.FormEvent<HTMLDivElement>) => {
-    // Get the content directly from the target element, avoiding any text inversion
-    const content = e.currentTarget.innerHTML;
-    onChange(content);
-  };
-
   return (
     <div className="space-y-2">
       <div className="flex items-center gap-1 bg-muted p-1 rounded-md flex-wrap">
@@ -181,10 +175,13 @@ export function RichTextEditor({ value, onChange, className }: RichTextEditorPro
           className
         )}
         contentEditable
+        onInput={(e: React.FormEvent<HTMLDivElement>) => {
+          const content = e.currentTarget.innerHTML;
+          onChange(content);
+        }}
         dangerouslySetInnerHTML={{ __html: value }}
-        onInput={handleEditorChange}
+        style={{ direction: 'ltr', textAlign: alignment }}
         suppressContentEditableWarning={true}
-        dir="ltr" // Ensure left-to-right text direction
       />
     </div>
   );

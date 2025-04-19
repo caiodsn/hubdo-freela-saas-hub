@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -39,7 +38,8 @@ export default function ContractEditorPage() {
   const [endDate, setEndDate] = useState("");
   const [paymentMethods, setPaymentMethods] = useState<string[]>([]);
   const [customPaymentMethod, setCustomPaymentMethod] = useState("");
-  const [customConditions, setCustomConditions] = useState("");
+  const [customConditions, setCustomConditions] = useState<string[]>([]);
+  const [customCondition, setCustomCondition] = useState("");
   
   // UI state
   const [isSaving, setIsSaving] = useState(false);
@@ -55,7 +55,6 @@ export default function ContractEditorPage() {
     services: false,
     conditions: false,
     deadlines: false,
-    payment: false,
     details: false
   });
   
@@ -69,6 +68,9 @@ export default function ContractEditorPage() {
       setStatus(existingContract.status || "draft");
       setStartDate(existingContract.start_date ? new Date(existingContract.start_date).toISOString().split('T')[0] : "");
       setEndDate(existingContract.end_date ? new Date(existingContract.end_date).toISOString().split('T')[0] : "");
+      setPaymentMethods(existingContract.payment_methods || []);
+      setCustomConditions(existingContract.custom_conditions || []);
+      setSelectedServices(existingContract.selected_services || []);
       setIsEditing(true);
       
       // Mark tabs as completed
@@ -77,7 +79,6 @@ export default function ContractEditorPage() {
         services: Boolean(existingContract.services?.length),
         conditions: Boolean(existingContract.custom_conditions),
         deadlines: Boolean(existingContract.start_date && existingContract.end_date),
-        payment: Boolean(existingContract.value > 0),
         details: Boolean(existingContract.title && existingContract.content)
       });
     }
@@ -127,9 +128,8 @@ export default function ContractEditorPage() {
       ...prev,
       client: Boolean(clientId),
       services: selectedServices.length > 0,
-      conditions: customConditions.trim().length > 0,
+      conditions: customConditions.length > 0 && parseFloat(value) > 0 && paymentMethods.length > 0,
       deadlines: Boolean(startDate && endDate),
-      payment: Boolean(parseFloat(value) > 0 && paymentMethods.length > 0),
       details: Boolean(title && content)
     }));
   }, [clientId, selectedServices, customConditions, startDate, endDate, value, paymentMethods, title, content]);
@@ -328,6 +328,17 @@ export default function ContractEditorPage() {
     setPaymentMethods(paymentMethods.filter(m => m !== method));
   };
 
+  const addCustomCondition = () => {
+    if (customCondition.trim() && !customConditions.includes(customCondition.trim())) {
+      setCustomConditions([...customConditions, customCondition.trim()]);
+      setCustomCondition('');
+    }
+  };
+  
+  const removeCustomCondition = (condition: string) => {
+    setCustomConditions(customConditions.filter(c => c !== condition));
+  };
+
   return (
     <div className="container mx-auto py-6 space-y-6">
       <div className="flex justify-between items-center">
@@ -340,18 +351,10 @@ export default function ContractEditorPage() {
         </CardHeader>
         <CardContent>
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <TabsList className="grid grid-cols-6 mb-4">
-              <TabsTrigger value="client" className="relative">
-                Cliente
-                {tabsCompleted.client && (
-                  <span className="absolute -top-1 -right-1">
-                    <CheckCircle className="h-4 w-4 text-green-500" />
-                  </span>
-                )}
-              </TabsTrigger>
-              <TabsTrigger value="services" className="relative">
-                Serviços
-                {tabsCompleted.services && (
+            <TabsList className="grid grid-cols-4 mb-4">
+              <TabsTrigger value="client_services" className="relative">
+                Clientes e Serviços
+                {(tabsCompleted.client && tabsCompleted.services) && (
                   <span className="absolute -top-1 -right-1">
                     <CheckCircle className="h-4 w-4 text-green-500" />
                   </span>
@@ -373,14 +376,6 @@ export default function ContractEditorPage() {
                   </span>
                 )}
               </TabsTrigger>
-              <TabsTrigger value="payment" className="relative">
-                Pagamento
-                {tabsCompleted.payment && (
-                  <span className="absolute -top-1 -right-1">
-                    <CheckCircle className="h-4 w-4 text-green-500" />
-                  </span>
-                )}
-              </TabsTrigger>
               <TabsTrigger value="details" className="relative">
                 Detalhes
                 {tabsCompleted.details && (
@@ -391,90 +386,75 @@ export default function ContractEditorPage() {
               </TabsTrigger>
             </TabsList>
             
-            <TabsContent value="client" className="p-4 border rounded-md">
-              {client ? (
+            {/* Combined Clients & Services Tab */}
+            <TabsContent value="client_services" className="p-4 border rounded-md">
+              <div className="space-y-6">
+                {/* Client Section */}
                 <div className="space-y-4">
-                  <div className="bg-green-50 border border-green-200 p-4 rounded-md flex items-start">
-                    <Check className="text-green-500 mt-1 mr-2" />
-                    <div>
-                      <h3 className="font-medium">Cliente selecionado</h3>
-                      <p>
-                        {client.company_name || `${client.first_name} ${client.last_name}`}
-                        {client.email && ` - ${client.email}`}
-                      </p>
-                    </div>
-                  </div>
-                  
-                  {client && (
-                    <ClientDataInsert 
-                      client={client} 
-                      onInsert={(field) => {
-                        setContent(prev => `${prev} {{${field}}}`)
-                      }} 
-                    />
-                  )}
-                  
-                  <div className="flex justify-end">
-                    <Button onClick={() => setActiveTab("services")}>
-                      Próximo: Serviços
-                    </Button>
-                  </div>
-                </div>
-              ) : (
-                <div className="text-center py-8">
-                  <p className="text-muted-foreground">
-                    Nenhum cliente selecionado. Volte para a página de contratos e selecione um cliente.
-                  </p>
-                  <Button 
-                    variant="outline" 
-                    className="mt-4"
-                    onClick={() => navigate('/contracts')}
-                  >
-                    Voltar para Contratos
-                  </Button>
-                </div>
-              )}
-            </TabsContent>
-            
-            <TabsContent value="services" className="p-4 border rounded-md">
-              <div className="space-y-4">
-                <h3 className="text-lg font-medium">Serviços Incluídos no Contrato</h3>
-                
-                {services.length > 0 ? (
-                  <div className="grid gap-2">
-                    {services.map(service => (
-                      <div key={service.id} className="flex items-center space-x-2 p-2 border rounded hover:bg-gray-50">
-                        <Checkbox 
-                          id={`service-${service.id}`}
-                          checked={selectedServices.includes(service.id)}
-                          onCheckedChange={(checked) => {
-                            if (checked) {
-                              setSelectedServices([...selectedServices, service.id]);
-                            } else {
-                              setSelectedServices(selectedServices.filter(id => id !== service.id));
-                            }
-                          }}
-                        />
-                        <Label htmlFor={`service-${service.id}`} className="flex-1 cursor-pointer">
-                          <div className="font-medium">{service.name}</div>
-                          <div className="text-sm text-muted-foreground flex justify-between">
-                            <span>{service.description}</span>
-                            <span className="font-medium">R$ {service.price.toFixed(2)}</span>
-                          </div>
-                        </Label>
+                  <h3 className="text-lg font-medium">Cliente</h3>
+                  {client ? (
+                    <div className="bg-green-50 border border-green-200 p-4 rounded-md flex items-start">
+                      <Check className="text-green-500 mt-1 mr-2" />
+                      <div>
+                        <h3 className="font-medium">Cliente selecionado</h3>
+                        <p>
+                          {client.company_name || `${client.first_name} ${client.last_name}`}
+                          {client.email && ` - ${client.email}`}
+                        </p>
                       </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-muted-foreground">
-                    Nenhum serviço cadastrado. Adicione serviços na seção de serviços.
-                  </p>
-                )}
+                    </div>
+                  ) : (
+                    <div className="text-center py-4">
+                      <p className="text-muted-foreground">
+                        Nenhum cliente selecionado. Volte para a página de contratos e selecione um cliente.
+                      </p>
+                      <Button 
+                        variant="outline" 
+                        className="mt-4"
+                        onClick={() => navigate('/contracts')}
+                      >
+                        Voltar para Contratos
+                      </Button>
+                    </div>
+                  )}
+                </div>
+
+                {/* Services Section */}
+                <div className="space-y-4">
+                  <h3 className="text-lg font-medium">Serviços</h3>
+                  {services.length > 0 ? (
+                    <div className="grid gap-2">
+                      {services.map(service => (
+                        <div key={service.id} className="flex items-center space-x-2 p-2 border rounded hover:bg-gray-50">
+                          <Checkbox 
+                            id={`service-${service.id}`}
+                            checked={selectedServices.includes(service.id)}
+                            onCheckedChange={(checked) => {
+                              if (checked) {
+                                setSelectedServices([...selectedServices, service.id]);
+                              } else {
+                                setSelectedServices(selectedServices.filter(id => id !== service.id));
+                              }
+                            }}
+                          />
+                          <Label htmlFor={`service-${service.id}`} className="flex-1 cursor-pointer">
+                            <div className="font-medium">{service.name}</div>
+                            <div className="text-sm text-muted-foreground flex justify-between">
+                              <span>{service.description}</span>
+                              <span className="font-medium">R$ {service.price.toFixed(2)}</span>
+                            </div>
+                          </Label>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-muted-foreground">
+                      Nenhum serviço cadastrado. Adicione serviços na seção de serviços.
+                    </p>
+                  )}
+                </div>
                 
-                <div className="flex justify-between">
-                  <Button variant="outline" onClick={() => setActiveTab("client")}>
-                    Voltar
-                  </Button>
+                <div className="flex justify-end">
                   <Button onClick={() => setActiveTab("conditions")}>
                     Próximo: Condições
                   </Button>
@@ -482,23 +462,100 @@ export default function ContractEditorPage() {
               </div>
             </TabsContent>
             
+            {/* Conditions Tab */}
             <TabsContent value="conditions" className="p-4 border rounded-md">
-              <div className="space-y-4">
-                <h3 className="text-lg font-medium">Condições do Contrato</h3>
-                
-                <div className="space-y-2">
-                  <Label htmlFor="customConditions">Condições Personalizadas</Label>
-                  <textarea
-                    id="customConditions"
-                    className="w-full min-h-[200px] p-3 border rounded-md"
-                    value={customConditions}
-                    onChange={(e) => setCustomConditions(e.target.value)}
-                    placeholder="Descreva as condições específicas deste contrato..."
-                  />
+              <div className="space-y-6">
+                <div className="space-y-4">
+                  <h3 className="text-lg font-medium">Condições e Pagamento</h3>
+                  
+                  {/* Payment Methods */}
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="value">Valor do Contrato (R$)</Label>
+                      <Input
+                        id="value"
+                        type="number"
+                        value={value}
+                        onChange={(e) => setValue(e.target.value)}
+                        placeholder="0.00"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label>Formas de Pagamento</Label>
+                      <div className="flex gap-2 items-center">
+                        <Input
+                          placeholder="Adicionar forma de pagamento"
+                          value={customPaymentMethod}
+                          onChange={(e) => setCustomPaymentMethod(e.target.value)}
+                          className="flex-1"
+                        />
+                        <Button 
+                          type="button" 
+                          onClick={addPaymentMethod}
+                          disabled={!customPaymentMethod.trim()}
+                        >
+                          Adicionar
+                        </Button>
+                      </div>
+                      
+                      <div className="mt-2 space-y-2">
+                        {paymentMethods.map((method, index) => (
+                          <div key={index} className="flex items-center justify-between bg-gray-50 p-2 rounded border">
+                            <span>{method}</span>
+                            <Button 
+                              variant="ghost" 
+                              size="sm" 
+                              className="h-8 w-8 p-0" 
+                              onClick={() => removePaymentMethod(method)}
+                            >
+                              &times;
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Custom Conditions */}
+                  <div className="space-y-2">
+                    <Label>Condições Adicionais</Label>
+                    <div className="flex gap-2 items-center">
+                      <Input
+                        placeholder="Adicionar condição personalizada"
+                        value={customCondition}
+                        onChange={(e) => setCustomCondition(e.target.value)}
+                        className="flex-1"
+                      />
+                      <Button 
+                        type="button" 
+                        onClick={addCustomCondition}
+                        disabled={!customCondition.trim()}
+                      >
+                        Adicionar
+                      </Button>
+                    </div>
+                    
+                    <div className="mt-2 space-y-2">
+                      {customConditions.map((condition, index) => (
+                        <div key={index} className="flex items-center justify-between bg-gray-50 p-2 rounded border">
+                          <span>{condition}</span>
+                          <Button 
+                            variant="ghost" 
+                            size="sm" 
+                            className="h-8 w-8 p-0" 
+                            onClick={() => removeCustomCondition(condition)}
+                          >
+                            &times;
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
                 </div>
                 
                 <div className="flex justify-between">
-                  <Button variant="outline" onClick={() => setActiveTab("services")}>
+                  <Button variant="outline" onClick={() => setActiveTab("client_services")}>
                     Voltar
                   </Button>
                   <Button onClick={() => setActiveTab("deadlines")}>
@@ -508,6 +565,7 @@ export default function ContractEditorPage() {
               </div>
             </TabsContent>
             
+            {/* Deadlines Tab */}
             <TabsContent value="deadlines" className="p-4 border rounded-md">
               <div className="space-y-4">
                 <h3 className="text-lg font-medium">Prazos do Contrato</h3>
@@ -538,75 +596,6 @@ export default function ContractEditorPage() {
                   <Button variant="outline" onClick={() => setActiveTab("conditions")}>
                     Voltar
                   </Button>
-                  <Button onClick={() => setActiveTab("payment")}>
-                    Próximo: Pagamento
-                  </Button>
-                </div>
-              </div>
-            </TabsContent>
-            
-            <TabsContent value="payment" className="p-4 border rounded-md">
-              <div className="space-y-4">
-                <h3 className="text-lg font-medium">Pagamento</h3>
-                
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="value">Valor do Contrato (R$)</Label>
-                    <Input
-                      id="value"
-                      type="number"
-                      value={value}
-                      onChange={(e) => setValue(e.target.value)}
-                      placeholder="0.00"
-                    />
-                  </div>
-                </div>
-                
-                <div className="space-y-2">
-                  <Label>Formas de Pagamento</Label>
-                  
-                  <div className="flex gap-2 items-center">
-                    <Input
-                      placeholder="Adicionar forma de pagamento"
-                      value={customPaymentMethod}
-                      onChange={(e) => setCustomPaymentMethod(e.target.value)}
-                      className="flex-1"
-                    />
-                    <Button 
-                      type="button" 
-                      onClick={addPaymentMethod}
-                      disabled={!customPaymentMethod.trim()}
-                    >
-                      Adicionar
-                    </Button>
-                  </div>
-                  
-                  <div className="mt-2 space-y-2">
-                    {paymentMethods.map((method, index) => (
-                      <div key={index} className="flex items-center justify-between bg-gray-50 p-2 rounded border">
-                        <span>{method}</span>
-                        <Button 
-                          variant="ghost" 
-                          size="sm" 
-                          className="h-8 w-8 p-0" 
-                          onClick={() => removePaymentMethod(method)}
-                        >
-                          &times;
-                        </Button>
-                      </div>
-                    ))}
-                    {paymentMethods.length === 0 && (
-                      <p className="text-sm text-muted-foreground">
-                        Nenhuma forma de pagamento adicionada
-                      </p>
-                    )}
-                  </div>
-                </div>
-                
-                <div className="flex justify-between">
-                  <Button variant="outline" onClick={() => setActiveTab("deadlines")}>
-                    Voltar
-                  </Button>
                   <Button onClick={() => setActiveTab("details")}>
                     Próximo: Detalhes
                   </Button>
@@ -614,6 +603,7 @@ export default function ContractEditorPage() {
               </div>
             </TabsContent>
             
+            {/* Details Tab */}
             <TabsContent value="details" className="p-4 border rounded-md">
               <div className="space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -646,6 +636,32 @@ export default function ContractEditorPage() {
                 
                 <div className="space-y-2">
                   <Label htmlFor="content">Conteúdo do Contrato</Label>
+                  <div className="mb-2 flex flex-wrap gap-2">
+                    {client && (
+                      <ClientDataInsert 
+                        client={client} 
+                        onInsert={(field) => {
+                          setContent(prev => `${prev} {{${field}}}`)
+                        }} 
+                      />
+                    )}
+                    {selectedServices.length > 0 && services.length > 0 && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          const servicesText = selectedServices
+                            .map(id => services.find(s => s.id === id))
+                            .filter(Boolean)
+                            .map(service => `- ${service.name}: R$ ${service.price.toFixed(2)}`)
+                            .join('\n');
+                          setContent(prev => `${prev}\n\nServiços Contratados:\n${servicesText}`);
+                        }}
+                      >
+                        Inserir Serviços
+                      </Button>
+                    )}
+                  </div>
                   <RichTextEditor 
                     value={content} 
                     onChange={setContent}
@@ -655,7 +671,7 @@ export default function ContractEditorPage() {
                 
                 <Collapsible className="space-y-2 border p-4 rounded-md bg-gray-50">
                   <div className="flex justify-between items-center">
-                    <Label>Visualização do Contrato (com dados do cliente)</Label>
+                    <Label>Visualização do Contrato</Label>
                     <CollapsibleTrigger asChild>
                       <Button variant="outline" size="sm">
                         Ver Prévia
@@ -685,7 +701,7 @@ export default function ContractEditorPage() {
                 
                 <div className="flex justify-between">
                   <div className="space-x-2">
-                    <Button variant="outline" onClick={() => setActiveTab("payment")}>
+                    <Button variant="outline" onClick={() => setActiveTab("deadlines")}>
                       Voltar
                     </Button>
                     <Button variant="outline" onClick={handleCancel} disabled={isSaving}>
