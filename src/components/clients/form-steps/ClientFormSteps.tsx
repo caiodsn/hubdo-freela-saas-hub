@@ -1,0 +1,322 @@
+
+import React, { useState } from 'react';
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm, FormProvider } from "react-hook-form";
+import * as z from "zod";
+import { Button } from "@/components/ui/button";
+import { supabase } from '@/integrations/supabase/client';
+import { useToast } from "@/hooks/use-toast";
+import { generatePassword } from '@/utils/passwordUtils';
+import { ArrowLeft } from 'lucide-react';
+import { ProgressSteps } from './ProgressSteps';
+import { PersonalInfoStep } from './PersonalInfoStep';
+import { ContactInfoStep } from './ContactInfoStep';
+import { SocialInfoStep } from './SocialInfoStep';
+import { AdditionalInfoStep } from './AdditionalInfoStep';
+
+type Step = 'personal' | 'contact' | 'social' | 'company' | 'additional';
+
+interface ClientFormStepsProps {
+  clientType: 'individual' | 'business';
+  onSuccess: () => void;
+  onBack: () => void;
+}
+
+const individualSchema = z.object({
+  first_name: z.string().min(1, { message: "Nome é obrigatório" }),
+  last_name: z.string().optional(),
+  cpf: z.string().min(11, { message: "CPF inválido" }),
+  email: z.string().email({ message: "Email inválido" }),
+  phone: z.string().optional(),
+  address: z.string().optional(),
+  instagram: z.string().optional(),
+  facebook: z.string().optional(),
+  tiktok: z.string().optional(),
+  password: z.string().min(6, { message: "Senha deve ter pelo menos 6 caracteres" }),
+});
+
+const businessSchema = z.object({
+  company_name: z.string().optional(),
+  trading_name: z.string().min(1, { message: "Nome Fantasia é obrigatório" }),
+  cnpj: z.string().min(14, { message: "CNPJ inválido" }),
+  email: z.string().email({ message: "Email inválido" }),
+  phone: z.string().optional(),
+  address: z.string().optional(),
+  partner_name: z.string().optional(),
+  partner_cpf: z.string().optional(),
+  decision_maker_name: z.string().optional(),
+  website: z.string().optional(),
+  instagram: z.string().optional(),
+  facebook: z.string().optional(),
+  tiktok: z.string().optional(),
+  password: z.string().min(6, { message: "Senha deve ter pelo menos 6 caracteres" }),
+});
+
+export const ClientFormSteps: React.FC<ClientFormStepsProps> = ({
+  clientType,
+  onSuccess,
+  onBack,
+}) => {
+  const [currentStep, setCurrentStep] = useState<Step>(
+    clientType === 'individual' ? 'personal' : 'company'
+  );
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { toast } = useToast();
+
+  const steps = clientType === 'individual'
+    ? [
+        { id: 'personal', title: 'Dados Pessoais' },
+        { id: 'contact', title: 'Contato' },
+        { id: 'social', title: 'Redes e Acesso' },
+      ]
+    : [
+        { id: 'company', title: 'Dados da Empresa' },
+        { id: 'contact', title: 'Contato' },
+        { id: 'additional', title: 'Informações Adicionais' },
+        { id: 'social', title: 'Redes e Acesso' },
+      ];
+
+  const formSchema = clientType === 'individual' ? individualSchema : businessSchema;
+  
+  const methods = useForm({
+    resolver: zodResolver(formSchema),
+    defaultValues: clientType === 'individual' 
+      ? {
+          first_name: "",
+          last_name: "",
+          cpf: "",
+          email: "",
+          phone: "",
+          address: "",
+          instagram: "",
+          facebook: "",
+          tiktok: "",
+          password: generatePassword(10),
+        }
+      : {
+          company_name: "",
+          trading_name: "",
+          cnpj: "",
+          email: "",
+          phone: "",
+          address: "",
+          partner_name: "",
+          partner_cpf: "",
+          decision_maker_name: "",
+          website: "",
+          instagram: "",
+          facebook: "",
+          tiktok: "",
+          password: generatePassword(10),
+        }
+  });
+
+  const handleBack = () => {
+    if (clientType === 'individual') {
+      if (currentStep === 'contact') setCurrentStep('personal');
+      else if (currentStep === 'social') setCurrentStep('contact');
+      else if (currentStep === 'personal') onBack();
+    } else {
+      if (currentStep === 'contact') setCurrentStep('company');
+      else if (currentStep === 'additional') setCurrentStep('contact');
+      else if (currentStep === 'social') setCurrentStep('additional');
+      else if (currentStep === 'company') onBack();
+    }
+  };
+
+  const handleNext = async () => {
+    if (clientType === 'individual') {
+      if (currentStep === 'personal') setCurrentStep('contact');
+      else if (currentStep === 'contact') setCurrentStep('social');
+    } else {
+      if (currentStep === 'company') setCurrentStep('contact');
+      else if (currentStep === 'contact') setCurrentStep('additional');
+      else if (currentStep === 'additional') setCurrentStep('social');
+    }
+  };
+
+  const onSubmit = async (data: any) => {
+    const isFinalStep = 
+      (clientType === 'individual' && currentStep === 'social') ||
+      (clientType === 'business' && currentStep === 'social');
+      
+    if (!isFinalStep) {
+      handleNext();
+      return;
+    }
+
+    try {
+      setIsSubmitting(true);
+      
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+      
+      if (sessionError || !session?.user?.id) {
+        throw new Error('Erro ao obter sessão do usuário');
+      }
+      
+      const userId = session.user.id;
+      
+      if (clientType === 'individual') {
+        const { error } = await supabase.from('clients').insert({
+          user_id: userId,
+          type: 'individual',
+          document_type: 'cpf',
+          first_name: data.first_name,
+          last_name: data.last_name,
+          cpf: data.cpf.replace(/\D/g, ''),
+          email: data.email,
+          phone: data.phone,
+          address: data.address,
+          instagram: data.instagram,
+          facebook: data.facebook,
+          tiktok: data.tiktok,
+          password: data.password,
+        });
+        
+        if (error) throw error;
+      } else {
+        const { error } = await supabase.from('clients').insert({
+          user_id: userId,
+          type: 'business',
+          document_type: 'cnpj',
+          company_name: data.company_name,
+          trading_name: data.trading_name,
+          cnpj: data.cnpj.replace(/\D/g, ''),
+          email: data.email,
+          phone: data.phone,
+          address: data.address,
+          partner_name: data.partner_name,
+          partner_cpf: data.partner_cpf?.replace(/\D/g, ''),
+          decision_maker_name: data.decision_maker_name,
+          website: data.website,
+          instagram: data.instagram,
+          facebook: data.facebook,
+          tiktok: data.tiktok,
+          password: data.password,
+        });
+        
+        if (error) throw error;
+      }
+      
+      toast({
+        title: "Cliente adicionado com sucesso",
+        description: "O cliente foi cadastrado e já pode ser gerenciado.",
+      });
+      
+      onSuccess();
+    } catch (error: any) {
+      toast({
+        title: "Erro ao adicionar cliente",
+        description: error.message || "Não foi possível adicionar o cliente. Por favor, tente novamente.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const renderStepContent = () => {
+    if (clientType === 'individual') {
+      switch (currentStep) {
+        case 'personal':
+          return <PersonalInfoStep />;
+        case 'contact':
+          return <ContactInfoStep />;
+        case 'social':
+          return <SocialInfoStep />;
+        default:
+          return null;
+      }
+    } else {
+      switch (currentStep) {
+        case 'company':
+          return <PersonalInfoStep isCompany />;
+        case 'contact':
+          return <ContactInfoStep />;
+        case 'additional':
+          return <AdditionalInfoStep />;
+        case 'social':
+          return <SocialInfoStep />;
+        default:
+          return null;
+      }
+    }
+  };
+
+  const isFinalStep = 
+    (clientType === 'individual' && currentStep === 'social') ||
+    (clientType === 'business' && currentStep === 'social');
+
+  return (
+    <FormProvider {...methods}>
+      <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-6">
+        <ProgressSteps 
+          steps={steps} 
+          currentStep={currentStep} 
+          setCurrentStep={setCurrentStep as any}
+          clientType={clientType}
+        />
+
+        <div className="bg-muted/10 p-6 rounded-xl border">
+          <div className="mb-6">
+            <h2 className="text-xl font-semibold tracking-tight">
+              {clientType === 'individual' 
+                ? currentStep === 'personal' ? 'Dados Pessoais'
+                  : currentStep === 'contact' ? 'Informações de Contato'
+                  : 'Redes Sociais e Acesso'
+                : currentStep === 'company' ? 'Dados da Empresa'
+                  : currentStep === 'contact' ? 'Informações de Contato'
+                  : currentStep === 'additional' ? 'Informações Adicionais'
+                  : 'Redes Sociais e Acesso'
+              }
+            </h2>
+            <p className="text-sm text-muted-foreground mt-1">
+              {clientType === 'individual' 
+                ? currentStep === 'personal' ? 'Preencha os dados básicos do cliente'
+                  : currentStep === 'contact' ? 'Adicione as informações de contato'
+                  : 'Configure as redes sociais e dados de acesso'
+                : currentStep === 'company' ? 'Preencha os dados da empresa'
+                  : currentStep === 'contact' ? 'Adicione as informações de contato'
+                  : currentStep === 'additional' ? 'Informações complementares'
+                  : 'Configure as redes sociais e dados de acesso'
+              }
+            </p>
+          </div>
+
+          <div className="space-y-6">
+            {renderStepContent()}
+          </div>
+        </div>
+
+        <div className="flex justify-between gap-4">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleBack}
+            className="bg-background hover:bg-muted/50"
+          >
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Voltar
+          </Button>
+
+          {isFinalStep ? (
+            <Button 
+              type="submit"
+              className="bg-primary hover:bg-primary/90 text-white min-w-[120px]"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? "Cadastrando..." : "Concluir"}
+            </Button>
+          ) : (
+            <Button 
+              type="submit"
+              className="bg-primary hover:bg-primary/90 text-white min-w-[120px]"
+            >
+              Próximo
+            </Button>
+          )}
+        </div>
+      </form>
+    </FormProvider>
+  );
+};

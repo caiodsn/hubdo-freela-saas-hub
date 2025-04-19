@@ -1,15 +1,15 @@
+
 import React, { useState } from 'react';
 import { ClientsTable } from '@/components/clients/ClientsTable';
 import { ClientFormDialog } from '@/components/clients/ClientFormDialog';
 import { Button } from '@/components/ui/button';
-import { Plus, Users } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent } from '@/components/ui/card';
-import { seedData } from '@/seedData';
 
 export default function ClientsPage() {
   const [open, setOpen] = useState(false);
@@ -25,8 +25,6 @@ export default function ClientsPage() {
         throw new Error('Usuário não autenticado');
       }
       
-      console.log("Fetching clients for user:", session.user.id);
-      
       const { data, error } = await supabase
         .from('clients')
         .select('*')
@@ -38,7 +36,6 @@ export default function ClientsPage() {
         throw error;
       }
       
-      console.log("Fetched clients:", data?.length || 0);
       return data || [];
     }
   });
@@ -54,23 +51,6 @@ export default function ClientsPage() {
 
   const handleClose = () => {
     setOpen(false);
-  };
-
-  const handleCreateExamples = async () => {
-    const result = await seedData.createExampleClients();
-    if (result.success) {
-      toast({
-        title: "Clientes exemplo criados",
-        description: "Os clientes exemplo foram criados com sucesso!",
-      });
-      refetch();
-    } else {
-      toast({
-        title: "Erro ao criar clientes",
-        description: "Não foi possível criar os clientes exemplo.",
-        variant: "destructive",
-      });
-    }
   };
 
   if (error) {
@@ -89,21 +69,10 @@ export default function ClientsPage() {
     <div className="space-y-8">
       <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4">
         <h1 className="text-3xl font-bold tracking-tight">Clientes</h1>
-        <div className="flex flex-wrap gap-4">
-          <Button 
-            variant="outline" 
-            onClick={handleCreateExamples}
-            size="lg"
-            className="shadow-sm"
-          >
-            <Users className="h-5 w-5 mr-2" />
-            Criar Clientes Exemplo
-          </Button>
-          <Button onClick={() => setOpen(true)} size="lg" className="shadow-md">
-            <Plus className="h-5 w-5 mr-2" />
-            Novo Cliente
-          </Button>
-        </div>
+        <Button onClick={() => setOpen(true)} size="lg" className="shadow-md">
+          <Plus className="h-5 w-5 mr-2" />
+          Novo Cliente
+        </Button>
       </div>
       
       <Card className="border rounded-lg shadow-sm">
