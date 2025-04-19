@@ -1,3 +1,4 @@
+
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -9,6 +10,7 @@ import Register from "./pages/auth/Register";
 import Welcome from "./pages/auth/Welcome";
 import Dashboard from "./pages/Dashboard";
 import AdminDashboard from "./pages/admin/AdminDashboard";
+import ClientsPage from "./pages/clients/ClientsPage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -29,8 +31,8 @@ const App = () => (
           {/* App Routes - Protected with MainLayout */}
           <Route path="/" element={<MainLayout />}>
             <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/clients" element={<Dashboard />} /> {/* Placeholders - will be implemented later */}
-            <Route path="/services" element={<Dashboard />} />
+            <Route path="/clients" element={<ClientsPage />} />
+            <Route path="/services" element={<Dashboard />} /> {/* Placeholders - will be implemented later */}
             <Route path="/contracts" element={<Dashboard />} />
             <Route path="/proposals" element={<Dashboard />} />
             <Route path="/finances" element={<Dashboard />} />

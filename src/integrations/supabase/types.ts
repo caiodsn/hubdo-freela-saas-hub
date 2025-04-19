@@ -9,7 +9,81 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
-      [_ in never]: never
+      clients: {
+        Row: {
+          address: string | null
+          cnpj: string | null
+          company_name: string | null
+          created_at: string
+          decision_maker_name: string | null
+          email: string
+          facebook: string | null
+          first_name: string | null
+          id: string
+          instagram: string | null
+          last_name: string | null
+          partner_cpf: string | null
+          partner_name: string | null
+          password: string | null
+          phone: string | null
+          status: string
+          tiktok: string | null
+          trading_name: string | null
+          type: Database["public"]["Enums"]["client_type"]
+          updated_at: string
+          user_id: string
+          website: string | null
+        }
+        Insert: {
+          address?: string | null
+          cnpj?: string | null
+          company_name?: string | null
+          created_at?: string
+          decision_maker_name?: string | null
+          email: string
+          facebook?: string | null
+          first_name?: string | null
+          id?: string
+          instagram?: string | null
+          last_name?: string | null
+          partner_cpf?: string | null
+          partner_name?: string | null
+          password?: string | null
+          phone?: string | null
+          status?: string
+          tiktok?: string | null
+          trading_name?: string | null
+          type: Database["public"]["Enums"]["client_type"]
+          updated_at?: string
+          user_id: string
+          website?: string | null
+        }
+        Update: {
+          address?: string | null
+          cnpj?: string | null
+          company_name?: string | null
+          created_at?: string
+          decision_maker_name?: string | null
+          email?: string
+          facebook?: string | null
+          first_name?: string | null
+          id?: string
+          instagram?: string | null
+          last_name?: string | null
+          partner_cpf?: string | null
+          partner_name?: string | null
+          password?: string | null
+          phone?: string | null
+          status?: string
+          tiktok?: string | null
+          trading_name?: string | null
+          type?: Database["public"]["Enums"]["client_type"]
+          updated_at?: string
+          user_id?: string
+          website?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -18,7 +92,7 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
-      [_ in never]: never
+      client_type: "individual" | "business"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -133,6 +207,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      client_type: ["individual", "business"],
+    },
   },
 } as const
