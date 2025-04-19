@@ -25,7 +25,6 @@ export default function ContractEditorPage() {
   const { clientId, templateId } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
-  
   const existingContract = location.state?.contract;
   
   // Contract data
@@ -88,6 +87,7 @@ export default function ContractEditorPage() {
     if (clientId) {
       fetchClient(clientId);
       setTabsCompleted(prev => ({...prev, client: true}));
+      setActiveTab("client_services");
     }
   }, [clientId]);
 
@@ -134,16 +134,38 @@ export default function ContractEditorPage() {
     }));
   }, [clientId, selectedServices, customConditions, startDate, endDate, value, paymentMethods, title, content]);
 
+  const getInitialContractTemplate = (clientData: any, userData: any) => {
+    return `
+CONTRATANTE:
+**${clientData?.company_name || `${clientData?.first_name} ${clientData?.last_name}`}**, inscrito(a) no CPF/CNPJ sob o nº **${clientData?.document_number || '{{CNPJ OU CPF}}'}**, com sede/residência à **${clientData?.address || '{{ENDEREÇO COMPLETO}}'}**, ${clientData?.legal_representative ? `neste ato representado(a) por **${clientData?.legal_representative}**,` : ''} doravante denominado(a) simplesmente CONTRATANTE.
+
+E, de outro lado:
+
+CONTRATADA:
+**${userData?.company_name || '{{NOME DA SUA EMPRESA}}'}**, pessoa jurídica de direito privado, inscrita no CNPJ sob o nº **${userData?.document_number || '{{SEU CNPJ}}'}**, com sede à **${userData?.address || '{{SEU ENDEREÇO}}'}**, neste ato representada por seu(a) **{{CARGO}}**, Sr(a). **${userData?.name || '{{SEU NOME COMPLETO}}'}**, doravante denominada simplesmente CONTRATADA.
+
+As partes acima qualificadas têm entre si, justas e contratadas, as cláusulas e condições seguintes, que mutuamente aceitam e se obrigam a cumprir, por si e seus sucessores, na melhor forma de direito.
+`;
+  };
+
   const fetchClient = async (id: string) => {
     try {
-      const { data, error } = await supabase
+      const { data: clientData, error } = await supabase
         .from('clients')
         .select('*')
         .eq('id', id)
         .single();
 
       if (error) throw error;
-      setClient(data);
+
+      const { data: userData } = await supabase.auth.getUser();
+      
+      setClient(clientData);
+      
+      // Set initial contract content if it's a new contract
+      if (!existingContract && !content) {
+        setContent(getInitialContractTemplate(clientData, userData.user));
+      }
     } catch (error) {
       console.error('Error fetching client:', error);
       toast({

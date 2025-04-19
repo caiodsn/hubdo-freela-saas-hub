@@ -46,7 +46,7 @@ export function CustomContractDialog({
   const handleNext = () => {
     if (selectedClientId) {
       onOpenChange(false);
-      navigate(`/contracts/editor/${selectedClientId}`);
+      navigate(`/contracts/editor/${selectedClientId}`, { state: { activeTab: 'client_services' } });
     }
   };
 
