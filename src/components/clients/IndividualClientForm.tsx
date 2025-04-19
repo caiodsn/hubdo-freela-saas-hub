@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -16,6 +17,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from "@/hooks/use-toast";
 import { generatePassword } from '@/utils/passwordUtils';
 import { Separator } from '@/components/ui/separator';
+import { Check } from 'lucide-react';
 
 const formSchema = z.object({
   first_name: z.string().min(1, { message: "Nome é obrigatório" }),
@@ -37,7 +39,7 @@ interface IndividualClientFormProps {
 // Define the Step type
 type Step = 'personal' | 'contact' | 'social';
 
-// Define the STEPS object
+// Define the STEPS object with titles
 const STEPS = {
   personal: {
     title: 'Dados Pessoais',
@@ -76,6 +78,11 @@ export const IndividualClientForm: React.FC<IndividualClientFormProps> = ({ onSu
   });
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
+    // Only proceed with the submission if we're on the final step
+    if (currentStep !== 'social') {
+      return;
+    }
+
     try {
       // Get the current authenticated user's session
       const { data: { session }, error: sessionError } = await supabase.auth.getSession();
@@ -368,17 +375,25 @@ export const IndividualClientForm: React.FC<IndividualClientFormProps> = ({ onSu
           <div className="relative after:absolute after:top-[9px] after:left-0 after:right-0 after:h-[2px] after:bg-muted">
             <div className="relative z-10 flex justify-between">
               {(['personal', 'contact', 'social'] as const).map((step, index) => (
-                <div
-                  key={step}
-                  className={`flex h-5 w-5 items-center justify-center rounded-full text-xs font-medium ${
-                    step === currentStep
-                      ? 'bg-primary text-primary-foreground'
-                      : index < ['personal', 'contact', 'social'].indexOf(currentStep)
-                      ? 'bg-primary text-primary-foreground'
-                      : 'bg-muted text-muted-foreground'
-                  }`}
-                >
-                  {index + 1}
+                <div key={step} className="flex flex-col items-center">
+                  <div 
+                    className={`flex h-5 w-5 items-center justify-center rounded-full text-xs font-medium ${
+                      step === currentStep
+                        ? 'bg-primary text-primary-foreground'
+                        : index < ['personal', 'contact', 'social'].indexOf(currentStep)
+                        ? 'bg-primary text-primary-foreground'
+                        : 'bg-muted text-muted-foreground'
+                    }`}
+                  >
+                    {index < ['personal', 'contact', 'social'].indexOf(currentStep) ? (
+                      <Check className="h-3 w-3" />
+                    ) : (
+                      index + 1
+                    )}
+                  </div>
+                  <span className="text-xs mt-1 text-muted-foreground">
+                    {STEPS[step].title}
+                  </span>
                 </div>
               ))}
             </div>

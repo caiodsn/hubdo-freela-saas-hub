@@ -1,5 +1,5 @@
 
-import React from 'react';
+import React, { useState } from 'react';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
@@ -17,6 +17,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from "@/hooks/use-toast";
 import { generatePassword } from '@/utils/passwordUtils';
 import { Separator } from '@/components/ui/separator';
+import { Check } from 'lucide-react';
 
 const formSchema = z.object({
   company_name: z.string().optional(),
@@ -39,7 +40,35 @@ interface BusinessClientFormProps {
   onSuccess: () => void;
 }
 
+// Define the Step type
+type Step = 'company' | 'contact' | 'additional' | 'social';
+
+// Define the STEPS object
+const STEPS = {
+  company: {
+    title: 'Dados Empresariais',
+    description: 'Preencha os dados básicos da empresa',
+    fields: ['company_name', 'trading_name', 'cnpj'],
+  },
+  contact: {
+    title: 'Contato',
+    description: 'Informações de contato e endereço',
+    fields: ['email', 'phone', 'address'],
+  },
+  additional: {
+    title: 'Informações Adicionais',
+    description: 'Dados de sócios e responsáveis',
+    fields: ['partner_name', 'partner_cpf', 'decision_maker_name', 'website'],
+  },
+  social: {
+    title: 'Redes e Acesso',
+    description: 'Configure redes sociais e dados de login',
+    fields: ['instagram', 'facebook', 'tiktok', 'password'],
+  },
+};
+
 export const BusinessClientForm: React.FC<BusinessClientFormProps> = ({ onSuccess }) => {
+  const [currentStep, setCurrentStep] = useState<Step>('company');
   const { toast } = useToast();
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -62,6 +91,11 @@ export const BusinessClientForm: React.FC<BusinessClientFormProps> = ({ onSucces
   });
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
+    // Only proceed with submission if we're on the final step
+    if (currentStep !== 'social') {
+      return;
+    }
+    
     try {
       // Get the current authenticated user's session
       const { data: { session }, error: sessionError } = await supabase.auth.getSession();
@@ -111,311 +145,400 @@ export const BusinessClientForm: React.FC<BusinessClientFormProps> = ({ onSucces
       });
     }
   };
+  
+  const handleNext = async () => {
+    const fields = STEPS[currentStep].fields as Array<keyof z.infer<typeof formSchema>>;
+    
+    const result = await form.trigger(fields);
+    if (!result) return;
+
+    if (currentStep === 'company') setCurrentStep('contact');
+    else if (currentStep === 'contact') setCurrentStep('additional');
+    else if (currentStep === 'additional') setCurrentStep('social');
+  };
+
+  const handleBack = () => {
+    if (currentStep === 'contact') setCurrentStep('company');
+    else if (currentStep === 'additional') setCurrentStep('contact');
+    else if (currentStep === 'social') setCurrentStep('additional');
+  };
+  
+  const renderFormFields = () => {
+    switch (currentStep) {
+      case 'company':
+        return (
+          <>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="company_name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Nome Empresarial</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Nome Empresarial" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="trading_name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Nome Fantasia*</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Nome Fantasia" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+            <FormField
+              control={form.control}
+              name="cnpj"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>CNPJ*</FormLabel>
+                  <FormControl>
+                    <Input 
+                      placeholder="00.000.000/0000-00" 
+                      {...field}
+                      onInput={(e) => {
+                        const input = e.currentTarget;
+                        const value = input.value.replace(/\D/g, '');
+                        
+                        if (value.length <= 14) {
+                          let formattedValue = '';
+                          
+                          if (value.length > 0) {
+                            formattedValue += `${value.substring(0, 2)}`;
+                          }
+                          if (value.length > 2) {
+                            formattedValue += `.${value.substring(2, 5)}`;
+                          }
+                          if (value.length > 5) {
+                            formattedValue += `.${value.substring(5, 8)}`;
+                          }
+                          if (value.length > 8) {
+                            formattedValue += `/${value.substring(8, 12)}`;
+                          }
+                          if (value.length > 12) {
+                            formattedValue += `-${value.substring(12, 14)}`;
+                          }
+                          
+                          field.onChange(formattedValue);
+                        }
+                      }}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </>
+        );
+        
+      case 'contact':
+        return (
+          <>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Email*</FormLabel>
+                    <FormControl>
+                      <Input type="email" placeholder="email@empresa.com" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="phone"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Telefone/WhatsApp</FormLabel>
+                    <FormControl>
+                      <Input 
+                        placeholder="(00) 0 0000-0000" 
+                        {...field}
+                        onInput={(e) => {
+                          const input = e.currentTarget;
+                          const value = input.value.replace(/\D/g, '');
+                          
+                          if (value.length <= 11) {
+                            let formattedValue = '';
+                            
+                            if (value.length > 0) {
+                              formattedValue += `(${value.substring(0, 2)}`;
+                            }
+                            if (value.length > 2) {
+                              formattedValue += `) ${value.substring(2, 3)}`;
+                            }
+                            if (value.length > 3) {
+                              formattedValue += ` ${value.substring(3, 7)}`;
+                            }
+                            if (value.length > 7) {
+                              formattedValue += `-${value.substring(7, 11)}`;
+                            }
+                            
+                            field.onChange(formattedValue);
+                          }
+                        }}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+            <FormField
+              control={form.control}
+              name="address"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Endereço</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Endereço completo" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </>
+        );
+        
+      case 'additional':
+        return (
+          <>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="partner_name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Nome do Sócio</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Nome do sócio" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="partner_cpf"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>CPF do Sócio</FormLabel>
+                    <FormControl>
+                      <Input 
+                        placeholder="000.000.000-00" 
+                        {...field}
+                        onInput={(e) => {
+                          const input = e.currentTarget;
+                          const value = input.value.replace(/\D/g, '');
+                          
+                          if (value.length <= 11) {
+                            let formattedValue = '';
+                            
+                            if (value.length > 0) {
+                              formattedValue += `${value.substring(0, 3)}`;
+                            }
+                            if (value.length > 3) {
+                              formattedValue += `.${value.substring(3, 6)}`;
+                            }
+                            if (value.length > 6) {
+                              formattedValue += `.${value.substring(6, 9)}`;
+                            }
+                            if (value.length > 9) {
+                              formattedValue += `-${value.substring(9, 11)}`;
+                            }
+                            
+                            field.onChange(formattedValue);
+                          }
+                        }}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="decision_maker_name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Nome do Decisor</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Nome do decisor" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="website"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Site</FormLabel>
+                    <FormControl>
+                      <Input placeholder="www.exemplo.com.br" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+          </>
+        );
+        
+      case 'social':
+        return (
+          <>
+            <div className="space-y-4">
+              <h3 className="text-md font-medium">Redes Sociais</h3>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <FormField
+                  control={form.control}
+                  name="instagram"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Instagram</FormLabel>
+                      <FormControl>
+                        <Input placeholder="@usuário" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="facebook"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Facebook</FormLabel>
+                      <FormControl>
+                        <Input placeholder="@usuário" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="tiktok"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>TikTok</FormLabel>
+                      <FormControl>
+                        <Input placeholder="@usuário" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+            </div>
+            <Separator className="my-4" />
+            <div className="space-y-4">
+              <h3 className="text-md font-medium">Dados de Login</h3>
+              <FormField
+                control={form.control}
+                name="password"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Senha</FormLabel>
+                    <div className="flex gap-2">
+                      <FormControl>
+                        <Input {...field} type="text" />
+                      </FormControl>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => form.setValue("password", generatePassword(10))}
+                      >
+                        Gerar
+                      </Button>
+                    </div>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+          </>
+        );
+      default:
+        return null;
+    }
+  };
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 pt-4">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <FormField
-            control={form.control}
-            name="company_name"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Nome Empresarial</FormLabel>
-                <FormControl>
-                  <Input placeholder="Nome Empresarial" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="trading_name"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Nome Fantasia*</FormLabel>
-                <FormControl>
-                  <Input placeholder="Nome Fantasia" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        <div className="space-y-4">
+          <div className="relative after:absolute after:top-[9px] after:left-0 after:right-0 after:h-[2px] after:bg-muted">
+            <div className="relative z-10 flex justify-between">
+              {(['company', 'contact', 'additional', 'social'] as const).map((step, index) => (
+                <div key={step} className="flex flex-col items-center">
+                  <div 
+                    className={`flex h-5 w-5 items-center justify-center rounded-full text-xs font-medium ${
+                      step === currentStep
+                        ? 'bg-primary text-primary-foreground'
+                        : index < ['company', 'contact', 'additional', 'social'].indexOf(currentStep)
+                        ? 'bg-primary text-primary-foreground'
+                        : 'bg-muted text-muted-foreground'
+                    }`}
+                  >
+                    {index < ['company', 'contact', 'additional', 'social'].indexOf(currentStep) ? (
+                      <Check className="h-3 w-3" />
+                    ) : (
+                      index + 1
+                    )}
+                  </div>
+                  <span className="text-xs mt-1 text-muted-foreground">
+                    {STEPS[step].title}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div>
+            <h2 className="text-lg font-medium">{STEPS[currentStep].title}</h2>
+            <p className="text-sm text-muted-foreground">{STEPS[currentStep].description}</p>
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <FormField
-            control={form.control}
-            name="email"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Email*</FormLabel>
-                <FormControl>
-                  <Input type="email" placeholder="email@empresa.com" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="phone"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Telefone/WhatsApp</FormLabel>
-                <FormControl>
-                  <Input 
-                    placeholder="(00) 0 0000-0000" 
-                    {...field}
-                    onInput={(e) => {
-                      const input = e.currentTarget;
-                      const value = input.value.replace(/\D/g, '');
-                      
-                      if (value.length <= 11) {
-                        let formattedValue = '';
-                        
-                        if (value.length > 0) {
-                          formattedValue += `(${value.substring(0, 2)}`;
-                        }
-                        if (value.length > 2) {
-                          formattedValue += `) ${value.substring(2, 3)}`;
-                        }
-                        if (value.length > 3) {
-                          formattedValue += ` ${value.substring(3, 7)}`;
-                        }
-                        if (value.length > 7) {
-                          formattedValue += `-${value.substring(7, 11)}`;
-                        }
-                        
-                        field.onChange(formattedValue);
-                      }
-                    }}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+        <div className="space-y-4">
+          {renderFormFields()}
         </div>
 
-        <FormField
-          control={form.control}
-          name="cnpj"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>CNPJ*</FormLabel>
-              <FormControl>
-                <Input 
-                  placeholder="00.000.000/0000-00" 
-                  {...field}
-                  onInput={(e) => {
-                    const input = e.currentTarget;
-                    const value = input.value.replace(/\D/g, '');
-                    
-                    if (value.length <= 14) {
-                      let formattedValue = '';
-                      
-                      if (value.length > 0) {
-                        formattedValue += `${value.substring(0, 2)}`;
-                      }
-                      if (value.length > 2) {
-                        formattedValue += `.${value.substring(2, 5)}`;
-                      }
-                      if (value.length > 5) {
-                        formattedValue += `.${value.substring(5, 8)}`;
-                      }
-                      if (value.length > 8) {
-                        formattedValue += `/${value.substring(8, 12)}`;
-                      }
-                      if (value.length > 12) {
-                        formattedValue += `-${value.substring(12, 14)}`;
-                      }
-                      
-                      field.onChange(formattedValue);
-                    }
-                  }}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
+        <div className="flex justify-between pt-4 gap-4">
+          {currentStep !== 'company' && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleBack}
+            >
+              Voltar
+            </Button>
           )}
-        />
-
-        <FormField
-          control={form.control}
-          name="address"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Endereço</FormLabel>
-              <FormControl>
-                <Input placeholder="Endereço completo" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
+          {currentStep === 'social' ? (
+            <Button type="submit" className="ml-auto">Finalizar</Button>
+          ) : (
+            <Button type="button" onClick={handleNext} className="ml-auto">
+              Próximo
+            </Button>
           )}
-        />
-
-        <Separator />
-        <h3 className="text-md font-medium">Informações Adicionais</h3>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <FormField
-            control={form.control}
-            name="partner_name"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Nome do Sócio</FormLabel>
-                <FormControl>
-                  <Input placeholder="Nome do sócio" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="partner_cpf"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>CPF do Sócio</FormLabel>
-                <FormControl>
-                  <Input 
-                    placeholder="000.000.000-00" 
-                    {...field}
-                    onInput={(e) => {
-                      const input = e.currentTarget;
-                      const value = input.value.replace(/\D/g, '');
-                      
-                      if (value.length <= 11) {
-                        let formattedValue = '';
-                        
-                        if (value.length > 0) {
-                          formattedValue += `${value.substring(0, 3)}`;
-                        }
-                        if (value.length > 3) {
-                          formattedValue += `.${value.substring(3, 6)}`;
-                        }
-                        if (value.length > 6) {
-                          formattedValue += `.${value.substring(6, 9)}`;
-                        }
-                        if (value.length > 9) {
-                          formattedValue += `-${value.substring(9, 11)}`;
-                        }
-                        
-                        field.onChange(formattedValue);
-                      }
-                    }}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <FormField
-            control={form.control}
-            name="decision_maker_name"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Nome do Decisor</FormLabel>
-                <FormControl>
-                  <Input placeholder="Nome do decisor" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="website"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Site</FormLabel>
-                <FormControl>
-                  <Input placeholder="www.exemplo.com.br" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </div>
-
-        <Separator />
-        <h3 className="text-md font-medium">Redes Sociais</h3>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <FormField
-            control={form.control}
-            name="instagram"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Instagram</FormLabel>
-                <FormControl>
-                  <Input placeholder="@usuário" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="facebook"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Facebook</FormLabel>
-                <FormControl>
-                  <Input placeholder="@usuário" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="tiktok"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>TikTok</FormLabel>
-                <FormControl>
-                  <Input placeholder="@usuário" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </div>
-
-        <Separator />
-        <h3 className="text-md font-medium">Dados de Login</h3>
-
-        <FormField
-          control={form.control}
-          name="password"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Senha</FormLabel>
-              <div className="flex gap-2">
-                <FormControl>
-                  <Input {...field} type="text" />
-                </FormControl>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => form.setValue("password", generatePassword(10))}
-                >
-                  Gerar
-                </Button>
-              </div>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <div className="flex justify-end">
-          <Button type="submit">Adicionar Cliente</Button>
         </div>
       </form>
     </Form>
