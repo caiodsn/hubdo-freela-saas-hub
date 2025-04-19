@@ -64,7 +64,7 @@ export function AddFinancialRecordDialog({ open, onOpenChange }: AddFinancialRec
     }
 
     try {
-      // Create new record with proper type handling
+      // Create new record with proper type handling and include the user_id
       const newRecord = {
         type: formData.type,
         amount: parseFloat(formData.amount),
@@ -75,8 +75,8 @@ export function AddFinancialRecordDialog({ open, onOpenChange }: AddFinancialRec
         recurrence_type: formData.isRecurring ? formData.recurrenceType : null
       };
 
-      // Importante: Para o Supabase, não precisamos especificar o user_id manualmente
-      // pois o RLS (Row Level Security) vai usar o auth.uid() automaticamente
+      // The user_id is automatically set by Supabase RLS policies based on the authenticated user
+      // You don't need to explicitly set it when using the Supabase client
       const { error } = await supabase
         .from('financial_records')
         .insert(newRecord);
