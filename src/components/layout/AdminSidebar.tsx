@@ -1,4 +1,5 @@
-import { BarChart3, Users, Settings, CreditCard, LogOut, Menu } from "lucide-react";
+
+import { BarChart3, Users, Settings, CreditCard, LogOut, ChevronLeft } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -58,20 +59,17 @@ export function AdminSidebar() {
 
   return (
     <Sidebar collapsible="icon" className="border-r">
-      <SidebarRail className="bg-white" />
-      <SidebarHeader className="h-16 flex items-center px-4 border-b bg-white">
+      <SidebarRail className="bg-gray-50" />
+      <SidebarHeader className="h-20 flex items-center px-6 border-b bg-gray-50">
         <div className="flex items-center gap-2">
           <img 
             src="/logo.svg" 
             alt="Logo" 
-            className="h-9 w-9 text-brand-primary group-data-[collapsible=icon]:w-8 group-data-[collapsible=icon]:h-8" 
+            className="h-12 w-12 text-brand-primary group-data-[collapsible=icon]:w-10 group-data-[collapsible=icon]:h-10" 
           />
         </div>
-        <SidebarTrigger className="ml-auto">
-          <Menu className="h-6 w-6" />
-        </SidebarTrigger>
       </SidebarHeader>
-      <SidebarContent className="py-4">
+      <SidebarContent className="py-6 bg-gray-50">
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
@@ -81,15 +79,15 @@ export function AdminSidebar() {
                     <NavLink
                       to={item.path}
                       className={({ isActive }) =>
-                        `flex items-center gap-4 px-4 py-3 rounded-md transition-colors text-base ${
+                        `flex items-center gap-4 px-6 py-4 rounded-md transition-colors text-lg ${
                           isActive 
                             ? "bg-brand-primary text-white" 
                             : "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                         }`
                       }
                     >
-                      <item.icon className="h-6 w-6" />
-                      <span className="font-medium">{item.name}</span>
+                      <item.icon className="h-7 w-7" />
+                      <span className="font-medium text-lg">{item.name}</span>
                     </NavLink>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -98,14 +96,17 @@ export function AdminSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter className="border-t p-4">
+      <SidebarFooter className="border-t p-4 bg-gray-50">
+        <SidebarTrigger className="mb-4 w-full flex items-center justify-center p-3 rounded-md hover:bg-gray-200 transition-colors">
+          <ChevronLeft className="h-7 w-7" />
+        </SidebarTrigger>
         <SidebarMenuButton 
-          className="w-full flex items-center gap-4 px-4 py-3 rounded-md text-red-500 hover:bg-red-50 transition-colors text-base" 
+          className="w-full flex items-center gap-4 px-6 py-4 rounded-md text-red-500 hover:bg-red-50 transition-colors text-lg" 
           onClick={handleLogout} 
           disabled={isLoggingOut}
           tooltip="Sair"
         >
-          <LogOut className="h-6 w-6" />
+          <LogOut className="h-7 w-7" />
           <span className="font-medium">{isLoggingOut ? 'Saindo...' : 'Sair'}</span>
         </SidebarMenuButton>
       </SidebarFooter>
