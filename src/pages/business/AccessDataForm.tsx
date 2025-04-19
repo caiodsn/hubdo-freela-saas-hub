@@ -11,7 +11,6 @@ import { useToast } from "@/components/ui/use-toast";
 import { Loader2 } from "lucide-react";
 
 const passwordSchema = z.object({
-  currentPassword: z.string().min(6, "A senha atual é obrigatória"),
   newPassword: z.string().min(6, "A nova senha deve ter pelo menos 6 caracteres"),
   confirmPassword: z.string().min(6, "Confirme a nova senha"),
 }).refine((data) => data.newPassword === data.confirmPassword, {
@@ -58,20 +57,6 @@ export default function AccessDataForm() {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-        <FormField
-          control={form.control}
-          name="currentPassword"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Senha Atual</FormLabel>
-              <FormControl>
-                <Input type="password" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
         <FormField
           control={form.control}
           name="newPassword"
