@@ -13,7 +13,6 @@ export const login = async (email: string, password: string): Promise<User> => {
     
     console.log(`Attempting to login with email: ${email}`);
     
-    // Try to sign in with the provided credentials
     const { data, error } = await supabase.auth.signInWithPassword({
       email,
       password,
@@ -28,29 +27,18 @@ export const login = async (email: string, password: string): Promise<User> => {
       throw new Error('Usuário não encontrado');
     }
 
-    // Now fetch the user data using RPC function to avoid recursion
-    const { data: appUserId, error: idError } = await supabase
-      .rpc('get_app_user_id_from_auth_id', { user_auth_id: data.user.id });
-    
-    if (idError) {
-      console.error("Error getting app user ID:", idError);
-      throw new Error(idError.message);
-    }
-    
-    if (!appUserId) {
-      throw new Error('Perfil de usuário não encontrado');
-    }
-    
-    // Now fetch the user data using the app_user_id directly
+    // Use the new secure function to get user profile
     const { data: userData, error: userError } = await supabase
-      .from('app_users')
-      .select('*')
-      .eq('id', appUserId)
+      .rpc('get_user_profile_by_auth_id', { user_auth_id: data.user.id })
       .single();
       
     if (userError) {
-      console.error("User data fetch error:", userError);
+      console.error("User profile fetch error:", userError);
       throw new Error(userError.message);
+    }
+
+    if (!userData) {
+      throw new Error('Perfil de usuário não encontrado');
     }
 
     const user: User = {
@@ -86,7 +74,6 @@ export const register = async (
     
     console.log(`Attempting to register user: ${email}`);
     
-    // Try to create a new user
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
@@ -112,20 +99,18 @@ export const register = async (
     // Wait for the trigger to create the user in app_users
     await new Promise(resolve => setTimeout(resolve, 1000));
     
-    // Get app user ID using our RPC function to avoid recursion
-    const { data: appUserId, error: idError } = await supabase
-      .rpc('get_app_user_id_from_auth_id', { user_auth_id: data.user.id });
-    
-    if (idError) {
-      console.error("Error getting app user ID:", idError);
-      throw new Error(idError.message);
+    // Use the new secure function to get user profile
+    const { data: userData, error: userError } = await supabase
+      .rpc('get_user_profile_by_auth_id', { user_auth_id: data.user.id })
+      .single();
+      
+    if (userError) {
+      console.error("User profile fetch error:", userError);
+      throw new Error(userError.message);
     }
-    
-    let finalUserData = null;
-    
-    // If the user was not created by the trigger, create it manually
-    if (!appUserId) {
-      console.log('User not found in app_users, creating profile manually...');
+
+    if (!userData) {
+      console.log('User profile not found, creating one...');
       
       const { data: newUser, error: createError } = await supabase
         .from('app_users')
@@ -143,42 +128,23 @@ export const register = async (
         throw new Error(createError.message);
       }
       
-      finalUserData = newUser;
-    } else {
-      // Now fetch the user data using the app_user_id directly
-      const { data: userData, error: userError } = await supabase
-        .from('app_users')
-        .select('*')
-        .eq('id', appUserId)
-        .maybeSingle();
-        
-      if (userError) {
-        console.error("User data fetch error:", userError);
-        throw new Error(userError.message);
-      }
-      
-      finalUserData = userData;
-    }
-
-    if (!finalUserData) {
-      throw new Error('Falha ao recuperar perfil de usuário');
+      userData = newUser;
     }
 
     const user: User = {
-      id: finalUserData.id, 
-      name: finalUserData.name,
-      email: finalUserData.email,
-      role: finalUserData.role,
+      id: userData.id,
+      name: userData.name,
+      email: userData.email,
+      role: userData.role,
       avatar: '',
       isActive: true,
-      createdAt: finalUserData.created_at,
+      createdAt: userData.created_at,
     };
 
     // Store user data
     localStorage.setItem(USER_KEY, JSON.stringify(user));
     localStorage.setItem(TOKEN_KEY, data.session?.access_token || '');
 
-    console.log("Registration successful:", user);
     return user;
   } catch (error: any) {
     console.error('Registration error:', error);

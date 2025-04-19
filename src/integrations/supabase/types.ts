@@ -335,8 +335,24 @@ export type Database = {
         Args: { user_auth_id: string }
         Returns: string
       }
+      get_user_profile_by_auth_id: {
+        Args: { user_auth_id: string }
+        Returns: {
+          auth_id: string | null
+          created_at: string
+          email: string
+          id: string
+          name: string
+          role: Database["public"]["Enums"]["user_role"]
+          updated_at: string
+        }[]
+      }
       is_admin: {
         Args: { user_auth_id: string }
+        Returns: boolean
+      }
+      is_same_user_or_admin: {
+        Args: { user_id: string }
         Returns: boolean
       }
     }

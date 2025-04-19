@@ -13,7 +13,6 @@ type AuthState = {
   signOut: () => Promise<void>;
 };
 
-// Create a context with a default value
 const AuthContext = createContext<AuthState>({
   loading: true,
   user: null,
@@ -23,7 +22,6 @@ const AuthContext = createContext<AuthState>({
   signOut: async () => {},
 });
 
-// Custom hook to use the auth context
 export const useAuth = () => useContext(AuthContext);
 
 type AuthProviderProps = {
@@ -35,35 +33,16 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
 
-  // Function to safely fetch user profile using RPC function
   const fetchUserProfile = async (authUserId: string) => {
     try {
       console.log("Fetching user profile for auth ID:", authUserId);
       
-      // First get the app_user id using our custom RPC function
-      const { data: appUserId, error: idError } = await supabase
-        .rpc('get_app_user_id_from_auth_id', { user_auth_id: authUserId });
+      const { data: userData, error: userError } = await supabase
+        .rpc('get_user_profile_by_auth_id', { user_auth_id: authUserId })
+        .single();
       
-      if (idError) {
-        console.error("Error getting app user ID:", idError);
-        return null;
-      }
-      
-      if (!appUserId) {
-        console.log("No app user ID found");
-        return null;
-      }
-      
-      // Now use the app_user id to directly query the user data
-      // This approach bypasses the recursive RLS policies
-      const { data: userData, error } = await supabase
-        .from('app_users')
-        .select('*')
-        .eq('id', appUserId)
-        .maybeSingle();
-
-      if (error) {
-        console.error("Error fetching user profile:", error);
+      if (userError) {
+        console.error("Error fetching user profile:", userError);
         return null;
       }
 
@@ -87,12 +66,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   };
 
-  // Check for existing session on mount
   useEffect(() => {
     console.log("AuthProvider: Initializing");
     setLoading(true);
 
-    // First set up the auth listener
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, currentSession) => {
         console.log("Auth state changed:", event, currentSession?.user?.id);
@@ -102,7 +79,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
           console.log("User signed in, fetching profile");
           setLoading(true);
           
-          // Use setTimeout to avoid potential recursion issues
           setTimeout(async () => {
             const userProfile = await fetchUserProfile(currentSession.user.id);
             if (userProfile) {
@@ -120,7 +96,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
       }
     );
 
-    // Then check for existing session
     const checkSession = async () => {
       try {
         console.log("Checking for existing session");
@@ -174,7 +149,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
         return { error: err, user: null };
       }
 
-      // Get app user ID using RPC function
       const { data: appUserId, error: idError } = await supabase
         .rpc('get_app_user_id_from_auth_id', { user_auth_id: data.user.id });
       
@@ -188,7 +162,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
         return { error: err, user: null };
       }
       
-      // Now fetch the user data using the app_user_id directly
       const { data: userData, error: userError } = await supabase
         .from('app_users')
         .select('*')
@@ -222,7 +195,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   };
 
-  // Sign up function
   const signUp = async (name: string, email: string, password: string) => {
     try {
       setLoading(true);
@@ -264,9 +236,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         description: "Seja bem-vindo ao HubdoFreela!"
       });
 
-      // Give some time for the trigger to create the user profile
       setTimeout(async () => {
-        // Fetch user profile after signup using our safe method
         const userProfile = await fetchUserProfile(data.user!.id);
         
         if (userProfile) {
@@ -274,7 +244,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
         } else {
           console.log("No user profile found after signup, creating one");
           
-          // Create user profile if it doesn't exist yet
           const { data: newUser, error: createError } = await supabase
             .from('app_users')
             .insert({
@@ -317,7 +286,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   };
 
-  // Sign out function
   const signOut = async () => {
     try {
       console.log("Signing out");
