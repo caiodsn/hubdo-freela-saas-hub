@@ -59,22 +59,6 @@ export default function ClientsPage() {
     }
   };
 
-  const handleCreateAuthUsers = async () => {
-    const result = await seedData.createExampleAuthUsers();
-    if (result.success) {
-      toast({
-        title: "Usuários de autenticação criados",
-        description: "Os usuários de exemplo foram criados com sucesso! Verifique o console para detalhes.",
-      });
-    } else {
-      toast({
-        title: "Erro ao criar usuários",
-        description: "Não foi possível criar os usuários de exemplo.",
-        variant: "destructive",
-      });
-    }
-  };
-
   if (error) {
     console.error("Error loading clients:", error);
     toast({
@@ -100,15 +84,6 @@ export default function ClientsPage() {
           >
             <Users className="h-5 w-5 mr-2" />
             Criar Clientes Exemplo
-          </Button>
-          <Button 
-            variant="outline" 
-            onClick={handleCreateAuthUsers}
-            size="lg"
-            className="shadow-sm"
-          >
-            <Users className="h-5 w-5 mr-2" />
-            Criar Usuários Exemplo
           </Button>
           <Button onClick={() => setOpen(true)} size="lg" className="shadow-md">
             <Plus className="h-5 w-5 mr-2" />

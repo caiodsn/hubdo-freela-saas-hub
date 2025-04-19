@@ -9,14 +9,12 @@ import { EyeIcon, EyeOffIcon, LogInIcon, AlertCircle, Loader2 } from "lucide-rea
 import { Checkbox } from "@/components/ui/checkbox";
 import { useAuth } from "@/contexts/AuthContext";
 import { useAuthRedirect } from "@/hooks/useAuthRedirect";
-import { seedData } from "@/seedData";
 
 export default function Login() {
   const { signIn } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
-  const [isCreatingUsers, setIsCreatingUsers] = useState(false);
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -71,27 +69,6 @@ export default function Login() {
 
   const togglePasswordVisibility = () => {
     setShowPassword(!showPassword);
-  };
-
-  const createTestUsers = async () => {
-    setIsCreatingUsers(true);
-    
-    try {
-      const result = await seedData.createExampleAuthUsers();
-      
-      if (!result.success) {
-        throw new Error("Failed to create test users");
-      }
-      
-      setLoginError(null);
-      alert("Usuários de teste criados com sucesso! Você pode fazer login com admin@hubdofreela.com ou subscriber@hubdofreela.com (senha: password123)");
-      
-    } catch (error: any) {
-      console.error("Error creating test users:", error);
-      setLoginError("Erro ao criar usuários de teste: " + (error.message || "Erro desconhecido"));
-    } finally {
-      setIsCreatingUsers(false);
-    }
   };
 
   return (
@@ -182,23 +159,6 @@ export default function Login() {
                 <p>Credenciais padrão:</p>
                 <p>Admin: admin@hubdofreela.com / password123</p>
                 <p>Usuário: subscriber@hubdofreela.com / password123</p>
-                <Button 
-                  type="button" 
-                  variant="outline" 
-                  size="sm" 
-                  className="mt-2 text-xs h-7 w-full"
-                  onClick={createTestUsers}
-                  disabled={isCreatingUsers || isLoggingIn}
-                >
-                  {isCreatingUsers ? (
-                    <>
-                      <Loader2 className="h-3 w-3 mr-1 animate-spin" />
-                      Criando usuários...
-                    </>
-                  ) : (
-                    "Criar usuários de teste"
-                  )}
-                </Button>
               </div>
             </CardContent>
             <CardFooter className="flex flex-col space-y-4">

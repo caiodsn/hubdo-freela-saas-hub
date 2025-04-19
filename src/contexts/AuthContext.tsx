@@ -167,13 +167,56 @@ export function AuthProvider({ children }: AuthProviderProps) {
       }
 
       setSession(data.session);
-      toast({
-        title: "Login bem-sucedido",
-        description: "Bem-vindo de volta!"
-      });
-
-      // User data will be loaded by the auth listener
-      return { error: null, user: null };
+      
+      // Fetch the user profile immediately for redirection
+      const { data: userData, error: userError } = await supabase
+        .from('app_users')
+        .select('*')
+        .eq('auth_id', data.user.id)
+        .maybeSingle();
+        
+      if (userError) {
+        console.error("Error fetching user profile after login:", userError);
+        toast({
+          title: "Erro ao carregar perfil",
+          description: userError.message,
+          variant: "destructive"
+        });
+        setLoading(false);
+        return { error: userError, user: null };
+      }
+      
+      if (userData) {
+        const userProfile: User = {
+          id: userData.id,
+          name: userData.name,
+          email: userData.email,
+          role: userData.role,
+          avatar: '',
+          isActive: true,
+          createdAt: userData.created_at,
+        };
+        
+        setUser(userProfile);
+        
+        toast({
+          title: "Login bem-sucedido",
+          description: "Bem-vindo de volta!"
+        });
+        
+        setLoading(false);
+        return { error: null, user: userProfile };
+      } else {
+        // This shouldn't happen but handle it just in case
+        console.error("No user profile found after login");
+        toast({
+          title: "Erro ao carregar perfil",
+          description: "Perfil de usuário não encontrado",
+          variant: "destructive"
+        });
+        setLoading(false);
+        return { error: new Error("Perfil de usuário não encontrado"), user: null };
+      }
     } catch (error: any) {
       console.error("Sign in exception:", error);
       toast({
@@ -228,7 +271,60 @@ export function AuthProvider({ children }: AuthProviderProps) {
         description: "Seja bem-vindo ao HubdoFreela!"
       });
 
-      // User data will be loaded by the auth listener
+      // Give some time for the trigger to create the user profile
+      setTimeout(async () => {
+        // Fetch user profile after signup
+        const { data: userData, error: userError } = await supabase
+          .from('app_users')
+          .select('*')
+          .eq('auth_id', data.user?.id)
+          .maybeSingle();
+          
+        if (userData) {
+          const userProfile: User = {
+            id: userData.id,
+            name: userData.name,
+            email: userData.email,
+            role: userData.role,
+            avatar: '',
+            isActive: true,
+            createdAt: userData.created_at,
+          };
+          
+          setUser(userProfile);
+        } else {
+          console.log("No user profile found after signup, creating one");
+          
+          // Create user profile if it doesn't exist yet
+          const { data: newUser, error: createError } = await supabase
+            .from('app_users')
+            .insert({
+              auth_id: data.user?.id,
+              name: name,
+              email: email,
+              role: 'subscriber'
+            })
+            .select('*')
+            .single();
+            
+          if (newUser) {
+            const userProfile: User = {
+              id: newUser.id,
+              name: newUser.name,
+              email: newUser.email,
+              role: newUser.role,
+              avatar: '',
+              isActive: true,
+              createdAt: newUser.created_at,
+            };
+            
+            setUser(userProfile);
+          }
+        }
+        
+        setLoading(false);
+      }, 500);
+
       return { error: null, user: null };
     } catch (error: any) {
       console.error("Sign up exception:", error);

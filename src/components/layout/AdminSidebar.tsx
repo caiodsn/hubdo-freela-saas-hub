@@ -13,7 +13,9 @@ import {
   SidebarFooter,
   SidebarRail,
 } from "@/components/ui/sidebar";
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
+import { useState } from "react";
 
 const navItems = [
   {
@@ -39,6 +41,22 @@ const navItems = [
 ];
 
 export function AdminSidebar() {
+  const { signOut } = useAuth();
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    try {
+      setIsLoggingOut(true);
+      await signOut();
+      navigate('/login');
+    } catch (error) {
+      console.error("Error signing out:", error);
+    } finally {
+      setIsLoggingOut(false);
+    }
+  };
+
   return (
     <Sidebar collapsible="icon">
       <SidebarRail />
@@ -72,9 +90,9 @@ export function AdminSidebar() {
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter className="border-t p-4">
-        <SidebarMenuButton className="w-full">
+        <SidebarMenuButton className="w-full" onClick={handleLogout} disabled={isLoggingOut}>
           <LogOut className="h-5 w-5" />
-          <span>Sair</span>
+          <span>{isLoggingOut ? 'Saindo...' : 'Sair'}</span>
         </SidebarMenuButton>
       </SidebarFooter>
     </Sidebar>
