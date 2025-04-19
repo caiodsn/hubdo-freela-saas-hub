@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -17,6 +16,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from "@/hooks/use-toast";
 import { generatePassword } from '@/utils/passwordUtils';
 import { Separator } from '@/components/ui/separator';
+import { getCurrentUser } from '@/helpers/auth';
 
 const formSchema = z.object({
   first_name: z.string().min(1, { message: "Nome é obrigatório" }),
@@ -34,26 +34,6 @@ const formSchema = z.object({
 interface IndividualClientFormProps {
   onSuccess: () => void;
 }
-
-type Step = 'personal' | 'contact' | 'social';
-
-const STEPS = {
-  personal: {
-    title: 'Dados Pessoais',
-    description: 'Preencha os dados básicos do cliente',
-    fields: ['first_name', 'last_name', 'cpf'],
-  },
-  contact: {
-    title: 'Contato',
-    description: 'Informações de contato e endereço',
-    fields: ['email', 'phone', 'address'],
-  },
-  social: {
-    title: 'Redes Sociais e Acesso',
-    description: 'Configure as redes sociais e dados de login',
-    fields: ['instagram', 'facebook', 'tiktok', 'password'],
-  },
-};
 
 export const IndividualClientForm: React.FC<IndividualClientFormProps> = ({ onSuccess }) => {
   const [currentStep, setCurrentStep] = useState<Step>('personal');
@@ -76,11 +56,15 @@ export const IndividualClientForm: React.FC<IndividualClientFormProps> = ({ onSu
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     try {
-      const tempUserId = "00000000-0000-0000-0000-000000000000";
+      const currentUser = getCurrentUser();
+      if (!currentUser) {
+        throw new Error('Usuário não autenticado');
+      }
       
       const { error } = await supabase.from('clients').insert({
-        user_id: tempUserId,
+        user_id: currentUser.id,
         type: 'individual',
+        document_type: 'cpf',
         first_name: values.first_name,
         last_name: values.last_name,
         cpf: values.cpf,

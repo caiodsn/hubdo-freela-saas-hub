@@ -83,8 +83,10 @@ export type Database = {
           address: string | null
           cnpj: string | null
           company_name: string | null
+          cpf: string | null
           created_at: string
           decision_maker_name: string | null
+          document_type: string | null
           email: string
           facebook: string | null
           first_name: string | null
@@ -107,8 +109,10 @@ export type Database = {
           address?: string | null
           cnpj?: string | null
           company_name?: string | null
+          cpf?: string | null
           created_at?: string
           decision_maker_name?: string | null
+          document_type?: string | null
           email: string
           facebook?: string | null
           first_name?: string | null
@@ -131,8 +135,10 @@ export type Database = {
           address?: string | null
           cnpj?: string | null
           company_name?: string | null
+          cpf?: string | null
           created_at?: string
           decision_maker_name?: string | null
+          document_type?: string | null
           email?: string
           facebook?: string | null
           first_name?: string | null
