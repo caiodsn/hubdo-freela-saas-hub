@@ -11,6 +11,7 @@ import Welcome from "./pages/auth/Welcome";
 import Dashboard from "./pages/Dashboard";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import ClientsPage from "./pages/clients/ClientsPage";
+import ClientRegisterPage from "./pages/clients/ClientRegisterPage";
 import ServicesPage from "./pages/services/ServicesPage";
 import NotFound from "./pages/NotFound";
 import ContractsPage from "./pages/contracts/ContractsPage";
@@ -39,6 +40,7 @@ const AppRoutes = () => {
       <Route path="/" element={<MainLayout />}>
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/clients" element={<ClientsPage />} />
+        <Route path="/clients/register" element={<ClientRegisterPage />} />
         <Route path="/services" element={<ServicesPage />} />
         <Route path="/contracts" element={<ContractsPage />} />
         <Route path="/proposals" element={<Dashboard />} />

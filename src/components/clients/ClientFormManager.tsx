@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, FormProvider } from "react-hook-form";
@@ -12,7 +11,6 @@ import { PersonalInfoStep } from './form-steps/PersonalInfoStep';
 import { ContactInfoStep } from './form-steps/ContactInfoStep';
 import { SocialInfoStep } from './form-steps/SocialInfoStep';
 import { AdditionalInfoStep } from './form-steps/AdditionalInfoStep';
-import { ProgressSteps } from './form-steps/ProgressSteps';
 
 // Define the schema for individual clients
 const individualSchema = z.object({
@@ -333,12 +331,31 @@ export const ClientFormManager: React.FC<ClientFormManagerProps> = ({
   return (
     <FormProvider {...methods}>
       <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-6">
-        <ProgressSteps 
-          steps={steps} 
-          currentStep={currentStep} 
-          setCurrentStep={setCurrentStep}
-          clientType={clientType}
-        />
+        <div className="flex mb-8">
+          {steps.map((step, index) => (
+            <div key={step.id} className="flex items-center">
+              <div 
+                className={`rounded-full w-8 h-8 flex items-center justify-center text-sm font-medium
+                  ${currentStep === step.id 
+                    ? "bg-primary text-primary-foreground" 
+                    : "bg-muted text-muted-foreground"}`}
+              >
+                {index + 1}
+              </div>
+              <div 
+                className={`text-sm mx-2 hidden sm:block
+                  ${currentStep === step.id 
+                    ? "text-foreground font-medium" 
+                    : "text-muted-foreground"}`}
+              >
+                {step.title}
+              </div>
+              {index < steps.length - 1 && (
+                <div className="w-10 h-1 bg-muted mx-1"></div>
+              )}
+            </div>
+          ))}
+        </div>
 
         <div className="bg-muted/20 p-4 rounded-lg border border-muted">
           <h2 className="text-lg font-medium">

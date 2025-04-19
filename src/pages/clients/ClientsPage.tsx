@@ -1,12 +1,15 @@
 
 import React, { useState } from 'react';
 import { ClientsTable } from '@/components/clients/ClientsTable';
+import { Button } from '@/components/ui/button';
+import { Plus } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent } from '@/components/ui/card';
+import { Link } from 'react-router-dom';
 
 export default function ClientsPage() {
   const { toast } = useToast();
@@ -53,6 +56,12 @@ export default function ClientsPage() {
     <div className="space-y-8">
       <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4">
         <h1 className="text-3xl font-bold tracking-tight">Clientes</h1>
+        <Link to="/clients/register">
+          <Button size="lg" className="shadow-md">
+            <Plus className="h-5 w-5 mr-2" />
+            Novo Cliente
+          </Button>
+        </Link>
       </div>
       
       <Card className="border rounded-lg shadow-sm">
