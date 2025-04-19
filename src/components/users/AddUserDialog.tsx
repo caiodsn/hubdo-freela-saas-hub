@@ -11,6 +11,7 @@ import { isAdmin, getCurrentUser } from '@/helpers/auth';
 import { generatePassword } from '@/utils/passwordUtils';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { User } from '@/types';
 
 interface AddUserDialogProps {
   open: boolean;
@@ -22,7 +23,7 @@ export function AddUserDialog({ open, onClose, onSuccess }: AddUserDialogProps) 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState(generatePassword(10));
-  const [role, setRole] = useState<string>(isAdmin() ? 'subscriber' : 'limited_access');
+  const [role, setRole] = useState<'subscriber' | 'admin' | 'limited_access' | 'admin_staff'>(isAdmin() ? 'subscriber' : 'limited_access');
   const [isLoading, setIsLoading] = useState(false);
   const [useGeneratedPassword, setUseGeneratedPassword] = useState(true);
   const { toast } = useToast();
@@ -110,8 +111,8 @@ export function AddUserDialog({ open, onClose, onSuccess }: AddUserDialogProps) 
   };
   
   const availableRoles = isAdmin() 
-    ? ['subscriber', 'admin', 'limited_access', 'admin_staff']
-    : ['limited_access'];
+    ? ['subscriber', 'admin', 'limited_access', 'admin_staff'] as const
+    : ['limited_access'] as const;
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
@@ -192,7 +193,7 @@ export function AddUserDialog({ open, onClose, onSuccess }: AddUserDialogProps) 
             {availableRoles.length > 1 && (
               <div className="space-y-2">
                 <Label htmlFor="role">Função</Label>
-                <Select value={role} onValueChange={setRole} required>
+                <Select value={role} onValueChange={(value: 'subscriber' | 'admin' | 'limited_access' | 'admin_staff') => setRole(value)} required>
                   <SelectTrigger id="role" className="w-full">
                     <SelectValue placeholder="Selecione uma função" />
                   </SelectTrigger>

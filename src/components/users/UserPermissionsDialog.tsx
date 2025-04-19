@@ -22,6 +22,7 @@ type Permission = {
   name: string;
   description: string;
   checked: boolean;
+  permKey: string; // Added permKey to the Permission type
 };
 
 // These permissions would ideally come from the database or a configuration

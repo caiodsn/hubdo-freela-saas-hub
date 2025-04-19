@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Plus, Trash2, Edit, Shield, CheckCircle2, XCircle } from 'lucide-react';
@@ -13,6 +14,7 @@ import { DeleteUserDialog } from '@/components/users/DeleteUserDialog';
 import { UserPermissionsDialog } from '@/components/users/UserPermissionsDialog';
 import { isAdmin, isSubscriber, getCurrentUser } from '@/helpers/auth';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { User } from '@/types';
 
 export interface UserWithPermissions {
   id: string;

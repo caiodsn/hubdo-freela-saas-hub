@@ -11,6 +11,7 @@ import { isAdmin, getCurrentUser } from '@/helpers/auth';
 import { generatePassword } from '@/utils/passwordUtils';
 import { Checkbox } from '@/components/ui/checkbox';
 import { UserWithPermissions } from '@/pages/users/UsersManagementPage';
+import { User } from '@/types';
 
 interface EditUserDialogProps {
   open: boolean;
@@ -23,7 +24,7 @@ export function EditUserDialog({ open, user, onClose, onSuccess }: EditUserDialo
   const [name, setName] = useState(user.name);
   const [email, setEmail] = useState(user.email);
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState<string>(user.role);
+  const [role, setRole] = useState<'subscriber' | 'admin' | 'limited_access' | 'admin_staff'>(user.role);
   const [isLoading, setIsLoading] = useState(false);
   const [changePassword, setChangePassword] = useState(false);
   const [useGeneratedPassword, setUseGeneratedPassword] = useState(true);
@@ -129,8 +130,8 @@ export function EditUserDialog({ open, user, onClose, onSuccess }: EditUserDialo
   };
   
   const availableRoles = isAdmin() 
-    ? ['subscriber', 'admin', 'limited_access', 'admin_staff']
-    : ['limited_access'];
+    ? ['subscriber', 'admin', 'limited_access', 'admin_staff'] as const
+    : ['limited_access'] as const;
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
@@ -230,7 +231,11 @@ export function EditUserDialog({ open, user, onClose, onSuccess }: EditUserDialo
             {availableRoles.length > 1 && (
               <div className="space-y-2">
                 <Label htmlFor="role">Função</Label>
-                <Select value={role} onValueChange={setRole} required>
+                <Select 
+                  value={role} 
+                  onValueChange={(value: 'subscriber' | 'admin' | 'limited_access' | 'admin_staff') => setRole(value)} 
+                  required
+                >
                   <SelectTrigger id="role" className="w-full">
                     <SelectValue placeholder="Selecione uma função" />
                   </SelectTrigger>
