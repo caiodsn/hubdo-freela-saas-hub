@@ -1,3 +1,4 @@
+
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -73,13 +74,17 @@ export function ProposalForm({ onSuccess }: ProposalFormProps) {
     },
   });
 
-  const onSubmit = async (data: z.infer<typeof proposalFormSchema>) => {
+  const onSubmit = async (values: z.infer<typeof proposalFormSchema>) => {
     try {
-      const { error } = await supabase.from("proposals").insert({
-        ...data,
+      // Make a copy of the values to avoid modifying the original form data
+      const proposalData = {
+        ...values,
         status: "draft",
-        user_id: (await supabase.auth.getUser()).data.user?.id
-      });
+        total_value: 0, // Initialize with 0, will be updated when adding items
+        user_id: (await supabase.auth.getUser()).data.user?.id,
+      };
+
+      const { error } = await supabase.from("proposals").insert(proposalData);
 
       if (error) throw error;
 
