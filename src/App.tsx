@@ -21,6 +21,8 @@ import UsersManagementPage from "./pages/users/UsersManagementPage";
 import FinancesPage from "./pages/finances/FinancesPage";
 import { AuthProvider } from "./contexts/AuthContext";
 import PublicProposalPage from "./pages/PublicProposalPage";
+import ProjectsPage from "./pages/projects/ProjectsPage";
+import { ProjectDetailPage } from "./components/projects/ProjectDetailPage";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -54,6 +56,10 @@ const AppRoutes = () => {
         <Route path="/finances" element={<FinancesPage />} />
         <Route path="/business-data" element={<BusinessDataPage />} />
         <Route path="/users" element={<UsersManagementPage />} />
+        
+        {/* Projects Routes */}
+        <Route path="/projects" element={<ProjectsPage />} />
+        <Route path="/projects/:id" element={<ProjectDetailPage />} />
         
         {/* Admin Routes */}
         <Route path="/admin" element={<AdminDashboard />} />

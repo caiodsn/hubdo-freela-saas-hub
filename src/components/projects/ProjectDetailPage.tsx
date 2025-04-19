@@ -1,0 +1,306 @@
+
+import { useState, useEffect } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import { format } from "date-fns";
+import { ptBR } from "date-fns/locale";
+import { Progress } from "@/components/ui/progress";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
+import { Project, ProjectTask, ProjectFile } from "@/types";
+import { Briefcase, Calendar, CheckCircle, Edit, FileText, Link, PlusCircle, Trash2, Upload } from "lucide-react";
+import { ProjectDialog } from "./ProjectDialog";
+import { ProjectTaskDialog } from "./ProjectTaskDialog";
+
+// Sample data - would come from API in real app
+const initialTasks: ProjectTask[] = [
+  { id: '1', projectId: '1', title: 'Setup inicial', description: 'Configurar ambiente de trabalho', completed: true },
+  { id: '2', projectId: '1', title: 'Design de UI', description: 'Criar wireframes e protótipos', completed: true },
+  { id: '3', projectId: '1', title: 'Desenvolvimento frontend', description: 'Implementar componentes React', completed: false },
+  { id: '4', projectId: '1', title: 'Testes', description: 'Realizar testes de usabilidade', completed: false }
+];
+
+const initialFiles: ProjectFile[] = [
+  { id: '1', projectId: '1', name: 'briefing.pdf', type: 'application/pdf', url: '#', uploadedAt: new Date().toISOString() },
+  { id: '2', projectId: '1', name: 'mockup.png', type: 'image/png', url: '#', uploadedAt: new Date().toISOString() }
+];
+
+export function ProjectDetailPage() {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  
+  const [project, setProject] = useState<Project | null>(null);
+  const [tasks, setTasks] = useState<ProjectTask[]>([]);
+  const [files, setFiles] = useState<ProjectFile[]>([]);
+  const [isProjectDialogOpen, setIsProjectDialogOpen] = useState(false);
+  const [isTaskDialogOpen, setIsTaskDialogOpen] = useState(false);
+  const [taskToEdit, setTaskToEdit] = useState<ProjectTask | null>(null);
+
+  // In a real app, fetch project data from API
+  useEffect(() => {
+    // Mock fetch
+    setProject({
+      id: "1",
+      title: "Campanha Redes Sociais Q3",
+      clientId: "client-1",
+      userId: "user-1",
+      startDate: new Date().toISOString(),
+      endDate: new Date(new Date().setMonth(new Date().getMonth() + 2)).toISOString(),
+      status: "in_progress",
+      description: "Campanha para o terceiro trimestre com foco em engajamento e conversão. Inclui criação de conteúdo, design de peças e análise de métricas.",
+      createdAt: new Date().toISOString(),
+    });
+    
+    setTasks(initialTasks);
+    setFiles(initialFiles);
+  }, [id]);
+
+  if (!project) {
+    return <div>Carregando...</div>;
+  }
+
+  const completedTasks = tasks.filter(task => task.completed).length;
+  const progress = tasks.length > 0 ? Math.round((completedTasks / tasks.length) * 100) : 0;
+
+  const handleUpdateProject = (updatedProject: Project) => {
+    setProject(updatedProject);
+    setIsProjectDialogOpen(false);
+  };
+
+  const handleSaveTask = (task: ProjectTask) => {
+    if (taskToEdit) {
+      setTasks(tasks.map(t => t.id === task.id ? task : t));
+    } else {
+      setTasks([...tasks, task]);
+    }
+    setIsTaskDialogOpen(false);
+    setTaskToEdit(null);
+  };
+
+  const handleEditTask = (task: ProjectTask) => {
+    setTaskToEdit(task);
+    setIsTaskDialogOpen(true);
+  };
+
+  const handleDeleteTask = (taskId: string) => {
+    setTasks(tasks.filter(t => t.id !== taskId));
+  };
+
+  const handleToggleTaskStatus = (taskId: string) => {
+    setTasks(
+      tasks.map(task => 
+        task.id === taskId 
+          ? { ...task, completed: !task.completed } 
+          : task
+      )
+    );
+  };
+
+  const getStatusBadgeColor = (status: string) => {
+    switch(status) {
+      case 'pending':
+        return 'bg-amber-100 text-amber-800';
+      case 'in_progress':
+        return 'bg-blue-100 text-blue-800';
+      case 'completed':
+        return 'bg-green-100 text-green-800';
+      default:
+        return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  const getStatusText = (status: string) => {
+    switch(status) {
+      case 'pending':
+        return 'Pendente';
+      case 'in_progress':
+        return 'Em andamento';
+      case 'completed':
+        return 'Concluído';
+      default:
+        return 'Não iniciado';
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <div className="flex items-center gap-2">
+            <h1 className="text-2xl font-bold">{project.title}</h1>
+            <Badge className={getStatusBadgeColor(project.status)}>
+              {getStatusText(project.status)}
+            </Badge>
+          </div>
+          <p className="text-muted-foreground">{project.description}</p>
+        </div>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={() => setIsProjectDialogOpen(true)}>
+            <Edit className="mr-2 h-4 w-4" /> Editar
+          </Button>
+          <Button variant="destructive" onClick={() => navigate('/projects')}>
+            <Trash2 className="mr-2 h-4 w-4" /> Excluir
+          </Button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-lg">Detalhes</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex items-center">
+              <Calendar className="h-4 w-4 mr-2 text-muted-foreground" />
+              <div className="text-sm">
+                <span className="text-muted-foreground">Início: </span>
+                {format(new Date(project.startDate), 'dd/MM/yyyy', { locale: ptBR })}
+              </div>
+            </div>
+            <div className="flex items-center">
+              <Calendar className="h-4 w-4 mr-2 text-muted-foreground" />
+              <div className="text-sm">
+                <span className="text-muted-foreground">Previsão: </span>
+                {project.endDate 
+                  ? format(new Date(project.endDate), 'dd/MM/yyyy', { locale: ptBR })
+                  : 'Não definido'}
+              </div>
+            </div>
+            <div className="flex items-center">
+              <Link className="h-4 w-4 mr-2 text-muted-foreground" />
+              <div className="text-sm">
+                <span className="text-muted-foreground">Cliente: </span>
+                {project.clientId ? 'Empresa ABC' : 'Não vinculado'}
+              </div>
+            </div>
+            <div className="pt-2">
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-sm font-medium">Progresso</span>
+                <span className="text-sm text-muted-foreground">{progress}%</span>
+              </div>
+              <Progress value={progress} className="h-2" />
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      <Tabs defaultValue="tasks" className="w-full">
+        <TabsList>
+          <TabsTrigger value="tasks">Tarefas</TabsTrigger>
+          <TabsTrigger value="files">Arquivos</TabsTrigger>
+        </TabsList>
+        
+        <TabsContent value="tasks" className="space-y-4">
+          <div className="flex justify-between items-center">
+            <h2 className="text-xl font-semibold">Tarefas</h2>
+            <Button onClick={() => {
+              setTaskToEdit(null);
+              setIsTaskDialogOpen(true);
+            }}>
+              <PlusCircle className="mr-2 h-4 w-4" /> Nova Tarefa
+            </Button>
+          </div>
+          
+          {tasks.length === 0 ? (
+            <Card>
+              <CardContent className="py-8 text-center">
+                <p className="text-muted-foreground">Nenhuma tarefa cadastrada para este projeto.</p>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="space-y-2">
+              {tasks.map(task => (
+                <Card key={task.id} className={task.completed ? 'bg-green-50' : ''}>
+                  <CardContent className="p-4 flex items-center justify-between">
+                    <div className="flex items-center space-x-3">
+                      <Checkbox 
+                        checked={task.completed} 
+                        onCheckedChange={() => handleToggleTaskStatus(task.id)}
+                      />
+                      <div>
+                        <p className={`font-medium ${task.completed ? 'line-through text-muted-foreground' : ''}`}>
+                          {task.title}
+                        </p>
+                        {task.description && (
+                          <p className="text-sm text-muted-foreground">{task.description}</p>
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex space-x-2">
+                      <Button variant="ghost" size="sm" onClick={() => handleEditTask(task)}>
+                        <Edit className="h-4 w-4" />
+                        <span className="sr-only">Editar</span>
+                      </Button>
+                      <Button variant="ghost" size="sm" onClick={() => handleDeleteTask(task.id)}>
+                        <Trash2 className="h-4 w-4 text-red-500" />
+                        <span className="sr-only">Excluir</span>
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
+        </TabsContent>
+        
+        <TabsContent value="files" className="space-y-4">
+          <div className="flex justify-between items-center">
+            <h2 className="text-xl font-semibold">Arquivos</h2>
+            <Button>
+              <Upload className="mr-2 h-4 w-4" /> Enviar Arquivo
+            </Button>
+          </div>
+          
+          {files.length === 0 ? (
+            <Card>
+              <CardContent className="py-8 text-center">
+                <p className="text-muted-foreground">Nenhum arquivo adicionado a este projeto.</p>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {files.map(file => (
+                <Card key={file.id}>
+                  <CardContent className="p-4 flex items-center justify-between">
+                    <div className="flex items-center space-x-3">
+                      <FileText className="h-8 w-8 text-blue-500" />
+                      <div>
+                        <p className="font-medium">{file.name}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {format(new Date(file.uploadedAt), 'dd/MM/yyyy HH:mm', { locale: ptBR })}
+                        </p>
+                      </div>
+                    </div>
+                    <Button variant="ghost" size="sm">
+                      <Trash2 className="h-4 w-4 text-red-500" />
+                      <span className="sr-only">Excluir</span>
+                    </Button>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
+        </TabsContent>
+      </Tabs>
+
+      <ProjectDialog
+        isOpen={isProjectDialogOpen}
+        onClose={() => setIsProjectDialogOpen(false)}
+        onSave={handleUpdateProject}
+        project={project}
+      />
+
+      <ProjectTaskDialog
+        isOpen={isTaskDialogOpen}
+        onClose={() => {
+          setIsTaskDialogOpen(false);
+          setTaskToEdit(null);
+        }}
+        onSave={handleSaveTask}
+        task={taskToEdit}
+        projectId={project.id}
+      />
+    </div>
+  );
+}

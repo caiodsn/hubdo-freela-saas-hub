@@ -127,6 +127,24 @@ export interface Project {
   createdAt: string;
 }
 
+export interface ProjectTask {
+  id: string;
+  projectId?: string;
+  title: string;
+  description?: string;
+  completed: boolean;
+  dueDate?: string;
+}
+
+export interface ProjectFile {
+  id: string;
+  projectId: string;
+  name: string;
+  type: string;
+  url: string;
+  uploadedAt: string;
+}
+
 // Subscription Plan Types
 export interface SubscriptionPlan {
   id: string;

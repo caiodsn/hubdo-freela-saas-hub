@@ -1,0 +1,147 @@
+
+import React, { useState } from 'react';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { ProjectSummary } from '@/components/projects/ProjectSummary';
+import { ProjectList } from '@/components/projects/ProjectList';
+import { Button } from '@/components/ui/button';
+import { PlusCircle } from 'lucide-react';
+import { ProjectDialog } from '@/components/projects/ProjectDialog';
+import { Project } from '@/types';
+
+// Sample projects data (replace with API calls later)
+const initialProjects: Project[] = [
+  {
+    id: "1",
+    title: "Campanha Redes Sociais Q3",
+    clientId: "client-1",
+    userId: "user-1",
+    startDate: new Date().toISOString(),
+    endDate: new Date(new Date().setMonth(new Date().getMonth() + 2)).toISOString(),
+    status: "in_progress",
+    description: "Campanha para o terceiro trimestre",
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: "2",
+    title: "Website Institucional",
+    clientId: "client-2",
+    userId: "user-1",
+    startDate: new Date().toISOString(),
+    endDate: new Date(new Date().setMonth(new Date().getMonth() + 3)).toISOString(),
+    status: "pending",
+    description: "Desenvolvimento de website institucional",
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: "3",
+    title: "Identidade Visual",
+    clientId: "client-3",
+    userId: "user-1",
+    startDate: new Date(new Date().setMonth(new Date().getMonth() - 1)).toISOString(),
+    endDate: new Date(new Date().setDate(new Date().getDate() + 10)).toISOString(),
+    status: "completed",
+    description: "Desenvolvimento de identidade visual",
+    createdAt: new Date().toISOString(),
+  }
+];
+
+export default function ProjectsPage() {
+  const [projects, setProjects] = useState<Project[]>(initialProjects);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [projectToEdit, setProjectToEdit] = useState<Project | null>(null);
+
+  const handleCreateProject = (project: Project) => {
+    if (projectToEdit) {
+      // Update existing project
+      setProjects(projects.map(p => p.id === project.id ? project : p));
+      setProjectToEdit(null);
+    } else {
+      // Create new project with a generated ID
+      const newProject = {
+        ...project,
+        id: `project-${Date.now()}`,
+        createdAt: new Date().toISOString(),
+      };
+      setProjects([...projects, newProject]);
+    }
+    setIsDialogOpen(false);
+  };
+
+  const handleEditProject = (project: Project) => {
+    setProjectToEdit(project);
+    setIsDialogOpen(true);
+  };
+
+  const handleDeleteProject = (projectId: string) => {
+    setProjects(projects.filter(p => p.id !== projectId));
+  };
+
+  // Calculate project statistics
+  const projectsInProgress = projects.filter(p => p.status === 'in_progress').length;
+  const projectsCompleted = projects.filter(p => p.status === 'completed').length;
+  const projectsPending = projects.filter(p => p.status === 'pending').length;
+
+  return (
+    <div className="space-y-6">
+      <div className="flex justify-between items-center">
+        <h1 className="text-2xl font-bold">Projetos</h1>
+        <Button 
+          onClick={() => {
+            setProjectToEdit(null);
+            setIsDialogOpen(true);
+          }}
+        >
+          <PlusCircle className="mr-2 h-4 w-4" /> Novo Projeto
+        </Button>
+      </div>
+
+      <ProjectSummary 
+        inProgress={projectsInProgress} 
+        completed={projectsCompleted} 
+        pending={projectsPending} 
+      />
+
+      <Tabs defaultValue="all" className="w-full">
+        <TabsList className="grid w-full grid-cols-3">
+          <TabsTrigger value="all">Todos</TabsTrigger>
+          <TabsTrigger value="inProgress">Em Andamento</TabsTrigger>
+          <TabsTrigger value="completed">Concluídos</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="all">
+          <ProjectList 
+            projects={projects} 
+            onEdit={handleEditProject} 
+            onDelete={handleDeleteProject} 
+          />
+        </TabsContent>
+
+        <TabsContent value="inProgress">
+          <ProjectList 
+            projects={projects.filter(p => p.status === 'in_progress')} 
+            onEdit={handleEditProject} 
+            onDelete={handleDeleteProject} 
+          />
+        </TabsContent>
+
+        <TabsContent value="completed">
+          <ProjectList 
+            projects={projects.filter(p => p.status === 'completed')} 
+            onEdit={handleEditProject} 
+            onDelete={handleDeleteProject} 
+          />
+        </TabsContent>
+      </Tabs>
+
+      <ProjectDialog 
+        isOpen={isDialogOpen} 
+        onClose={() => {
+          setIsDialogOpen(false);
+          setProjectToEdit(null);
+        }}
+        onSave={handleCreateProject}
+        project={projectToEdit}
+      />
+    </div>
+  );
+}

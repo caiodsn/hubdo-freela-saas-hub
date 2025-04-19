@@ -1,5 +1,5 @@
 import { 
-  LayoutDashboard, Users, Calendar, FileText, 
+  LayoutDashboard, Users, FileText, 
   Briefcase, Files, Package, Wallet, LogOut, Menu
 } from "lucide-react";
 import { NavLink, useNavigate } from "react-router-dom";
@@ -19,12 +19,6 @@ const navItems = [
     name: "Clientes", 
     path: "/clients", 
     icon: Users,
-    requiredRole: ['subscriber', 'limited_access', 'admin']
-  },
-  { 
-    name: "Calendário", 
-    path: "/calendar", 
-    icon: Calendar,
     requiredRole: ['subscriber', 'limited_access', 'admin']
   },
   { 
