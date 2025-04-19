@@ -2,7 +2,7 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
-import { FilePdf } from 'lucide-react';
+import { FileText } from 'lucide-react';
 import { Contract } from '@/types/contracts';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -70,7 +70,7 @@ export function ViewContractDialog({ contract, open, onClose }: ViewContractDial
           
           <div className="flex justify-end">
             <Button variant="outline" onClick={handleExportPdf}>
-              <FilePdf className="mr-2 h-4 w-4" />
+              <FileText className="mr-2 h-4 w-4" />
               Exportar PDF
             </Button>
           </div>

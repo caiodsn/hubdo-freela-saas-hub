@@ -12,12 +12,13 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 
-interface DatePickerProps extends React.HTMLAttributes<HTMLDivElement> {
+interface DatePickerProps {
   date?: Date;
   onSelect?: (date: Date | undefined) => void;
   fromDate?: Date;
   toDate?: Date;
   disabled?: boolean;
+  className?: string;
 }
 
 export function DatePicker({ 

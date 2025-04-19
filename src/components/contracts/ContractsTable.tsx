@@ -1,6 +1,6 @@
 
 import { useState } from 'react';
-import { FileText, MoreHorizontal, Eye, Pencil, Trash2, FilePdf } from 'lucide-react';
+import { FileText, MoreHorizontal, Eye, Pencil, Trash2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { 
@@ -97,7 +97,7 @@ export function ContractsTable({ contracts, onRefresh }: ContractsTableProps) {
                     {contract.title}
                   </div>
                 </TableCell>
-                <TableCell>{contract.client_name || 'N/A'}</TableCell>
+                <TableCell>{contract.client_id || 'N/A'}</TableCell>
                 <TableCell>
                   {new Intl.NumberFormat('pt-BR', {
                     style: 'currency',
@@ -126,7 +126,7 @@ export function ContractsTable({ contracts, onRefresh }: ContractsTableProps) {
                         <span>Editar</span>
                       </DropdownMenuItem>
                       <DropdownMenuItem onClick={() => handleExportToPdf(contract)}>
-                        <FilePdf className="mr-2 h-4 w-4" />
+                        <FileText className="mr-2 h-4 w-4" />
                         <span>Exportar PDF</span>
                       </DropdownMenuItem>
                       <DropdownMenuItem
