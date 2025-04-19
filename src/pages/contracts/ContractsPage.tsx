@@ -5,9 +5,38 @@ import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import { CreateContractDialog } from "@/components/contracts/CreateContractDialog";
 import { useState } from "react";
+import { EditContractDialog } from "@/components/contracts/EditContractDialog";
+import { DeleteContractDialog } from "@/components/contracts/DeleteContractDialog";
+import { CustomContractDialog } from "@/components/contracts/CustomContractDialog";
+import { TemplateContractDialog } from "@/components/contracts/TemplateContractDialog";
 
 export default function ContractsPage() {
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [isCustomContractDialogOpen, setIsCustomContractDialogOpen] = useState(false);
+  const [isTemplateContractDialogOpen, setIsTemplateContractDialogOpen] = useState(false);
+  const [selectedContract, setSelectedContract] = useState<any>(null);
+
+  const handleEditContract = (contract: any) => {
+    setSelectedContract(contract);
+    setIsEditDialogOpen(true);
+  };
+
+  const handleDeleteContract = (contract: any) => {
+    setSelectedContract(contract);
+    setIsDeleteDialogOpen(true);
+  };
+
+  const handleCreateCustomContract = () => {
+    setIsCreateDialogOpen(false);
+    setIsCustomContractDialogOpen(true);
+  };
+
+  const handleCreateTemplateContract = () => {
+    setIsCreateDialogOpen(false);
+    setIsTemplateContractDialogOpen(true);
+  };
 
   return (
     <div className="space-y-6">
@@ -24,13 +53,41 @@ export default function ContractsPage() {
           <CardTitle>Seus Contratos</CardTitle>
         </CardHeader>
         <CardContent>
-          <ContractsTable />
+          <ContractsTable 
+            onEdit={handleEditContract}
+            onDelete={handleDeleteContract}
+          />
         </CardContent>
       </Card>
 
       <CreateContractDialog 
         open={isCreateDialogOpen} 
         onOpenChange={setIsCreateDialogOpen}
+        onCustomContract={handleCreateCustomContract}
+        onTemplateContract={handleCreateTemplateContract}
+      />
+
+      <EditContractDialog 
+        open={isEditDialogOpen} 
+        onOpenChange={setIsEditDialogOpen}
+        contract={selectedContract}
+      />
+
+      <DeleteContractDialog 
+        open={isDeleteDialogOpen}
+        onOpenChange={setIsDeleteDialogOpen}
+        contract={selectedContract}
+      />
+
+      {/* New dialogs for custom contract and template contract creation */}
+      <CustomContractDialog
+        open={isCustomContractDialogOpen}
+        onOpenChange={setIsCustomContractDialogOpen}
+      />
+      
+      <TemplateContractDialog
+        open={isTemplateContractDialogOpen}
+        onOpenChange={setIsTemplateContractDialogOpen}
       />
     </div>
   );

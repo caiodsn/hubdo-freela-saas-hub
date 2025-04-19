@@ -6,14 +6,21 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { FileText } from "lucide-react";
+import { FileText, FileCopy } from "lucide-react";
 
 interface CreateContractDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onCustomContract: () => void;
+  onTemplateContract: () => void;
 }
 
-export function CreateContractDialog({ open, onOpenChange }: CreateContractDialogProps) {
+export function CreateContractDialog({ 
+  open, 
+  onOpenChange, 
+  onCustomContract,
+  onTemplateContract 
+}: CreateContractDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
@@ -24,10 +31,7 @@ export function CreateContractDialog({ open, onOpenChange }: CreateContractDialo
           <Button
             variant="outline"
             className="flex items-center justify-start gap-2 h-auto p-4"
-            onClick={() => {
-              // Implement custom contract creation
-              onOpenChange(false);
-            }}
+            onClick={onCustomContract}
           >
             <FileText className="h-5 w-5" />
             <div className="text-left">
@@ -40,12 +44,9 @@ export function CreateContractDialog({ open, onOpenChange }: CreateContractDialo
           <Button
             variant="outline"
             className="flex items-center justify-start gap-2 h-auto p-4"
-            onClick={() => {
-              // Implement template selection
-              onOpenChange(false);
-            }}
+            onClick={onTemplateContract}
           >
-            <FileText className="h-5 w-5" />
+            <FileCopy className="h-5 w-5" />
             <div className="text-left">
               <div className="font-semibold">Modelos Prontos</div>
               <div className="text-sm text-muted-foreground">

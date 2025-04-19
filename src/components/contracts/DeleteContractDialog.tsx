@@ -5,7 +5,9 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
+  DialogFooter,
 } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 
 interface DeleteContractDialogProps {
   open: boolean;
@@ -18,6 +20,11 @@ export function DeleteContractDialog({
   onOpenChange, 
   contract 
 }: DeleteContractDialogProps) {
+  const handleDelete = () => {
+    console.log("Delete contract:", contract?.id);
+    onOpenChange(false);
+  };
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
@@ -28,6 +35,14 @@ export function DeleteContractDialog({
             Esta ação não pode ser desfeita.
           </DialogDescription>
         </DialogHeader>
+        <DialogFooter className="mt-4">
+          <Button variant="outline" onClick={() => onOpenChange(false)}>
+            Cancelar
+          </Button>
+          <Button variant="destructive" onClick={handleDelete}>
+            Excluir
+          </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
