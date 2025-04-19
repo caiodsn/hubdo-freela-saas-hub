@@ -17,6 +17,7 @@ import ContractsPage from "./pages/contracts/ContractsPage";
 import UsersManagementPage from "./pages/users/UsersManagementPage";
 import { isAuthenticated } from "./helpers/auth";
 import { useEffect } from "react";
+import { supabase } from "./integrations/supabase/client";
 
 const queryClient = new QueryClient();
 
@@ -33,25 +34,40 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
 };
 
 const App = () => {
-  // Verificar o token no localStorage ao iniciar a aplicação
+  // Check authentication status when the app loads and setup auth state change listener
   useEffect(() => {
-    const checkAuth = () => {
-      // Se não estiver autenticado e não estiver em uma rota pública, redirecionar para login
-      if (!isAuthenticated() && 
+    // Function to check authentication status
+    const checkAuth = async () => {
+      // Check if there's an active session
+      const { data } = await supabase.auth.getSession();
+      
+      if (!data.session && 
           !window.location.pathname.includes('/login') && 
           !window.location.pathname.includes('/register')) {
         window.location.href = "/login";
       }
     };
     
+    // Initial check
     checkAuth();
     
-    // Adicionar ouvinte para evento de storage para lidar com logout em outras abas
-    window.addEventListener("storage", (e) => {
-      if (e.key === "hubdofreela_token" && !e.newValue) {
-        checkAuth();
+    // Setup listener for auth changes
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_IN') {
+        console.log('User signed in:', session?.user);
+      } else if (event === 'SIGNED_OUT') {
+        console.log('User signed out');
+        if (!window.location.pathname.includes('/login') && 
+            !window.location.pathname.includes('/register')) {
+          window.location.href = "/login";
+        }
       }
     });
+    
+    // Cleanup subscription
+    return () => {
+      subscription.unsubscribe();
+    };
   }, []);
 
   return (

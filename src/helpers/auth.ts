@@ -9,17 +9,23 @@ const TOKEN_KEY = 'hubdofreela_token';
 // Login with email and password
 export const login = async (email: string, password: string): Promise<User> => {
   try {
-    // Clear any existing session data first
+    // Clear any existing session data first to ensure a clean login
     await supabase.auth.signOut();
     
+    // Try to sign in with the provided credentials
     const { data, error } = await supabase.auth.signInWithPassword({
       email,
       password,
     });
 
-    if (error) throw new Error(error.message);
+    if (error) {
+      console.error("Authentication error:", error);
+      throw new Error(error.message);
+    }
     
-    if (!data.user) throw new Error('Usuário não encontrado');
+    if (!data.user) {
+      throw new Error('Usuário não encontrado');
+    }
 
     // Get user role and information from the app_users table
     const { data: userData, error: userError } = await supabase
@@ -28,7 +34,10 @@ export const login = async (email: string, password: string): Promise<User> => {
       .eq('auth_id', data.user.id)
       .maybeSingle();
 
-    if (userError) throw new Error(userError.message);
+    if (userError) {
+      console.error("User data fetch error:", userError);
+      throw new Error(userError.message);
+    }
     
     let finalUserData = userData;
     if (!userData) {
@@ -47,7 +56,10 @@ export const login = async (email: string, password: string): Promise<User> => {
         .select('*')
         .single();
         
-      if (createError) throw new Error(createError.message);
+      if (createError) {
+        console.error("Failed to create user profile:", createError);
+        throw new Error(createError.message);
+      }
       
       finalUserData = newUser;
     }
@@ -66,6 +78,7 @@ export const login = async (email: string, password: string): Promise<User> => {
     localStorage.setItem(USER_KEY, JSON.stringify(user));
     localStorage.setItem(TOKEN_KEY, data.session?.access_token || '');
 
+    console.log("Login successful:", user);
     return user;
   } catch (error: any) {
     console.error('Login error:', error);
@@ -83,6 +96,7 @@ export const register = async (
     // Clear any existing session data first
     await supabase.auth.signOut();
     
+    // Try to create a new user
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
@@ -93,9 +107,14 @@ export const register = async (
       },
     });
 
-    if (error) throw new Error(error.message);
+    if (error) {
+      console.error("Registration error:", error);
+      throw new Error(error.message);
+    }
     
-    if (!data.user) throw new Error('Erro ao criar usuário');
+    if (!data.user) {
+      throw new Error('Erro ao criar usuário');
+    }
     
     // Get user info from app_users (should be created by trigger)
     const { data: userData, error: userError } = await supabase
@@ -104,7 +123,10 @@ export const register = async (
       .eq('auth_id', data.user.id)
       .maybeSingle();
 
-    if (userError) throw new Error(userError.message);
+    if (userError) {
+      console.error("User data fetch error:", userError);
+      throw new Error(userError.message);
+    }
 
     // If the user was not created by the trigger, create it manually
     let finalUserData = userData;
@@ -122,7 +144,10 @@ export const register = async (
         .select('*')
         .single();
         
-      if (createError) throw new Error(createError.message);
+      if (createError) {
+        console.error("Failed to create user profile:", createError);
+        throw new Error(createError.message);
+      }
       
       finalUserData = newUser;
     }
@@ -141,6 +166,7 @@ export const register = async (
     localStorage.setItem(USER_KEY, JSON.stringify(user));
     localStorage.setItem(TOKEN_KEY, data.session?.access_token || '');
 
+    console.log("Registration successful:", user);
     return user;
   } catch (error: any) {
     console.error('Registration error:', error);

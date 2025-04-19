@@ -62,6 +62,33 @@ export const createExampleAuthUsers = async () => {
   try {
     const password = 'password123'; // Simple password for examples
     
+    // Clear any existing test users first
+    try {
+      // Find users by email and delete them
+      const { data: existingAdmin } = await supabase
+        .from('app_users')
+        .select('auth_id')
+        .eq('email', 'admin@hubdofreela.com')
+        .maybeSingle();
+        
+      const { data: existingSubscriber } = await supabase
+        .from('app_users')
+        .select('auth_id')
+        .eq('email', 'subscriber@hubdofreela.com')
+        .maybeSingle();
+        
+      if (existingAdmin?.auth_id) {
+        await supabase.auth.admin.deleteUser(existingAdmin.auth_id);
+      }
+      
+      if (existingSubscriber?.auth_id) {
+        await supabase.auth.admin.deleteUser(existingSubscriber.auth_id);
+      }
+    } catch (e) {
+      console.log("Error while cleaning old users:", e);
+      // Continue with user creation even if deletion fails
+    }
+    
     // Create an admin user with admin.createUser to guarantee it works
     const { data: adminData, error: adminError } = await supabase.auth.admin.createUser({
       email: 'admin@hubdofreela.com',

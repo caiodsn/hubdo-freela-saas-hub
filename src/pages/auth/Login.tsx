@@ -1,25 +1,38 @@
-
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { EyeIcon, EyeOffIcon, LogInIcon } from "lucide-react";
+import { EyeIcon, EyeOffIcon, LogInIcon, AlertCircle } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { login } from "@/helpers/auth";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
 
 export default function Login() {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [showPassword, setShowPassword] = useState(false);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
+  const [loginError, setLoginError] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     email: "",
     password: "",
     remember: false,
   });
+
+  useEffect(() => {
+    const checkSession = async () => {
+      const { data } = await supabase.auth.getSession();
+      
+      if (data.session) {
+        navigate("/welcome");
+      }
+    };
+    
+    checkSession();
+  }, [navigate]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value, type, checked } = e.target;
@@ -27,24 +40,39 @@ export default function Login() {
       ...formData,
       [name]: type === "checkbox" ? checked : value,
     });
+    
+    if (loginError) {
+      setLoginError(null);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoggingIn(true);
+    setLoginError(null);
 
     try {
       if (!formData.email || !formData.password) {
         throw new Error("Por favor, preencha todos os campos");
       }
 
-      // Autenticar com o Supabase
-      await login(formData.email, formData.password);
+      console.log(`Attempting to log in with email: ${formData.email}`);
+
+      const user = await login(formData.email, formData.password);
       
-      // Redirecionar para página de boas-vindas
+      console.log("Login successful, user data:", user);
+      
+      toast({
+        title: "Login bem-sucedido",
+        description: `Bem-vindo de volta, ${user.name}!`,
+      });
+      
       navigate("/welcome");
     } catch (error: any) {
       console.error("Login failed:", error);
+      
+      setLoginError(error.message || "Credenciais inválidas. Por favor, tente novamente.");
+      
       toast({
         title: "Erro ao fazer login",
         description: error.message || "Credenciais inválidas. Por favor, tente novamente.",
@@ -73,6 +101,13 @@ export default function Login() {
           </CardHeader>
           <form onSubmit={handleSubmit}>
             <CardContent className="space-y-4">
+              {loginError && (
+                <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg flex items-start">
+                  <AlertCircle className="h-5 w-5 mr-2 mt-0.5 flex-shrink-0" />
+                  <span className="text-sm">{loginError}</span>
+                </div>
+              )}
+              
               <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>
                 <Input
@@ -133,6 +168,12 @@ export default function Login() {
                 <Label htmlFor="remember" className="text-sm font-normal">
                   Lembrar de mim
                 </Label>
+              </div>
+              
+              <div className="py-1 px-2 bg-gray-100 rounded text-xs text-gray-600">
+                <p>Credenciais padrão:</p>
+                <p>Admin: admin@hubdofreela.com / password123</p>
+                <p>Usuário: subscriber@hubdofreela.com / password123</p>
               </div>
             </CardContent>
             <CardFooter className="flex flex-col space-y-4">

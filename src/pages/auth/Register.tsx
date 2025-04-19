@@ -6,9 +6,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { EyeIcon, EyeOffIcon, UserPlusIcon } from "lucide-react";
+import { register } from "@/helpers/auth";
+import { useToast } from "@/hooks/use-toast";
 
 export default function Register() {
   const navigate = useNavigate();
+  const { toast } = useToast();
   const [showPassword, setShowPassword] = useState(false);
   const [isRegistering, setIsRegistering] = useState(false);
   const [formData, setFormData] = useState({
@@ -72,13 +75,21 @@ export default function Register() {
     setIsRegistering(true);
 
     try {
-      // In a real app, you would submit the form data to an API
-      // For demo purposes, we'll navigate to the welcome page after a simulated delay
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+      await register(formData.name, formData.email, formData.password);
+      
+      toast({
+        title: "Conta criada com sucesso",
+        description: "Bem-vindo ao HubdoFreela!",
+      });
       
       navigate("/welcome");
-    } catch (error) {
+    } catch (error: any) {
       console.error("Registration failed:", error);
+      toast({
+        title: "Erro ao criar conta",
+        description: error.message || "Ocorreu um erro ao criar sua conta. Por favor, tente novamente.",
+        variant: "destructive"
+      });
     } finally {
       setIsRegistering(false);
     }
