@@ -1,4 +1,3 @@
-
 import {
   Dialog,
   DialogContent,
@@ -6,7 +5,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { FileText, FileCopy } from "lucide-react";
+import { FileText, File } from "lucide-react";
 
 interface CreateContractDialogProps {
   open: boolean;
@@ -46,7 +45,7 @@ export function CreateContractDialog({
             className="flex items-center justify-start gap-2 h-auto p-4"
             onClick={onTemplateContract}
           >
-            <FileCopy className="h-5 w-5" />
+            <File className="h-5 w-5" />
             <div className="text-left">
               <div className="font-semibold">Modelos Prontos</div>
               <div className="text-sm text-muted-foreground">
