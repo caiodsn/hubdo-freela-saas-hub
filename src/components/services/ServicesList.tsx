@@ -8,6 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 import { Database } from "@/integrations/supabase/types";
+import { EditServiceDialog } from "./EditServiceDialog";
 
 // Define service type to match the database schema
 type Service = Database["public"]["Tables"]["services"]["Row"];
@@ -20,6 +21,7 @@ export function ServicesList({ services }: ServicesListProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [serviceToDelete, setServiceToDelete] = useState<string | null>(null);
+  const [serviceToEdit, setServiceToEdit] = useState<Service | null>(null);
 
   // Format currency to BRL
   const formatCurrency = (value: number): string => {
@@ -85,13 +87,8 @@ export function ServicesList({ services }: ServicesListProps) {
   };
 
   // Handle edit service (to be implemented)
-  const handleEditService = (id: string) => {
-    // Placeholder for edit functionality
-    toast({
-      title: "Editar serviço",
-      description: "Funcionalidade de edição será implementada em breve.",
-      duration: 3000,
-    });
+  const handleEditService = (service: Service) => {
+    setServiceToEdit(service);
   };
 
   return (
@@ -136,7 +133,7 @@ export function ServicesList({ services }: ServicesListProps) {
                     <Button 
                       variant="ghost" 
                       size="icon" 
-                      onClick={() => handleEditService(service.id)}
+                      onClick={() => handleEditService(service)}
                     >
                       <Edit2 className="h-4 w-4" />
                     </Button>
@@ -175,6 +172,14 @@ export function ServicesList({ services }: ServicesListProps) {
             ))}
           </TableBody>
         </Table>
+      )}
+
+      {serviceToEdit && (
+        <EditServiceDialog
+          service={serviceToEdit}
+          open={true}
+          onClose={() => setServiceToEdit(null)}
+        />
       )}
     </div>
   );
