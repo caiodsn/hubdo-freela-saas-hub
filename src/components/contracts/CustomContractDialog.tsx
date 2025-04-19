@@ -5,12 +5,12 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogFooter,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { ContractEditor } from "./ContractEditor";
 
 interface CustomContractDialogProps {
   open: boolean;
@@ -22,6 +22,7 @@ export function CustomContractDialog({
   onOpenChange 
 }: CustomContractDialogProps) {
   const [selectedClientId, setSelectedClientId] = useState<string>("");
+  const [step, setStep] = useState<"client" | "editor">("client");
   
   // Fetch clients for the dropdown
   const { data: clients, isLoading } = useQuery({
@@ -44,50 +45,77 @@ export function CustomContractDialog({
 
   const handleNext = () => {
     if (selectedClientId) {
-      // Here we would proceed to the text editor, but for now we just log
-      console.log("Selected client ID:", selectedClientId);
-      // For now just close the dialog
-      onOpenChange(false);
+      setStep("editor");
     }
   };
 
+  const handleCancel = () => {
+    setStep("client");
+    setSelectedClientId("");
+  };
+
+  const handleSave = () => {
+    setStep("client");
+    setSelectedClientId("");
+    onOpenChange(false);
+  };
+
+  // Reset state when dialog closes
+  const handleOpenChange = (isOpen: boolean) => {
+    if (!isOpen) {
+      setStep("client");
+      setSelectedClientId("");
+    }
+    onOpenChange(isOpen);
+  };
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px]">
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogContent className={step === "editor" ? "sm:max-w-[800px]" : "sm:max-w-[500px]"}>
         <DialogHeader>
-          <DialogTitle>Selecione o Cliente</DialogTitle>
+          <DialogTitle>
+            {step === "client" ? "Selecione o Cliente" : "Editor de Contrato"}
+          </DialogTitle>
         </DialogHeader>
         
-        <div className="py-4">
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="client">Cliente</Label>
-              <select
-                id="client"
-                className="w-full p-2 border rounded-md"
-                value={selectedClientId}
-                onChange={handleClientSelect}
-              >
-                <option value="">Selecione um cliente</option>
-                {clients?.map((client) => (
-                  <option key={client.id} value={client.id}>
-                    {client.company_name || `${client.first_name} ${client.last_name}`}
-                  </option>
-                ))}
-              </select>
-              {isLoading && <p className="text-sm text-muted-foreground">Carregando clientes...</p>}
+        {step === "client" ? (
+          <div className="py-4">
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="client">Cliente</Label>
+                <select
+                  id="client"
+                  className="w-full p-2 border rounded-md"
+                  value={selectedClientId}
+                  onChange={handleClientSelect}
+                >
+                  <option value="">Selecione um cliente</option>
+                  {clients?.map((client) => (
+                    <option key={client.id} value={client.id}>
+                      {client.company_name || `${client.first_name} ${client.last_name}`}
+                    </option>
+                  ))}
+                </select>
+                {isLoading && <p className="text-sm text-muted-foreground">Carregando clientes...</p>}
+              </div>
+            </div>
+            
+            <div className="flex justify-end space-x-2 mt-4">
+              <Button variant="outline" onClick={() => onOpenChange(false)}>
+                Cancelar
+              </Button>
+              <Button onClick={handleNext} disabled={!selectedClientId}>
+                Próximo
+              </Button>
             </div>
           </div>
-        </div>
-        
-        <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancelar
-          </Button>
-          <Button onClick={handleNext} disabled={!selectedClientId}>
-            Próximo
-          </Button>
-        </DialogFooter>
+        ) : (
+          <ContractEditor 
+            clientId={selectedClientId}
+            onSave={handleSave}
+            onCancel={handleCancel}
+          />
+        )}
       </DialogContent>
     </Dialog>
   );
