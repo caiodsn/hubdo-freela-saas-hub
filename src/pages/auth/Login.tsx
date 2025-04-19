@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -46,21 +45,22 @@ export default function Login() {
         throw new Error("Por favor, preencha todos os campos");
       }
 
-      console.log(`Attempting to log in with email: ${formData.email}`);
-      
       const { error } = await signIn(formData.email, formData.password);
       
       if (error) {
-        throw error;
+        console.error("Login failed:", error);
+        if (error.message.includes("Email not confirmed")) {
+          setLoginError("Por favor, confirme seu email antes de fazer login");
+        } else if (error.message.includes("Invalid login credentials")) {
+          setLoginError("Email ou senha incorretos");
+        } else if (error.message.includes("Perfil de usuário não encontrado")) {
+          setLoginError("Perfil de usuário não encontrado. Por favor, crie uma conta.");
+        } else {
+          setLoginError(error.message);
+        }
       }
-
-      console.log("Login successful");
-      
-      // Redirect will be handled by useAuthRedirect hook
-      
     } catch (error: any) {
-      console.error("Login failed:", error);
-      
+      console.error("Login error:", error);
       setLoginError(error.message);
     } finally {
       setIsLoggingIn(false);

@@ -1,4 +1,3 @@
-
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { User } from '@/types';
@@ -155,7 +154,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
     };
   }, []);
 
-  // Sign in function
   const signIn = async (email: string, password: string) => {
     try {
       console.log(`Attempting sign in for ${email}`);
@@ -168,62 +166,59 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
       if (error) {
         console.error("Sign in error:", error.message);
-        toast({
-          title: "Erro ao fazer login",
-          description: error.message,
-          variant: "destructive"
-        });
-        setLoading(false);
         return { error, user: null };
       }
 
-      console.log("Sign in successful:", data);
-
-      if (!data.user || !data.session) {
+      if (!data.user) {
         const err = new Error('Usuário não encontrado');
-        toast({
-          title: "Erro ao fazer login",
-          description: "Usuário não encontrado",
-          variant: "destructive"
-        });
-        setLoading(false);
         return { error: err, user: null };
       }
 
-      setSession(data.session);
+      // Get app user ID using RPC function
+      const { data: appUserId, error: idError } = await supabase
+        .rpc('get_app_user_id_from_auth_id', { user_auth_id: data.user.id });
       
-      // Fetch user profile safely using our custom function
-      const userProfile = await fetchUserProfile(data.user.id);
-      
-      if (userProfile) {
-        setUser(userProfile);
-        
-        toast({
-          title: "Login bem-sucedido",
-          description: "Bem-vindo de volta!"
-        });
-        
-        setLoading(false);
-        return { error: null, user: userProfile };
-      } else {
-        console.error("No user profile found after login");
-        toast({
-          title: "Erro ao carregar perfil",
-          description: "Perfil de usuário não encontrado",
-          variant: "destructive"
-        });
-        setLoading(false);
-        return { error: new Error("Perfil de usuário não encontrado"), user: null };
+      if (idError) {
+        console.error("Error getting app user ID:", idError);
+        return { error: idError, user: null };
       }
+      
+      if (!appUserId) {
+        const err = new Error('Perfil de usuário não encontrado');
+        return { error: err, user: null };
+      }
+      
+      // Now fetch the user data using the app_user_id directly
+      const { data: userData, error: userError } = await supabase
+        .from('app_users')
+        .select('*')
+        .eq('id', appUserId)
+        .single();
+        
+      if (userError) {
+        console.error("User data fetch error:", userError);
+        return { error: userError, user: null };
+      }
+
+      const userProfile: User = {
+        id: userData.id,
+        name: userData.name,
+        email: userData.email,
+        role: userData.role,
+        avatar: '',
+        isActive: true,
+        createdAt: userData.created_at,
+      };
+
+      setSession(data.session);
+      setUser(userProfile);
+      
+      return { error: null, user: userProfile };
     } catch (error: any) {
       console.error("Sign in exception:", error);
-      toast({
-        title: "Erro ao fazer login",
-        description: error.message || "Ocorreu um erro inesperado",
-        variant: "destructive"
-      });
-      setLoading(false);
       return { error, user: null };
+    } finally {
+      setLoading(false);
     }
   };
 

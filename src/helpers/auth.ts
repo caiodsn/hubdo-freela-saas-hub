@@ -1,4 +1,3 @@
-
 import { User } from '@/types';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -9,7 +8,7 @@ const TOKEN_KEY = 'hubdofreela_token';
 // Login with email and password
 export const login = async (email: string, password: string): Promise<User> => {
   try {
-    // Clear any existing session data first to ensure a clean login
+    // Clear any existing session data first
     await supabase.auth.signOut();
     
     console.log(`Attempting to login with email: ${email}`);
@@ -29,9 +28,7 @@ export const login = async (email: string, password: string): Promise<User> => {
       throw new Error('Usuário não encontrado');
     }
 
-    console.log("User authenticated successfully:", data.user);
-
-    // Get app user ID using our RPC function to avoid recursion
+    // Now fetch the user data using RPC function to avoid recursion
     const { data: appUserId, error: idError } = await supabase
       .rpc('get_app_user_id_from_auth_id', { user_auth_id: data.user.id });
     
@@ -41,40 +38,7 @@ export const login = async (email: string, password: string): Promise<User> => {
     }
     
     if (!appUserId) {
-      console.log('User not found, creating profile...');
-      
-      // Create a default user profile
-      const { data: newUser, error: createError } = await supabase
-        .from('app_users')
-        .insert({
-          auth_id: data.user.id,
-          name: data.user.user_metadata?.name || email.split('@')[0],
-          email: data.user.email,
-          role: 'subscriber'
-        })
-        .select('*')
-        .single();
-        
-      if (createError) {
-        console.error("Failed to create user profile:", createError);
-        throw new Error(createError.message);
-      }
-      
-      const user: User = {
-        id: newUser.id,
-        name: newUser.name,
-        email: newUser.email,
-        role: newUser.role,
-        avatar: '',
-        isActive: true,
-        createdAt: newUser.created_at,
-      };
-
-      // Store user data and session
-      localStorage.setItem(USER_KEY, JSON.stringify(user));
-      localStorage.setItem(TOKEN_KEY, data.session?.access_token || '');
-
-      return user;
+      throw new Error('Perfil de usuário não encontrado');
     }
     
     // Now fetch the user data using the app_user_id directly
@@ -82,15 +46,11 @@ export const login = async (email: string, password: string): Promise<User> => {
       .from('app_users')
       .select('*')
       .eq('id', appUserId)
-      .maybeSingle();
+      .single();
       
     if (userError) {
       console.error("User data fetch error:", userError);
       throw new Error(userError.message);
-    }
-    
-    if (!userData) {
-      throw new Error('Perfil de usuário não encontrado');
     }
 
     const user: User = {
@@ -107,7 +67,6 @@ export const login = async (email: string, password: string): Promise<User> => {
     localStorage.setItem(USER_KEY, JSON.stringify(user));
     localStorage.setItem(TOKEN_KEY, data.session?.access_token || '');
 
-    console.log("Login successful:", user);
     return user;
   } catch (error: any) {
     console.error('Login error:', error);
