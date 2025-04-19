@@ -13,7 +13,7 @@ export const MainLayout = () => {
     <SidebarProvider defaultOpen={true}>
       <div className="min-h-screen flex w-full">
         {isAdminRoute ? <AdminSidebar /> : <UserSidebar />}
-        <div className="flex-1 p-6 md:p-8 overflow-auto">
+        <div className="flex-1 p-6 md:p-8 lg:p-10 overflow-auto">
           <div className="mx-auto max-w-7xl">
             <Outlet />
           </div>

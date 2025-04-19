@@ -53,7 +53,15 @@ export const IndividualClientForm: React.FC<IndividualClientFormProps> = ({ onSu
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     try {
+      // Get the current authenticated user
+      const { data: { user } } = await supabase.auth.getUser();
+      
+      if (!user) {
+        throw new Error("Usuário não autenticado");
+      }
+      
       const { error } = await supabase.from('clients').insert({
+        user_id: user.id,
         type: 'individual',
         first_name: values.first_name,
         last_name: values.last_name,

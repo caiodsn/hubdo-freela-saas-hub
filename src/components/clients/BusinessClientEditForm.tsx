@@ -85,6 +85,7 @@ export const BusinessClientEditForm: React.FC<BusinessClientEditFormProps> = ({
           facebook: values.facebook,
           tiktok: values.tiktok,
           password: values.password,
+          // We don't need to update user_id or type here since they shouldn't change
         })
         .eq('id', client.id);
 

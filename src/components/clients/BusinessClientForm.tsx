@@ -63,7 +63,15 @@ export const BusinessClientForm: React.FC<BusinessClientFormProps> = ({ onSucces
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     try {
+      // Get the current authenticated user
+      const { data: { user } } = await supabase.auth.getUser();
+      
+      if (!user) {
+        throw new Error("Usuário não autenticado");
+      }
+
       const { error } = await supabase.from('clients').insert({
+        user_id: user.id,
         type: 'business',
         company_name: values.company_name,
         trading_name: values.trading_name,
