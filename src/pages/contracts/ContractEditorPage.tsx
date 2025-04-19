@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -32,7 +31,6 @@ export default function ContractEditorPage() {
   const [client, setClient] = useState<any>(null);
   const { toast } = useToast();
 
-  // Initialize with existing contract data if editing
   useEffect(() => {
     if (existingContract) {
       setTitle(existingContract.title || "");
@@ -45,29 +43,29 @@ export default function ContractEditorPage() {
     }
   }, [existingContract]);
 
-  // Fetch client data
   useEffect(() => {
     if (clientId) {
       fetchClient(clientId);
     }
   }, [clientId]);
 
-  // Fetch template if provided
   useEffect(() => {
     if (templateId && !isEditing) {
       fetchTemplate(templateId);
     }
   }, [templateId, isEditing]);
 
-  // Process content to replace variables with client data
   useEffect(() => {
     if (client && content) {
       let processed = content;
       
-      // Replace all {{field}} occurrences with actual client data
       Object.keys(client).forEach(key => {
         const regex = new RegExp(`{{${key}}}`, 'g');
-        processed = processed.replace(regex, client[key] || `{{${key}}}`);
+        const value = client[key] || `{{${key}}}`;
+        processed = processed.replace(
+          regex, 
+          `<span class="bg-[#FEF7CD] px-1 rounded" data-field="${key}">${value}</span>`
+        );
       });
       
       setProcessedContent(processed);
@@ -141,7 +139,6 @@ export default function ContractEditorPage() {
       if (!userData.user) throw new Error("User not authenticated");
       
       if (isEditing && existingContract?.id) {
-        // Update existing contract
         const { error } = await supabase
           .from('contracts')
           .update({
@@ -162,7 +159,6 @@ export default function ContractEditorPage() {
           description: "O contrato foi atualizado com sucesso",
         });
       } else {
-        // Insert new contract
         const { error } = await supabase
           .from('contracts')
           .insert({
@@ -186,7 +182,6 @@ export default function ContractEditorPage() {
         });
       }
       
-      // Navigate back to contracts page
       navigate('/contracts');
     } catch (error) {
       console.error('Erro ao salvar contrato:', error);
@@ -208,6 +203,18 @@ export default function ContractEditorPage() {
     const contractContent = document.getElementById('contract-content');
     
     if (contractContent) {
+      const clone = contractContent.cloneNode(true) as HTMLElement;
+      
+      const dynamicFields = clone.querySelectorAll('[data-field]');
+      dynamicFields.forEach(field => {
+        const span = field as HTMLSpanElement;
+        span.className = '';
+      });
+      
+      const header = document.createElement('div');
+      header.innerHTML = `<h1 style="font-size: 18px; text-align: center; margin-bottom: 20px; font-weight: bold;">${title}</h1>`;
+      clone.prepend(header);
+      
       const options = {
         margin: 10,
         filename: `contrato-${title || 'sem-titulo'}.pdf`,
@@ -215,14 +222,6 @@ export default function ContractEditorPage() {
         html2canvas: { scale: 2 },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
       };
-      
-      // Create a clone of the element to modify it for PDF export
-      const clone = contractContent.cloneNode(true) as HTMLElement;
-      
-      // Add a header with the contract title
-      const header = document.createElement('div');
-      header.innerHTML = `<h1 style="font-size: 18px; text-align: center; margin-bottom: 20px; font-weight: bold;">${title}</h1>`;
-      clone.prepend(header);
       
       html2pdf().set(options).from(clone).save();
       
@@ -321,7 +320,6 @@ export default function ContractEditorPage() {
             />
           </div>
           
-          {/* Preview section with processed content */}
           <div className="space-y-2 border p-4 rounded-md bg-gray-50">
             <div className="flex justify-between items-center">
               <Label>Visualização do Contrato (com dados do cliente)</Label>
