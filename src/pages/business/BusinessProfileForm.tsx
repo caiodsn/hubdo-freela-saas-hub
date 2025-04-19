@@ -13,7 +13,9 @@ import { BusinessProfile } from "@/types/business";
 import { Loader2 } from "lucide-react";
 
 const businessFormSchema = z.object({
-  business_type: z.enum(['company', 'individual']),
+  business_type: z.enum(['company', 'individual'], {
+    required_error: "O tipo de negócio é obrigatório",
+  }),
   trading_name: z.string().optional(),
   company_name: z.string().optional(),
   cnpj: z.string().optional(),
@@ -26,7 +28,7 @@ const businessFormSchema = z.object({
   city: z.string().optional(),
   state: z.string().optional(),
   zip_code: z.string().optional(),
-  website: z.string().url().optional().or(z.literal('')),
+  website: z.string().url("Formato de URL inválido").optional().or(z.literal('')),
 });
 
 type BusinessFormValues = z.infer<typeof businessFormSchema>;
@@ -54,7 +56,12 @@ export default function BusinessProfileForm() {
 
       if (error) throw error;
       if (profile) {
-        form.reset(profile);
+        // Cast the business_type to ensure it matches the expected type
+        const typedProfile = {
+          ...profile,
+          business_type: profile.business_type as 'company' | 'individual',
+        };
+        form.reset(typedProfile);
       }
     } catch (error) {
       console.error('Error loading business profile:', error);
@@ -64,12 +71,18 @@ export default function BusinessProfileForm() {
   const onSubmit = async (data: BusinessFormValues) => {
     setIsLoading(true);
     try {
+      const user = await supabase.auth.getUser();
+      if (!user.data.user) throw new Error("User not authenticated");
+      
+      const profileData = {
+        ...data,
+        business_type: data.business_type, // This is now properly typed as 'company' | 'individual'
+        user_id: user.data.user.id,
+      };
+
       const { error } = await supabase
         .from('business_profiles')
-        .upsert({
-          ...data,
-          user_id: (await supabase.auth.getUser()).data.user?.id,
-        });
+        .upsert(profileData);
 
       if (error) throw error;
 
@@ -138,7 +151,7 @@ export default function BusinessProfileForm() {
                 <FormItem>
                   <FormLabel>Nome Fantasia</FormLabel>
                   <FormControl>
-                    <Input {...field} />
+                    <Input {...field} value={field.value || ''} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -152,7 +165,7 @@ export default function BusinessProfileForm() {
                 <FormItem>
                   <FormLabel>Razão Social</FormLabel>
                   <FormControl>
-                    <Input {...field} />
+                    <Input {...field} value={field.value || ''} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -166,7 +179,7 @@ export default function BusinessProfileForm() {
                 <FormItem>
                   <FormLabel>CNPJ</FormLabel>
                   <FormControl>
-                    <Input {...field} />
+                    <Input {...field} value={field.value || ''} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -182,7 +195,7 @@ export default function BusinessProfileForm() {
                 <FormItem>
                   <FormLabel>Nome</FormLabel>
                   <FormControl>
-                    <Input {...field} />
+                    <Input {...field} value={field.value || ''} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -196,7 +209,7 @@ export default function BusinessProfileForm() {
                 <FormItem>
                   <FormLabel>Sobrenome</FormLabel>
                   <FormControl>
-                    <Input {...field} />
+                    <Input {...field} value={field.value || ''} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -210,7 +223,7 @@ export default function BusinessProfileForm() {
                 <FormItem>
                   <FormLabel>CPF</FormLabel>
                   <FormControl>
-                    <Input {...field} />
+                    <Input {...field} value={field.value || ''} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -227,7 +240,7 @@ export default function BusinessProfileForm() {
               <FormItem>
                 <FormLabel>Rua</FormLabel>
                 <FormControl>
-                  <Input {...field} />
+                  <Input {...field} value={field.value || ''} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -241,7 +254,7 @@ export default function BusinessProfileForm() {
               <FormItem>
                 <FormLabel>Número</FormLabel>
                 <FormControl>
-                  <Input {...field} />
+                  <Input {...field} value={field.value || ''} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -257,7 +270,7 @@ export default function BusinessProfileForm() {
               <FormItem>
                 <FormLabel>Bairro</FormLabel>
                 <FormControl>
-                  <Input {...field} />
+                  <Input {...field} value={field.value || ''} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -271,7 +284,7 @@ export default function BusinessProfileForm() {
               <FormItem>
                 <FormLabel>Cidade</FormLabel>
                 <FormControl>
-                  <Input {...field} />
+                  <Input {...field} value={field.value || ''} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -287,7 +300,7 @@ export default function BusinessProfileForm() {
               <FormItem>
                 <FormLabel>Estado</FormLabel>
                 <FormControl>
-                  <Input {...field} />
+                  <Input {...field} value={field.value || ''} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -301,7 +314,7 @@ export default function BusinessProfileForm() {
               <FormItem>
                 <FormLabel>CEP</FormLabel>
                 <FormControl>
-                  <Input {...field} />
+                  <Input {...field} value={field.value || ''} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -316,7 +329,7 @@ export default function BusinessProfileForm() {
             <FormItem>
               <FormLabel>Website</FormLabel>
               <FormControl>
-                <Input {...field} type="url" placeholder="https://..." />
+                <Input {...field} type="url" placeholder="https://..." value={field.value || ''} />
               </FormControl>
               <FormMessage />
             </FormItem>
