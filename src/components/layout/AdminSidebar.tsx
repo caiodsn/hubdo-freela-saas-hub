@@ -1,4 +1,3 @@
-
 import { BarChart3, Users, Settings, CreditCard, LogOut, Menu } from "lucide-react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
@@ -53,13 +52,12 @@ export function AdminSidebar() {
   return (
     <aside 
       className={cn(
-        "h-screen flex flex-col transition-all duration-300 bg-[#f7f7ff] border-r",
+        "flex flex-col h-screen transition-all duration-300 bg-[#f7f7ff] border-r",
         collapsed ? "w-[80px]" : "w-[280px]"
       )}
     >
-      {/* Main Navigation */}
-      <div className="flex-1 flex flex-col py-8">
-        <div className="px-4 mb-8">
+      <div className="flex-1 flex flex-col py-4">
+        <div className="px-4 mb-6">
           <button 
             onClick={toggleSidebar} 
             className="w-full flex items-center justify-center p-2 rounded-full hover:bg-gray-200 transition-colors"
@@ -68,8 +66,8 @@ export function AdminSidebar() {
           </button>
         </div>
         
-        <nav className="flex-1">
-          <ul className="flex flex-col gap-2 px-3">
+        <nav className="flex-1 overflow-y-auto">
+          <ul className="flex flex-col gap-1.5 px-3">
             {navItems.map((item) => (
               <li key={item.path}>
                 <NavLink
@@ -93,15 +91,13 @@ export function AdminSidebar() {
         </nav>
       </div>
       
-      {/* Footer */}
-      <div className="border-t p-4 flex flex-col gap-3">
+      <div className="border-t p-3">
         <button 
           className={cn(
-            "flex items-center rounded-xl p-4 transition-colors hover:bg-gray-200",
+            "flex items-center rounded-xl p-3 transition-colors hover:bg-gray-200",
             collapsed ? "justify-center" : "px-6 gap-6"
           )}
           onClick={toggleSidebar}
-          aria-label="Toggle sidebar"
         >
           <Menu size={28} />
           {!collapsed && <span className="font-medium text-xl">Colapsar</span>}
@@ -109,7 +105,7 @@ export function AdminSidebar() {
         
         <button 
           className={cn(
-            "flex items-center rounded-xl p-4 text-red-500 hover:bg-red-50 transition-colors",
+            "flex items-center rounded-xl p-3 mt-2 text-red-500 hover:bg-red-50 transition-colors",
             collapsed ? "justify-center" : "px-6 gap-6"
           )}
           onClick={handleLogout} 

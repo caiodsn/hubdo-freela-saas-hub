@@ -12,7 +12,7 @@ export const MainLayout = () => {
   return (
     <div className="flex w-full h-screen">
       {isAdminRoute ? <AdminSidebar /> : <UserSidebar />}
-      <div className="flex-1 flex flex-col overflow-hidden">
+      <div className="flex-1 flex flex-col h-screen overflow-hidden">
         <Header />
         <main className="flex-1 p-6 md:p-8 lg:p-10 overflow-auto bg-gray-50">
           <div className="mx-auto max-w-7xl">

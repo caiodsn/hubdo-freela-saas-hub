@@ -3,14 +3,13 @@ import { Bell, Search } from "lucide-react";
 
 export function Header() {
   return (
-    <header className="h-16 border-b bg-white px-6 flex items-center justify-between">
-      <div className="flex items-center gap-4">
+    <header className="h-14 border-b bg-white px-6 flex items-center justify-between">
+      <div className="flex items-center">
         <img 
           src="/logo.svg" 
           alt="Logo" 
-          className="h-10 w-10" 
+          className="h-8 w-8" 
         />
-        <span className="text-xl font-semibold">Hub do Freela</span>
       </div>
       <div className="flex items-center gap-4">
         <button className="p-2 rounded-full hover:bg-gray-100">
