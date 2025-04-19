@@ -14,6 +14,7 @@ import ClientsPage from "./pages/clients/ClientsPage";
 import ServicesPage from "./pages/services/ServicesPage";
 import NotFound from "./pages/NotFound";
 import ContractsPage from "./pages/contracts/ContractsPage";
+import ContractEditorPage from "./pages/contracts/ContractEditorPage";
 import UsersManagementPage from "./pages/users/UsersManagementPage";
 import { AuthProvider } from "./contexts/AuthContext";
 
@@ -41,6 +42,8 @@ const AppRoutes = () => {
         <Route path="/clients" element={<ClientsPage />} />
         <Route path="/services" element={<ServicesPage />} />
         <Route path="/contracts" element={<ContractsPage />} />
+        <Route path="/contracts/editor/:clientId" element={<ContractEditorPage />} />
+        <Route path="/contracts/editor/:clientId/:templateId" element={<ContractEditorPage />} />
         <Route path="/proposals" element={<Dashboard />} />
         <Route path="/finances" element={<Dashboard />} />
         <Route path="/business-data" element={<Dashboard />} />
