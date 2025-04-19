@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/dialog";
 import { Plus } from "lucide-react";
 import { useState } from "react";
-import { ProposalForm } from "./ProposalForm";
+import { ProposalStepForm } from "./ProposalStepForm";
 
 interface AddProposalDialogProps {
   children?: React.ReactNode;
@@ -32,7 +32,7 @@ export function AddProposalDialog({ children }: AddProposalDialogProps) {
         <DialogHeader>
           <DialogTitle>Nova Proposta</DialogTitle>
         </DialogHeader>
-        <ProposalForm onSuccess={() => setOpen(false)} />
+        <ProposalStepForm onSuccess={() => setOpen(false)} />
       </DialogContent>
     </Dialog>
   );

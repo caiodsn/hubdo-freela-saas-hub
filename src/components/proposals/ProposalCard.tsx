@@ -6,12 +6,15 @@ import { Proposal } from "@/types";
 import { Calendar, Eye, EyeOff, Lock, Unlock } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { useNavigate } from "react-router-dom";
 
 interface ProposalCardProps {
   proposal: Proposal;
 }
 
 export function ProposalCard({ proposal }: ProposalCardProps) {
+  const navigate = useNavigate();
+
   const getClientName = () => {
     if (!proposal.client) return "Cliente não selecionado";
     return proposal.client.type === "business"
@@ -32,6 +35,14 @@ export function ProposalCard({ proposal }: ProposalCardProps) {
       default:
         return "bg-gray-500/10 text-gray-500 hover:bg-gray-500/20";
     }
+  };
+
+  const handleEdit = () => {
+    navigate(`/proposals/edit/${proposal.id}`);
+  };
+  
+  const handleView = () => {
+    navigate(`/proposals/view/${proposal.id}`);
   };
 
   return (
@@ -91,10 +102,10 @@ export function ProposalCard({ proposal }: ProposalCardProps) {
       <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-background/20 to-background/0 opacity-0 group-hover:opacity-100 transition-opacity" />
       <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
         <div className="flex items-center space-x-2">
-          <Button variant="secondary" size="sm" onClick={() => {}}>
+          <Button variant="secondary" size="sm" onClick={handleEdit}>
             Editar
           </Button>
-          <Button variant="secondary" size="sm" onClick={() => {}}>
+          <Button variant="secondary" size="sm" onClick={handleView}>
             Visualizar
           </Button>
         </div>

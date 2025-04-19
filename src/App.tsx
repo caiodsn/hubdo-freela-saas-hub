@@ -13,6 +13,8 @@ import AdminDashboard from "./pages/admin/AdminDashboard";
 import ClientsPage from "./pages/clients/ClientsPage";
 import ServicesPage from "./pages/services/ServicesPage";
 import ProposalsPage from "./pages/proposals/ProposalsPage";
+import ViewProposalPage from "./pages/proposals/ViewProposalPage";
+import EditProposalPage from "./pages/proposals/EditProposalPage";
 import BusinessDataPage from "./pages/business/BusinessDataPage";
 import NotFound from "./pages/NotFound";
 import UsersManagementPage from "./pages/users/UsersManagementPage";
@@ -43,6 +45,8 @@ const AppRoutes = () => {
         <Route path="/clients" element={<ClientsPage />} />
         <Route path="/services" element={<ServicesPage />} />
         <Route path="/proposals" element={<ProposalsPage />} />
+        <Route path="/proposals/view/:id" element={<ViewProposalPage />} />
+        <Route path="/proposals/edit/:id" element={<EditProposalPage />} />
         <Route path="/finances" element={<FinancesPage />} />
         <Route path="/business-data" element={<BusinessDataPage />} />
         <Route path="/users" element={<UsersManagementPage />} />
