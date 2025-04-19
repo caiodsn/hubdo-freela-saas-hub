@@ -5,6 +5,7 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogTrigger
 } from "@/components/ui/dialog";
 import { Plus } from "lucide-react";
 import { useState } from "react";
@@ -19,12 +20,14 @@ export function AddProposalDialog({ children }: AddProposalDialogProps) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      {children || (
-        <Button>
-          <Plus className="h-4 w-4 mr-2" />
-          Nova Proposta
-        </Button>
-      )}
+      <DialogTrigger asChild>
+        {children || (
+          <Button>
+            <Plus className="h-4 w-4 mr-2" />
+            Nova Proposta
+          </Button>
+        )}
+      </DialogTrigger>
       <DialogContent className="sm:max-w-[800px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Nova Proposta</DialogTitle>
