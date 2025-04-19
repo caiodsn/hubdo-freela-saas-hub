@@ -10,11 +10,11 @@ export const MainLayout = () => {
   const isAdminRoute = location.pathname.startsWith('/admin');
 
   return (
-    <div className="flex w-full h-screen">
+    <div className="flex w-full min-h-screen bg-gray-50">
       {isAdminRoute ? <AdminSidebar /> : <UserSidebar />}
-      <div className="flex-1 flex flex-col h-screen overflow-hidden">
+      <div className="flex-1 flex flex-col min-h-screen">
         <Header />
-        <main className="flex-1 p-6 md:p-8 lg:p-10 overflow-auto bg-gray-50">
+        <main className="flex-1 p-6 md:p-8 lg:p-10 overflow-auto">
           <div className="mx-auto max-w-7xl">
             <Outlet />
           </div>
