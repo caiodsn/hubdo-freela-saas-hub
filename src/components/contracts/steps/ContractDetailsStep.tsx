@@ -1,3 +1,4 @@
+
 import { useEffect, useState, useCallback } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -6,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
 import { CONTRACT_FIELDS } from '@/types/contracts';
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from '@/components/ui/command';
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import {
   Bold,
   Italic,
@@ -145,6 +146,10 @@ export function ContractDetailsStep({ formData, updateFormData, contractType }: 
     updateFormData({ content: newContent });
     setShowCommandPalette(false);
   };
+
+  // Create a valid PopoverTrigger that's not directly connected to Popover
+  // but can still be triggered programmatically
+  const triggerRef = React.useRef(null);
 
   return (
     <div className="space-y-6">
@@ -294,23 +299,28 @@ export function ContractDetailsStep({ formData, updateFormData, contractType }: 
                 onKeyPress={handleKeyPress}
               />
               <Popover open={showCommandPalette} onOpenChange={setShowCommandPalette}>
+                <PopoverTrigger asChild>
+                  <div ref={triggerRef} className="hidden" />
+                </PopoverTrigger>
                 <PopoverContent className="w-[520px] p-0" align="start">
                   <Command>
                     <CommandInput placeholder="Procurar campo dinâmico..." />
-                    <CommandEmpty>Nenhum campo encontrado.</CommandEmpty>
-                    <CommandGroup>
-                      {CONTRACT_FIELDS.map((field) => (
-                        <CommandItem
-                          key={field.key}
-                          onSelect={() => insertField(field.key)}
-                        >
-                          {field.label}
-                          <span className="ml-2 text-xs text-muted-foreground">
-                            {field.key}
-                          </span>
-                        </CommandItem>
-                      ))}
-                    </CommandGroup>
+                    <CommandList>
+                      <CommandEmpty>Nenhum campo encontrado.</CommandEmpty>
+                      <CommandGroup>
+                        {CONTRACT_FIELDS.map((field) => (
+                          <CommandItem
+                            key={field.key}
+                            onSelect={() => insertField(field.key)}
+                          >
+                            {field.label}
+                            <span className="ml-2 text-xs text-muted-foreground">
+                              {field.key}
+                            </span>
+                          </CommandItem>
+                        ))}
+                      </CommandGroup>
+                    </CommandList>
                   </Command>
                 </PopoverContent>
               </Popover>

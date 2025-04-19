@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { ContractTemplate } from '@/types/contracts';
@@ -33,7 +34,7 @@ export function ContractFormManager({ contractType, template, onBack, onSuccess 
     payment_terms: 'Pagamento à vista',
     content: template?.content || '',
     type: contractType,
-    template_id: template?.id || undefined,
+    template_id: template?.id || null,
     status: 'draft'
   });
 
@@ -58,15 +59,27 @@ export function ContractFormManager({ contractType, template, onBack, onSuccess 
   const handleSubmit = async () => {
     try {
       console.log('Submitting contract with data:', formData);
-      const { data: sessionData } = await supabase.auth.getSession();
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
       
-      if (!sessionData?.session?.user?.id) {
+      if (sessionError || !sessionData?.session?.user?.id) {
         throw new Error('Usuário não autenticado');
       }
 
+      // Ensure we only send valid data to the database
       const contractData = {
-        ...formData,
         user_id: sessionData.session.user.id,
+        title: formData.title,
+        client_id: formData.client_id || null,
+        service_id: formData.service_id || null,
+        start_date: formData.start_date,
+        end_date: formData.end_date || null,
+        value: formData.value,
+        payment_method: formData.payment_method,
+        payment_terms: formData.payment_terms,
+        content: formData.content,
+        type: formData.type,
+        template_id: formData.template_id,
+        status: formData.status
       };
 
       const { data, error } = await supabase
@@ -87,11 +100,11 @@ export function ContractFormManager({ contractType, template, onBack, onSuccess 
       });
 
       onSuccess();
-    } catch (error) {
+    } catch (error: any) {
       console.error('Erro ao criar contrato:', error);
       toast({
         title: "Erro ao criar contrato",
-        description: "Ocorreu um erro ao criar o contrato. Por favor, tente novamente.",
+        description: error?.message || "Ocorreu um erro ao criar o contrato. Por favor, tente novamente.",
         variant: "destructive",
       });
     }
