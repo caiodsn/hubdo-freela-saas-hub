@@ -3,11 +3,11 @@ import React, { useState } from 'react';
 import { useFormContext } from 'react-hook-form';
 import { FormField, FormItem, FormLabel, FormControl, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { formatPhone, getEmailDomainSuggestions } from '@/utils/maskUtils';
+import { formatPhone } from '@/utils/maskUtils';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
 export const ContactStep: React.FC = () => {
-  const { register, setValue, watch } = useFormContext();
+  const { setValue, watch } = useFormContext();
   
   // Watch phone value to format it
   const phoneValue = watch('phone');
@@ -16,27 +16,28 @@ export const ContactStep: React.FC = () => {
   const [domainSuggestions, setDomainSuggestions] = useState<string[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   
-  // Format phone on change
-  const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const formattedValue = formatPhone(e.target.value);
-    setValue('phone', formattedValue);
-  };
+  const emailDomains = [
+    'gmail.com',
+    'hotmail.com',
+    'outlook.com',
+    'yahoo.com',
+    'icloud.com'
+  ];
   
   // Handle email change to show domain suggestions
   const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const emailValue = e.target.value;
-    setValue('email', emailValue);
     
     // Check if we should show suggestions
     const atIndex = emailValue.indexOf('@');
     if (atIndex > 0 && atIndex === emailValue.length - 1) {
       // Show suggestions when user types @
-      setDomainSuggestions(getEmailDomainSuggestions());
+      setDomainSuggestions(emailDomains);
       setShowSuggestions(true);
     } else if (atIndex > 0 && atIndex < emailValue.length - 1) {
       // Filter suggestions based on what user is typing after @
       const domainPart = emailValue.substring(atIndex + 1).toLowerCase();
-      const filteredSuggestions = getEmailDomainSuggestions().filter(
+      const filteredSuggestions = emailDomains.filter(
         domain => domain.startsWith(domainPart)
       );
       setDomainSuggestions(filteredSuggestions);
@@ -58,6 +59,12 @@ export const ContactStep: React.FC = () => {
     setShowSuggestions(false);
   };
   
+  // Format phone on change
+  const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const formattedValue = formatPhone(e.target.value);
+    setValue('phone', formattedValue);
+  };
+  
   return (
     <div className="space-y-4">
       <Popover open={showSuggestions} onOpenChange={setShowSuggestions}>
@@ -71,8 +78,10 @@ export const ContactStep: React.FC = () => {
                   <Input 
                     placeholder="exemplo@gmail.com"
                     {...field}
-                    onChange={handleEmailChange}
-                    autoComplete="off"
+                    onChange={(e) => {
+                      field.onChange(e);
+                      handleEmailChange(e);
+                    }}
                   />
                 </FormControl>
               </PopoverTrigger>
