@@ -5,7 +5,8 @@ import {
   Descendant,
   BaseEditor,
   Element as SlateElement, 
-  Text as SlateText 
+  Text as SlateText,
+  Editor
 } from 'slate';
 import { 
   Slate, 
@@ -27,7 +28,7 @@ import {
   AlignCenter,
   AlignRight,
   ListOrdered,
-  ListUnordered
+  List
 } from "lucide-react";
 
 // Define custom types for our elements and text
@@ -70,17 +71,14 @@ const initialValue: Descendant[] = [
 ];
 
 // Define a helper to check if an element is a specific type
-const isBlockActive = (editor: ReactEditor & BaseEditor, format: CustomElementType, blockType = 'type') => {
+const isBlockActive = (editor: ReactEditor & BaseEditor, format: CustomElementType) => {
   const { selection } = editor;
   if (!selection) return false;
 
-  const [match] = Array.from(
-    SlateElement.nodes(editor, {
-      at: selection,
-      match: n =>
-        !Editor.isEditor(n) && SlateElement.isElement(n) && n[blockType] === format,
-    })
-  );
+  const [match] = Editor.nodes(editor, {
+    at: selection,
+    match: n => SlateElement.isElement(n) && n.type === format,
+  });
 
   return !!match;
 };
@@ -95,7 +93,7 @@ const toggleBlock = (editor: ReactEditor & BaseEditor, format: CustomElementType
   }
 
   // Set the block type
-  SlateElement.setNodes(
+  Editor.setNodes(
     editor,
     { type: isActive ? 'paragraph' : format } as Partial<CustomElement>,
     { match: n => SlateElement.isElement(n) }
@@ -103,7 +101,7 @@ const toggleBlock = (editor: ReactEditor & BaseEditor, format: CustomElementType
 };
 
 const toggleAlign = (editor: ReactEditor & BaseEditor, alignment: CustomAlignment) => {
-  SlateElement.setNodes(
+  Editor.setNodes(
     editor,
     { align: alignment } as Partial<CustomElement>,
     { match: n => SlateElement.isElement(n) }
@@ -155,25 +153,6 @@ const CustomEditor = {
   },
 };
 
-// Add this at the top level after imports
-const Editor = {
-  ...ReactEditor,
-  ...BaseEditor,
-  marks: (editor: ReactEditor & BaseEditor) => {
-    try {
-      return editor.getFragment()[0].text;
-    } catch (error) {
-      return {};
-    }
-  },
-  removeMark: (editor: ReactEditor & BaseEditor, key: string) => {
-    editor.removeMark(key);
-  },
-  addMark: (editor: ReactEditor & BaseEditor, key: string, value: boolean) => {
-    editor.addMark(key, value);
-  }
-};
-
 // Block components for rendering different element types
 const Element = ({ attributes, children, element }: RenderElementProps) => {
   const style = element.align ? { textAlign: element.align } : {};
@@ -196,6 +175,25 @@ const Element = ({ attributes, children, element }: RenderElementProps) => {
   }
 };
 
+// Leaf component for rendering text formatting
+const Leaf = ({ attributes, children, leaf }: RenderLeafProps) => {
+  let formattedElement = <>{children}</>;
+  
+  if (leaf.bold) {
+    formattedElement = <strong>{formattedElement}</strong>;
+  }
+  
+  if (leaf.italic) {
+    formattedElement = <em>{formattedElement}</em>;
+  }
+  
+  if (leaf.underline) {
+    formattedElement = <u>{formattedElement}</u>;
+  }
+  
+  return <span {...attributes}>{formattedElement}</span>;
+};
+
 export function SlateEditor({ value = initialValue, onChange, className }: SlateEditorProps) {
   const editor = useMemo(() => withReact(createEditor()), []);
 
@@ -204,24 +202,7 @@ export function SlateEditor({ value = initialValue, onChange, className }: Slate
   }, []);
 
   const renderLeaf = useCallback((props: RenderLeafProps) => {
-    const { attributes, children, leaf } = props;
-    const text = leaf as CustomText;
-    
-    let formattedElement = <>{children}</>;
-    
-    if (text.bold) {
-      formattedElement = <strong>{formattedElement}</strong>;
-    }
-    
-    if (text.italic) {
-      formattedElement = <em>{formattedElement}</em>;
-    }
-    
-    if (text.underline) {
-      formattedElement = <u>{formattedElement}</u>;
-    }
-    
-    return <span {...attributes}>{formattedElement}</span>;
+    return <Leaf {...props} />;
   }, []);
 
   return (
@@ -370,14 +351,14 @@ export function SlateEditor({ value = initialValue, onChange, className }: Slate
             toggleBlock(editor, 'bulleted-list');
           }}
         >
-          <ListUnordered className="h-4 w-4" />
+          <List className="h-4 w-4" />
         </Button>
       </div>
       
       <div className={className}>
         <Slate 
-          editor={editor} 
-          initialValue={value} 
+          editor={editor}
+          initialValue={value}
           onChange={onChange}
         >
           <Editable
