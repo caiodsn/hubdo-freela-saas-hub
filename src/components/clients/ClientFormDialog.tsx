@@ -47,11 +47,7 @@ export const ClientFormDialog: React.FC<ClientFormDialogProps> = ({
         <DrawerContent className="max-h-[90%]">
           <DrawerHeader>
             <DrawerTitle className="text-xl font-bold mb-2">Novo Cliente</DrawerTitle>
-            {step === 'type' ? (
-              <p className="text-muted-foreground text-sm">Selecione o tipo de cliente que deseja cadastrar</p>
-            ) : (
-              <Button variant="ghost" onClick={handleBack} className="mb-4">Voltar</Button>
-            )}
+            <p className="text-muted-foreground text-sm">Selecione o tipo de cliente que deseja cadastrar</p>
           </DrawerHeader>
           <div className="px-4 pb-8 overflow-y-auto">
             {step === 'type' ? (
@@ -101,9 +97,9 @@ export const ClientFormDialog: React.FC<ClientFormDialogProps> = ({
               </div>
             ) : (
               clientType === 'individual' ? (
-                <IndividualClientForm onSuccess={onSuccess} />
+                <IndividualClientForm onSuccess={onSuccess} onBack={handleBack} />
               ) : (
-                <BusinessClientForm onSuccess={onSuccess} />
+                <BusinessClientForm onSuccess={onSuccess} onBack={handleBack} />
               )
             )}
           </div>
@@ -117,11 +113,7 @@ export const ClientFormDialog: React.FC<ClientFormDialogProps> = ({
       <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-xl font-bold">Novo Cliente</DialogTitle>
-          {step === 'type' ? (
-            <p className="text-muted-foreground text-sm">Selecione o tipo de cliente que deseja cadastrar</p>
-          ) : (
-            <Button variant="ghost" onClick={handleBack} className="mb-4">Voltar</Button>
-          )}
+          <p className="text-muted-foreground text-sm">Selecione o tipo de cliente que deseja cadastrar</p>
         </DialogHeader>
         
         {step === 'type' ? (
@@ -171,9 +163,9 @@ export const ClientFormDialog: React.FC<ClientFormDialogProps> = ({
           </div>
         ) : (
           clientType === 'individual' ? (
-            <IndividualClientForm onSuccess={onSuccess} />
+            <IndividualClientForm onSuccess={onSuccess} onBack={handleBack} />
           ) : (
-            <BusinessClientForm onSuccess={onSuccess} />
+            <BusinessClientForm onSuccess={onSuccess} onBack={handleBack} />
           )
         )}
       </DialogContent>

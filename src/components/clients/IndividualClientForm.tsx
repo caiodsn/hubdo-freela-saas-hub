@@ -17,8 +17,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from "@/hooks/use-toast";
 import { generatePassword } from '@/utils/passwordUtils';
 import { Separator } from '@/components/ui/separator';
-import { Check, AlertCircle } from 'lucide-react';
-import { Sheet, SheetContent } from "@/components/ui/sheet";
+import { Check, ArrowLeft } from 'lucide-react';
 
 const formSchema = z.object({
   first_name: z.string().min(1, { message: "Nome é obrigatório" }),
@@ -35,6 +34,7 @@ const formSchema = z.object({
 
 interface IndividualClientFormProps {
   onSuccess: () => void;
+  onBack: () => void;
 }
 
 // Define the Step type
@@ -73,7 +73,7 @@ const EMAIL_DOMAINS = [
   'globo.com'
 ];
 
-export const IndividualClientForm: React.FC<IndividualClientFormProps> = ({ onSuccess }) => {
+export const IndividualClientForm: React.FC<IndividualClientFormProps> = ({ onSuccess, onBack }) => {
   const [currentStep, setCurrentStep] = useState<Step>('personal');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [emailSuggestions, setEmailSuggestions] = useState<string[]>([]);
@@ -520,15 +520,26 @@ export const IndividualClientForm: React.FC<IndividualClientFormProps> = ({ onSu
         </div>
 
         <div className="flex justify-between pt-4 gap-4">
-          {currentStep !== 'personal' && (
+          {currentStep !== 'personal' ? (
             <Button
               type="button"
               variant="outline"
               onClick={handleBack}
+              className="flex items-center gap-2 bg-background hover:bg-muted/50"
             >
-              Voltar
+              <ArrowLeft size={16} /> Voltar
+            </Button>
+          ) : (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onBack}
+              className="flex items-center gap-2 bg-background hover:bg-muted/50"
+            >
+              <ArrowLeft size={16} /> Voltar
             </Button>
           )}
+
           {currentStep === 'social' ? (
             <Button 
               type="submit" 

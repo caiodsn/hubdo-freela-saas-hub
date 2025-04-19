@@ -17,7 +17,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from "@/hooks/use-toast";
 import { generatePassword } from '@/utils/passwordUtils';
 import { Separator } from '@/components/ui/separator';
-import { Check } from 'lucide-react';
+import { Check, ArrowLeft } from 'lucide-react';
 
 const formSchema = z.object({
   company_name: z.string().optional(),
@@ -38,6 +38,7 @@ const formSchema = z.object({
 
 interface BusinessClientFormProps {
   onSuccess: () => void;
+  onBack: () => void;
 }
 
 // Define the Step type
@@ -81,7 +82,7 @@ const EMAIL_DOMAINS = [
   'globo.com'
 ];
 
-export const BusinessClientForm: React.FC<BusinessClientFormProps> = ({ onSuccess }) => {
+export const BusinessClientForm: React.FC<BusinessClientFormProps> = ({ onSuccess, onBack }) => {
   const [currentStep, setCurrentStep] = useState<Step>('company');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [emailSuggestions, setEmailSuggestions] = useState<string[]>([]);
@@ -637,15 +638,26 @@ export const BusinessClientForm: React.FC<BusinessClientFormProps> = ({ onSucces
         </div>
 
         <div className="flex justify-between pt-4 gap-4">
-          {currentStep !== 'company' && (
+          {currentStep !== 'company' ? (
             <Button
               type="button"
               variant="outline"
               onClick={handleBack}
+              className="flex items-center gap-2 bg-background hover:bg-muted/50"
             >
-              Voltar
+              <ArrowLeft size={16} /> Voltar
+            </Button>
+          ) : (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onBack}
+              className="flex items-center gap-2 bg-background hover:bg-muted/50"
+            >
+              <ArrowLeft size={16} /> Voltar
             </Button>
           )}
+          
           {currentStep === 'social' ? (
             <Button 
               type="submit" 
