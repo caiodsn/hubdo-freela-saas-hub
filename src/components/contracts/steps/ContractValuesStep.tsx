@@ -3,7 +3,6 @@ import { useState, useEffect } from 'react';
 import { DatePicker } from '@/components/ui/date-picker';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Card, CardContent } from '@/components/ui/card';
 
 interface ContractValuesStepProps {
   formData: any;
@@ -19,7 +18,6 @@ export function ContractValuesStep({ formData, updateFormData }: ContractValuesS
   );
   const [hasEndDate, setHasEndDate] = useState<boolean>(!!formData.end_date);
   const [value, setValue] = useState<number>(formData.value || 0);
-  const [installments, setInstallments] = useState<number>(formData.installments || 1);
 
   useEffect(() => {
     // Update the form data when any value changes
@@ -27,9 +25,8 @@ export function ContractValuesStep({ formData, updateFormData }: ContractValuesS
       start_date: startDate.toISOString(),
       end_date: hasEndDate && endDate ? endDate.toISOString() : undefined,
       value,
-      installments
     });
-  }, [startDate, endDate, hasEndDate, value, installments, updateFormData]);
+  }, [startDate, endDate, hasEndDate, value, updateFormData]);
 
   const formatCurrency = (value: number): string => {
     return new Intl.NumberFormat('pt-BR', {
@@ -38,28 +35,17 @@ export function ContractValuesStep({ formData, updateFormData }: ContractValuesS
     }).format(value);
   };
 
-  const handleInstallmentsChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = parseInt(e.target.value, 10);
-    if (isNaN(value) || value < 1) {
-      setInstallments(1);
-    } else {
-      setInstallments(value);
-    }
-  };
-
   const handleValueChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const numValue = parseFloat(e.target.value.replace(/[^\d]/g, '')) / 100;
     setValue(isNaN(numValue) ? 0 : numValue);
   };
-
-  const installmentValue = value / installments;
 
   return (
     <div className="space-y-6">
       <div>
         <h3 className="text-xl font-semibold mb-4">Valores e Datas</h3>
         <p className="text-muted-foreground mb-6">
-          Defina o valor do contrato, as parcelas e as datas de início e término.
+          Defina o valor do contrato e as datas de início e término.
         </p>
       </div>
 
@@ -73,28 +59,6 @@ export function ContractValuesStep({ formData, updateFormData }: ContractValuesS
             className="mt-2"
           />
         </div>
-
-        <div>
-          <Label htmlFor="installments">Número de Parcelas</Label>
-          <Input
-            id="installments"
-            type="number"
-            min="1"
-            value={installments}
-            onChange={handleInstallmentsChange}
-            className="mt-2"
-          />
-        </div>
-
-        {installments > 1 && (
-          <Card>
-            <CardContent className="pt-6">
-              <p className="text-sm font-medium">
-                Valor da Parcela: {formatCurrency(installmentValue)}
-              </p>
-            </CardContent>
-          </Card>
-        )}
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
           <div>

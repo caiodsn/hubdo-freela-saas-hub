@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { ContractTemplate } from '@/types/contracts';
@@ -10,6 +9,7 @@ import { ContractDetailsStep } from './steps/ContractDetailsStep';
 import { ContractValuesStep } from './steps/ContractValuesStep';
 import { Progress } from '@/components/ui/progress';
 import { supabase } from '@/integrations/supabase/client';
+import { useToast } from '@/hooks/use-toast';
 
 interface ContractFormManagerProps {
   contractType: 'custom' | 'template';
@@ -21,6 +21,7 @@ interface ContractFormManagerProps {
 export function ContractFormManager({ contractType, template, onBack, onSuccess }: ContractFormManagerProps) {
   const [currentStep, setCurrentStep] = useState(1);
   const totalSteps = 5;
+  const { toast } = useToast();
   const [formData, setFormData] = useState({
     title: template?.title || '',
     client_id: '',
@@ -28,12 +29,12 @@ export function ContractFormManager({ contractType, template, onBack, onSuccess 
     start_date: new Date().toISOString(),
     end_date: '',
     value: 0,
-    installments: 1,
     payment_method: 'pix',
     payment_terms: 'Pagamento à vista',
     content: template?.content || '',
     type: contractType,
-    template_id: template?.id || undefined
+    template_id: template?.id || undefined,
+    status: 'draft'
   });
 
   const updateFormData = (newData: Partial<typeof formData>) => {
@@ -56,33 +57,46 @@ export function ContractFormManager({ contractType, template, onBack, onSuccess 
 
   const handleSubmit = async () => {
     try {
-      const { data: { session } } = await supabase.auth.getSession();
+      console.log('Submitting contract with data:', formData);
+      const { data: sessionData } = await supabase.auth.getSession();
       
-      if (!session?.user?.id) {
+      if (!sessionData?.session?.user?.id) {
         throw new Error('Usuário não autenticado');
       }
 
+      const contractData = {
+        ...formData,
+        user_id: sessionData.session.user.id,
+      };
+
       const { data, error } = await supabase
         .from('contracts')
-        .insert({
-          ...formData,
-          user_id: session.user.id,
-          status: 'draft'
-        })
-        .select();
+        .insert(contractData)
+        .select()
+        .single();
 
       if (error) {
+        console.error('Error creating contract:', error);
         throw error;
       }
+
+      console.log('Contract created successfully:', data);
+      toast({
+        title: "Contrato criado",
+        description: "O contrato foi criado com sucesso!",
+      });
 
       onSuccess();
     } catch (error) {
       console.error('Erro ao criar contrato:', error);
-      alert('Erro ao criar contrato. Por favor, tente novamente.');
+      toast({
+        title: "Erro ao criar contrato",
+        description: "Ocorreu um erro ao criar o contrato. Por favor, tente novamente.",
+        variant: "destructive",
+      });
     }
   };
 
-  // Render current step
   const renderStep = () => {
     switch (currentStep) {
       case 1:

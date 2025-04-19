@@ -1,5 +1,4 @@
-
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -7,6 +6,23 @@ import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
 import { CONTRACT_FIELDS } from '@/types/contracts';
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from '@/components/ui/command';
+import {
+  Bold,
+  Italic,
+  Underline,
+  AlignLeft,
+  AlignCenter,
+  AlignJustify,
+  Heading1,
+  Heading2,
+  Heading3,
+  Heading4,
+  Heading5,
+  CaseUpper,
+  Strikethrough
+} from 'lucide-react';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
 interface ContractDetailsStepProps {
   formData: any;
@@ -16,8 +32,9 @@ interface ContractDetailsStepProps {
 
 export function ContractDetailsStep({ formData, updateFormData, contractType }: ContractDetailsStepProps) {
   const [showPreview, setShowPreview] = useState(false);
-  
-  // Initialize the contract content if it's empty
+  const [showCommandPalette, setShowCommandPalette] = useState(false);
+  const [editorContent, setEditorContent] = useState(formData.content || '');
+
   useEffect(() => {
     if (!formData.content) {
       const defaultContent = `<h2>CONTRATO DE PRESTAÇÃO DE SERVIÇOS</h2>
@@ -49,42 +66,84 @@ export function ContractDetailsStep({ formData, updateFormData, contractType }: 
 <p>____________________________<br>CONTRATADO</p>`;
 
       updateFormData({ content: defaultContent });
+      setEditorContent(defaultContent);
     }
   }, [formData.content, updateFormData]);
 
-  const insertField = (field: string) => {
-    // This would normally interact with a rich text editor
-    // For now, just append it to the content
-    updateFormData({ content: formData.content + ' ' + field + ' ' });
+  const formatText = (command: string) => {
+    const textarea = document.querySelector('textarea') as HTMLTextAreaElement;
+    if (!textarea) return;
+
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const selectedText = textarea.value.substring(start, end);
+    let formattedText = '';
+
+    switch (command) {
+      case 'h1':
+        formattedText = `<h1>${selectedText}</h1>`;
+        break;
+      case 'h2':
+        formattedText = `<h2>${selectedText}</h2>`;
+        break;
+      case 'h3':
+        formattedText = `<h3>${selectedText}</h3>`;
+        break;
+      case 'h4':
+        formattedText = `<h4>${selectedText}</h4>`;
+        break;
+      case 'h5':
+        formattedText = `<h5>${selectedText}</h5>`;
+        break;
+      case 'bold':
+        formattedText = `<strong>${selectedText}</strong>`;
+        break;
+      case 'italic':
+        formattedText = `<em>${selectedText}</em>`;
+        break;
+      case 'underline':
+        formattedText = `<u>${selectedText}</u>`;
+        break;
+      case 'strikethrough':
+        formattedText = `<s>${selectedText}</s>`;
+        break;
+      case 'uppercase':
+        formattedText = selectedText.toUpperCase();
+        break;
+      case 'align-left':
+        formattedText = `<div style="text-align: left">${selectedText}</div>`;
+        break;
+      case 'align-center':
+        formattedText = `<div style="text-align: center">${selectedText}</div>`;
+        break;
+      case 'align-justify':
+        formattedText = `<div style="text-align: justify">${selectedText}</div>`;
+        break;
+    }
+
+    const newContent = textarea.value.substring(0, start) + formattedText + textarea.value.substring(end);
+    setEditorContent(newContent);
+    updateFormData({ content: newContent });
   };
 
-  // This is a simple mockup of HTML preview
-  // In a real application, you'd want to sanitize this HTML
-  const renderPreview = () => {
-    // Replace dynamic fields with actual values
-    let previewContent = formData.content;
+  const handleKeyPress = useCallback((e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === '/') {
+      setShowCommandPalette(true);
+    }
+  }, []);
+
+  const insertField = (field: string) => {
+    const textarea = document.querySelector('textarea') as HTMLTextAreaElement;
+    if (!textarea) return;
+
+    const cursorPos = textarea.selectionStart;
+    const textBefore = textarea.value.substring(0, cursorPos);
+    const textAfter = textarea.value.substring(cursorPos);
     
-    // Example replacements (in a real app, you'd pull these from your data)
-    previewContent = previewContent
-      .replace(/{{client\.name}}/g, 'Nome do Cliente')
-      .replace(/{{client\.email}}/g, 'cliente@exemplo.com')
-      .replace(/{{client\.phone}}/g, '(11) 99999-9999')
-      .replace(/{{client\.address}}/g, 'Rua Exemplo, 123')
-      .replace(/{{client\.company}}/g, 'Empresa do Cliente')
-      .replace(/{{client\.document}}/g, '123.456.789-00')
-      .replace(/{{business\.name}}/g, 'Nome do Negócio')
-      .replace(/{{business\.email}}/g, 'contato@negocio.com')
-      .replace(/{{business\.document}}/g, '12.345.678/0001-90')
-      .replace(/{{service\.name}}/g, 'Nome do Serviço')
-      .replace(/{{service\.description}}/g, 'Descrição detalhada do serviço contratado.')
-      .replace(/{{service\.price}}/g, 'R$ 1.000,00')
-      .replace(/{{contract\.value}}/g, 'R$ ' + formData.value.toFixed(2).replace('.', ','))
-      .replace(/{{contract\.start_date}}/g, new Date(formData.start_date).toLocaleDateString('pt-BR'))
-      .replace(/{{contract\.end_date}}/g, formData.end_date ? new Date(formData.end_date).toLocaleDateString('pt-BR') : 'Indeterminado')
-      .replace(/{{date\.today}}/g, new Date().toLocaleDateString('pt-BR'))
-      .replace(/{{payment_terms}}/g, formData.payment_terms);
-    
-    return <div dangerouslySetInnerHTML={{ __html: previewContent }} />;
+    const newContent = textBefore + ' ' + field + ' ' + textAfter;
+    setEditorContent(newContent);
+    updateFormData({ content: newContent });
+    setShowCommandPalette(false);
   };
 
   return (
@@ -108,16 +167,14 @@ export function ContractDetailsStep({ formData, updateFormData, contractType }: 
         <div>
           <div className="flex justify-between items-center mb-2">
             <Label htmlFor="contract-content">Conteúdo do Contrato</Label>
-            <div className="flex gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setShowPreview(!showPreview)}
-              >
-                {showPreview ? 'Editar' : 'Visualizar'}
-              </Button>
-            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setShowPreview(!showPreview)}
+            >
+              {showPreview ? 'Editar' : 'Visualizar'}
+            </Button>
           </div>
           
           <Tabs defaultValue="editor">
@@ -134,12 +191,129 @@ export function ContractDetailsStep({ formData, updateFormData, contractType }: 
             </TabsList>
             
             <TabsContent value="editor" className="border rounded-md mt-2">
-              {/* In a real app, this would be a rich text editor component */}
+              <div className="border-b p-2 flex flex-wrap gap-2">
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  onClick={() => formatText('h1')}
+                >
+                  <Heading1 className="h-4 w-4" />
+                </Button>
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  onClick={() => formatText('h2')}
+                >
+                  <Heading2 className="h-4 w-4" />
+                </Button>
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  onClick={() => formatText('h3')}
+                >
+                  <Heading3 className="h-4 w-4" />
+                </Button>
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  onClick={() => formatText('h4')}
+                >
+                  <Heading4 className="h-4 w-4" />
+                </Button>
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  onClick={() => formatText('h5')}
+                >
+                  <Heading5 className="h-4 w-4" />
+                </Button>
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  onClick={() => formatText('bold')}
+                >
+                  <Bold className="h-4 w-4" />
+                </Button>
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  onClick={() => formatText('italic')}
+                >
+                  <Italic className="h-4 w-4" />
+                </Button>
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  onClick={() => formatText('underline')}
+                >
+                  <Underline className="h-4 w-4" />
+                </Button>
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  onClick={() => formatText('strikethrough')}
+                >
+                  <Strikethrough className="h-4 w-4" />
+                </Button>
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  onClick={() => formatText('uppercase')}
+                >
+                  <CaseUpper className="h-4 w-4" />
+                </Button>
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  onClick={() => formatText('align-left')}
+                >
+                  <AlignLeft className="h-4 w-4" />
+                </Button>
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  onClick={() => formatText('align-center')}
+                >
+                  <AlignCenter className="h-4 w-4" />
+                </Button>
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  onClick={() => formatText('align-justify')}
+                >
+                  <AlignJustify className="h-4 w-4" />
+                </Button>
+              </div>
               <textarea
                 className="w-full min-h-[400px] border-0 p-3 focus:outline-none focus:ring-0"
-                value={formData.content}
-                onChange={(e) => updateFormData({ content: e.target.value })}
+                value={editorContent}
+                onChange={(e) => {
+                  setEditorContent(e.target.value);
+                  updateFormData({ content: e.target.value });
+                }}
+                onKeyPress={handleKeyPress}
               />
+              <Popover open={showCommandPalette} onOpenChange={setShowCommandPalette}>
+                <PopoverContent className="w-[520px] p-0" align="start">
+                  <Command>
+                    <CommandInput placeholder="Procurar campo dinâmico..." />
+                    <CommandEmpty>Nenhum campo encontrado.</CommandEmpty>
+                    <CommandGroup>
+                      {CONTRACT_FIELDS.map((field) => (
+                        <CommandItem
+                          key={field.key}
+                          onSelect={() => insertField(field.key)}
+                        >
+                          {field.label}
+                          <span className="ml-2 text-xs text-muted-foreground">
+                            {field.key}
+                          </span>
+                        </CommandItem>
+                      ))}
+                    </CommandGroup>
+                  </Command>
+                </PopoverContent>
+              </Popover>
             </TabsContent>
             
             <TabsContent value="fields" className="border rounded-md p-4 mt-2">
@@ -171,7 +345,7 @@ export function ContractDetailsStep({ formData, updateFormData, contractType }: 
             <TabsContent value="preview" className="border rounded-md p-4 mt-2">
               <ScrollArea className="h-[400px]">
                 <div className="prose max-w-none">
-                  {renderPreview()}
+                  <div dangerouslySetInnerHTML={{ __html: editorContent }} />
                 </div>
               </ScrollArea>
             </TabsContent>
