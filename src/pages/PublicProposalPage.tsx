@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -26,6 +27,13 @@ export default function PublicProposalPage() {
       setLoading(true);
       try {
         console.log("Fetching proposal with token:", token);
+        if (!token) {
+          setError("Token de proposta inválido.");
+          setLoading(false);
+          return;
+        }
+
+        // Use maybeSingle() instead of single() to prevent errors if no proposal is found
         const { data, error } = await supabase
           .from("proposals")
           .select(`
@@ -34,10 +42,17 @@ export default function PublicProposalPage() {
             items:proposal_items(*)
           `)
           .eq("url_token", token)
-          .single();
+          .maybeSingle();
 
         if (error) {
           console.error("Error fetching proposal:", error);
+          setError("Erro ao buscar a proposta. Por favor, tente novamente mais tarde.");
+          setLoading(false);
+          return;
+        }
+
+        if (!data) {
+          console.error("No proposal found with token:", token);
           setError("Proposta não encontrada ou não está mais disponível.");
           setLoading(false);
           return;
@@ -99,7 +114,7 @@ export default function PublicProposalPage() {
         `)
         .eq("url_token", token)
         .eq("access_password", password)
-        .single();
+        .maybeSingle();
 
       if (error || !data) {
         toast({
