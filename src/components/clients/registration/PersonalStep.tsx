@@ -64,7 +64,7 @@ export const PersonalStep: React.FC = () => {
                 value={cpfValue || ''}
                 onChange={handleCPFChange}
                 maxLength={14}
-                {...register('cpf', { required: true })}
+                {...register('cpf')}
               />
             </FormControl>
             <FormMessage />
