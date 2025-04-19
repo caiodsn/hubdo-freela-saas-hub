@@ -79,24 +79,25 @@ export const ClientsTable: React.FC<ClientsTableProps> = ({
   return (
     <>
       {clients.length === 0 ? (
-        <div className="text-center py-10">
-          <p className="text-muted-foreground">Nenhum cliente encontrado</p>
+        <div className="flex flex-col items-center justify-center py-12 px-4 text-center space-y-3 bg-muted/20 rounded-lg">
+          <p className="text-lg font-medium text-muted-foreground">Nenhum cliente encontrado</p>
+          <p className="text-sm text-muted-foreground">Adicione um novo cliente utilizando o botão acima</p>
         </div>
       ) : (
-        <div className="rounded-md border">
+        <div className="rounded-md border overflow-hidden">
           <Table>
             <TableHeader>
-              <TableRow>
-                <TableHead>Nome</TableHead>
-                <TableHead>Email</TableHead>
-                <TableHead>Tipo</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Ações</TableHead>
+              <TableRow className="bg-muted/50">
+                <TableHead className="font-medium">Nome</TableHead>
+                <TableHead className="font-medium">Email</TableHead>
+                <TableHead className="font-medium">Tipo</TableHead>
+                <TableHead className="font-medium">Status</TableHead>
+                <TableHead className="text-right font-medium">Ações</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {clients.map((client) => (
-                <TableRow key={client.id}>
+                <TableRow key={client.id} className="hover:bg-muted/30">
                   <TableCell className="font-medium">
                     {client.type === 'individual' 
                       ? `${client.first_name} ${client.last_name || ''}` 
@@ -104,10 +105,12 @@ export const ClientsTable: React.FC<ClientsTableProps> = ({
                   </TableCell>
                   <TableCell>{client.email}</TableCell>
                   <TableCell>
-                    {client.type === 'individual' ? 'Pessoa Física' : 'Pessoa Jurídica'}
+                    <Badge variant="secondary" className="font-normal">
+                      {client.type === 'individual' ? 'Pessoa Física' : 'Pessoa Jurídica'}
+                    </Badge>
                   </TableCell>
                   <TableCell>
-                    <Badge variant={client.status === 'active' ? "success" : "secondary"}>
+                    <Badge variant={client.status === 'active' ? "success" : "secondary"} className="font-normal">
                       {client.status === 'active' ? 'Ativo' : 'Pausado'}
                     </Badge>
                   </TableCell>
@@ -119,14 +122,14 @@ export const ClientsTable: React.FC<ClientsTableProps> = ({
                           <MoreHorizontal className="h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
+                      <DropdownMenuContent align="end" className="w-40">
                         <DropdownMenuLabel>Ações</DropdownMenuLabel>
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem onClick={() => setEditClient(client)}>
+                        <DropdownMenuItem onClick={() => setEditClient(client)} className="cursor-pointer">
                           <Edit className="mr-2 h-4 w-4" />
                           Editar
                         </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => setStatusClient(client)}>
+                        <DropdownMenuItem onClick={() => setStatusClient(client)} className="cursor-pointer">
                           {client.status === 'active' ? (
                             <>
                               <Pause className="mr-2 h-4 w-4" />
@@ -141,7 +144,7 @@ export const ClientsTable: React.FC<ClientsTableProps> = ({
                         </DropdownMenuItem>
                         <DropdownMenuItem 
                           onClick={() => setDeleteClient(client)}
-                          className="text-red-600 focus:text-red-600"
+                          className="text-red-600 focus:text-red-600 cursor-pointer"
                         >
                           <Trash className="mr-2 h-4 w-4" />
                           Excluir

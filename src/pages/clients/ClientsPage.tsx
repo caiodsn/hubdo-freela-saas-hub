@@ -9,6 +9,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from '@/components/ui/skeleton';
+import { Card, CardContent } from '@/components/ui/card';
 
 export default function ClientsPage() {
   const [open, setOpen] = useState(false);
@@ -53,56 +54,60 @@ export default function ClientsPage() {
   const businessClients = clients?.filter(client => client.type === 'business') || [];
 
   return (
-    <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <h1 className="text-2xl font-bold">Clientes</h1>
-        <Button onClick={() => setOpen(true)}>
-          <Plus className="h-4 w-4 mr-2" />
+    <div className="space-y-8">
+      <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4">
+        <h1 className="text-3xl font-bold tracking-tight">Clientes</h1>
+        <Button onClick={() => setOpen(true)} size="lg" className="shadow-md">
+          <Plus className="h-5 w-5 mr-2" />
           Novo Cliente
         </Button>
       </div>
       
-      <Tabs defaultValue="all" className="w-full">
-        <TabsList>
-          <TabsTrigger value="all">Todos</TabsTrigger>
-          <TabsTrigger value="individual">Pessoa Física</TabsTrigger>
-          <TabsTrigger value="business">Pessoa Jurídica</TabsTrigger>
-        </TabsList>
-        
-        <TabsContent value="all" className="mt-4">
-          {isLoading ? (
-            <div className="space-y-3">
-              <Skeleton className="h-12 w-full" />
-              <Skeleton className="h-12 w-full" />
-              <Skeleton className="h-12 w-full" />
-            </div>
-          ) : (
-            <ClientsTable clients={clients || []} onRefresh={refetch} />
-          )}
-        </TabsContent>
-        
-        <TabsContent value="individual" className="mt-4">
-          {isLoading ? (
-            <div className="space-y-3">
-              <Skeleton className="h-12 w-full" />
-              <Skeleton className="h-12 w-full" />
-            </div>
-          ) : (
-            <ClientsTable clients={individualClients} onRefresh={refetch} />
-          )}
-        </TabsContent>
-        
-        <TabsContent value="business" className="mt-4">
-          {isLoading ? (
-            <div className="space-y-3">
-              <Skeleton className="h-12 w-full" />
-              <Skeleton className="h-12 w-full" />
-            </div>
-          ) : (
-            <ClientsTable clients={businessClients} onRefresh={refetch} />
-          )}
-        </TabsContent>
-      </Tabs>
+      <Card className="border rounded-lg shadow-sm">
+        <CardContent className="p-6">
+          <Tabs defaultValue="all" className="w-full">
+            <TabsList className="mb-6 grid w-full grid-cols-3 rounded-lg bg-muted p-1">
+              <TabsTrigger value="all" className="rounded-md">Todos</TabsTrigger>
+              <TabsTrigger value="individual" className="rounded-md">Pessoa Física</TabsTrigger>
+              <TabsTrigger value="business" className="rounded-md">Pessoa Jurídica</TabsTrigger>
+            </TabsList>
+            
+            <TabsContent value="all" className="mt-4">
+              {isLoading ? (
+                <div className="space-y-3">
+                  <Skeleton className="h-12 w-full" />
+                  <Skeleton className="h-12 w-full" />
+                  <Skeleton className="h-12 w-full" />
+                </div>
+              ) : (
+                <ClientsTable clients={clients || []} onRefresh={refetch} />
+              )}
+            </TabsContent>
+            
+            <TabsContent value="individual" className="mt-4">
+              {isLoading ? (
+                <div className="space-y-3">
+                  <Skeleton className="h-12 w-full" />
+                  <Skeleton className="h-12 w-full" />
+                </div>
+              ) : (
+                <ClientsTable clients={individualClients} onRefresh={refetch} />
+              )}
+            </TabsContent>
+            
+            <TabsContent value="business" className="mt-4">
+              {isLoading ? (
+                <div className="space-y-3">
+                  <Skeleton className="h-12 w-full" />
+                  <Skeleton className="h-12 w-full" />
+                </div>
+              ) : (
+                <ClientsTable clients={businessClients} onRefresh={refetch} />
+              )}
+            </TabsContent>
+          </Tabs>
+        </CardContent>
+      </Card>
 
       <ClientFormDialog 
         open={open} 

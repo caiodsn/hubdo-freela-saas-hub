@@ -30,11 +30,12 @@ export const ClientFormDialog: React.FC<ClientFormDialogProps> = ({
       <Drawer open={open} onOpenChange={onClose}>
         <DrawerContent className="max-h-[90%]">
           <DrawerHeader>
-            <DrawerTitle>Novo Cliente</DrawerTitle>
+            <DrawerTitle className="text-xl font-bold mb-2">Novo Cliente</DrawerTitle>
+            <p className="text-muted-foreground text-sm">Selecione o tipo de cliente que deseja cadastrar</p>
           </DrawerHeader>
-          <div className="px-4 pb-4">
+          <div className="px-4 pb-8 overflow-y-auto">
             <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
-              <TabsList className="grid w-full grid-cols-2">
+              <TabsList className="grid w-full grid-cols-2 mb-6">
                 <TabsTrigger value="individual">Pessoa Física</TabsTrigger>
                 <TabsTrigger value="business">Pessoa Jurídica</TabsTrigger>
               </TabsList>
@@ -53,19 +54,20 @@ export const ClientFormDialog: React.FC<ClientFormDialogProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[600px]">
+      <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Novo Cliente</DialogTitle>
+          <DialogTitle className="text-xl font-bold">Novo Cliente</DialogTitle>
+          <p className="text-muted-foreground text-sm">Selecione o tipo de cliente que deseja cadastrar</p>
         </DialogHeader>
         <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
-          <TabsList className="grid w-full grid-cols-2">
+          <TabsList className="grid w-full grid-cols-2 mb-6">
             <TabsTrigger value="individual">Pessoa Física</TabsTrigger>
             <TabsTrigger value="business">Pessoa Jurídica</TabsTrigger>
           </TabsList>
-          <TabsContent value="individual">
+          <TabsContent value="individual" className="pt-4">
             <IndividualClientForm onSuccess={onSuccess} />
           </TabsContent>
-          <TabsContent value="business">
+          <TabsContent value="business" className="pt-4">
             <BusinessClientForm onSuccess={onSuccess} />
           </TabsContent>
         </Tabs>
