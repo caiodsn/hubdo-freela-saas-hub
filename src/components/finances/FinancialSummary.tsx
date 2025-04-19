@@ -56,7 +56,7 @@ export function FinancialSummary({ dateRange }: FinancialSummaryProps) {
   if (loading) {
     return (
       <div className="flex justify-center items-center h-24">
-        <p>Loading financial summary...</p>
+        <p>Carregando resumo financeiro...</p>
       </div>
     );
   }
@@ -64,7 +64,7 @@ export function FinancialSummary({ dateRange }: FinancialSummaryProps) {
   if (error) {
     return (
       <div className="bg-red-50 border border-red-200 rounded-md p-4">
-        <p className="text-red-600">Error loading financial summary: {error}</p>
+        <p className="text-red-600">Erro ao carregar resumo financeiro: {error}</p>
       </div>
     );
   }
@@ -73,28 +73,28 @@ export function FinancialSummary({ dateRange }: FinancialSummaryProps) {
     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
       <Card className="bg-green-50">
         <CardContent className="flex flex-col items-center justify-center p-6">
-          <h3 className="text-lg font-semibold text-gray-700">Total Income</h3>
+          <h3 className="text-lg font-semibold text-gray-700">Receita Total</h3>
           <p className="text-2xl font-bold text-green-600">R$ {summary.totalIncome.toFixed(2)}</p>
-          <p className="text-sm text-gray-500 mt-1">{summary.incomeCount} entries</p>
+          <p className="text-sm text-gray-500 mt-1">{summary.incomeCount} registros</p>
         </CardContent>
       </Card>
 
       <Card className="bg-red-50">
         <CardContent className="flex flex-col items-center justify-center p-6">
-          <h3 className="text-lg font-semibold text-gray-700">Total Expenses</h3>
+          <h3 className="text-lg font-semibold text-gray-700">Despesa Total</h3>
           <p className="text-2xl font-bold text-red-600">R$ {summary.totalExpenses.toFixed(2)}</p>
-          <p className="text-sm text-gray-500 mt-1">{summary.expenseCount} entries</p>
+          <p className="text-sm text-gray-500 mt-1">{summary.expenseCount} registros</p>
         </CardContent>
       </Card>
 
       <Card className={`${summary.balance >= 0 ? 'bg-blue-50' : 'bg-amber-50'}`}>
         <CardContent className="flex flex-col items-center justify-center p-6">
-          <h3 className="text-lg font-semibold text-gray-700">Balance</h3>
+          <h3 className="text-lg font-semibold text-gray-700">Saldo</h3>
           <p className={`text-2xl font-bold ${summary.balance >= 0 ? 'text-blue-600' : 'text-amber-600'}`}>
             R$ {summary.balance.toFixed(2)}
           </p>
           <p className="text-sm text-gray-500 mt-1">
-            {summary.balance >= 0 ? 'Positive balance' : 'Negative balance'}
+            {summary.balance >= 0 ? 'Saldo positivo' : 'Saldo negativo'}
           </p>
         </CardContent>
       </Card>

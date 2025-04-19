@@ -11,19 +11,17 @@ export function TaxConfigurationManager() {
   const { toast } = useToast();
   const isMobile = useIsMobile();
   
-  // This would be replaced with actual data from Supabase in a real implementation
+  // Em uma implementação real, isso seria substituído por dados reais do Supabase
   const [taxConfigurations, setTaxConfigurations] = useState([
-    { id: '1', name: 'ISS', type: 'percentage', value: 5, applies_to: 'income', is_active: true },
-    { id: '2', name: 'IRPF', type: 'percentage', value: 7.5, applies_to: 'income', is_active: true },
-    { id: '3', name: 'INSS', type: 'percentage', value: 11, applies_to: 'income', is_active: false },
+    // Sem valores pré-definidos
   ]);
 
   const [showForm, setShowForm] = useState(false);
   const [newTax, setNewTax] = useState({
     name: '',
-    type: 'percentage', // or 'fixed'
+    type: 'percentage', // ou 'fixed'
     value: 0,
-    applies_to: 'income', // or 'profit'
+    applies_to: 'income', // ou 'profit'
   });
 
   const handleToggleTax = (id: string) => {
@@ -36,24 +34,24 @@ export function TaxConfigurationManager() {
     const tax = taxConfigurations.find(t => t.id === id);
     if (tax) {
       toast({
-        title: `${tax.name} ${!tax.is_active ? 'activated' : 'deactivated'}`,
-        description: `Tax configuration has been ${!tax.is_active ? 'activated' : 'deactivated'}.`,
+        title: `${tax.name} ${!tax.is_active ? 'ativado' : 'desativado'}`,
+        description: `A configuração de imposto foi ${!tax.is_active ? 'ativada' : 'desativada'}.`,
       });
     }
   };
 
   const handleAddTax = () => {
-    // Basic validation
+    // Validação básica
     if (!newTax.name || newTax.value <= 0) {
       toast({
         variant: "destructive",
-        title: "Invalid tax configuration",
-        description: "Please enter a valid name and value.",
+        title: "Configuração de imposto inválida",
+        description: "Por favor, insira um nome e valor válidos.",
       });
       return;
     }
 
-    // In a real implementation, this would save to Supabase
+    // Em uma implementação real, isso salvaria no Supabase
     const newId = (Math.random() * 1000).toString();
     setTaxConfigurations([...taxConfigurations, { ...newTax, id: newId, is_active: true }]);
     
@@ -67,8 +65,8 @@ export function TaxConfigurationManager() {
     setShowForm(false);
     
     toast({
-      title: "Tax configuration added",
-      description: `${newTax.name} has been added to your tax configurations.`,
+      title: "Configuração de imposto adicionada",
+      description: `${newTax.name} foi adicionado às suas configurações de impostos.`,
     });
   };
 
@@ -80,7 +78,7 @@ export function TaxConfigurationManager() {
           className="flex items-center gap-2"
         >
           <PlusIcon className="h-4 w-4" />
-          {showForm ? 'Cancel' : 'Add Tax'}
+          {showForm ? 'Cancelar' : 'Adicionar Imposto'}
         </Button>
       </div>
 
@@ -90,18 +88,18 @@ export function TaxConfigurationManager() {
             <form className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <label htmlFor="tax-name" className="text-sm font-medium text-gray-700">Name</label>
+                  <label htmlFor="tax-name" className="text-sm font-medium text-gray-700">Nome</label>
                   <input
                     id="tax-name"
                     type="text"
                     value={newTax.name}
                     onChange={(e) => setNewTax({...newTax, name: e.target.value})}
                     className="w-full border border-gray-300 rounded-md px-3 py-2"
-                    placeholder="e.g. ISS, IRPF, etc."
+                    placeholder="Ex: ISS, IRPF, etc."
                   />
                 </div>
                 <div className="space-y-2">
-                  <label htmlFor="tax-value" className="text-sm font-medium text-gray-700">Value</label>
+                  <label htmlFor="tax-value" className="text-sm font-medium text-gray-700">Valor</label>
                   <div className="flex items-center">
                     <input
                       id="tax-value"
@@ -119,34 +117,34 @@ export function TaxConfigurationManager() {
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <label htmlFor="tax-type" className="text-sm font-medium text-gray-700">Type</label>
+                  <label htmlFor="tax-type" className="text-sm font-medium text-gray-700">Tipo</label>
                   <select
                     id="tax-type"
                     value={newTax.type}
                     onChange={(e) => setNewTax({...newTax, type: e.target.value as 'percentage' | 'fixed'})}
                     className="w-full border border-gray-300 rounded-md px-3 py-2"
                   >
-                    <option value="percentage">Percentage</option>
-                    <option value="fixed">Fixed Amount</option>
+                    <option value="percentage">Porcentagem</option>
+                    <option value="fixed">Valor Fixo</option>
                   </select>
                 </div>
                 <div className="space-y-2">
-                  <label htmlFor="tax-applies-to" className="text-sm font-medium text-gray-700">Applies To</label>
+                  <label htmlFor="tax-applies-to" className="text-sm font-medium text-gray-700">Aplica-se a</label>
                   <select
                     id="tax-applies-to"
                     value={newTax.applies_to}
                     onChange={(e) => setNewTax({...newTax, applies_to: e.target.value as 'income' | 'profit'})}
                     className="w-full border border-gray-300 rounded-md px-3 py-2"
                   >
-                    <option value="income">Gross Income</option>
-                    <option value="profit">Net Profit</option>
+                    <option value="income">Receita Bruta</option>
+                    <option value="profit">Lucro Líquido</option>
                   </select>
                 </div>
               </div>
               
               <div className="flex justify-end">
                 <Button type="button" onClick={handleAddTax}>
-                  Add Tax Configuration
+                  Adicionar Configuração de Imposto
                 </Button>
               </div>
             </form>
@@ -157,8 +155,8 @@ export function TaxConfigurationManager() {
       <div className="space-y-2">
         {taxConfigurations.length === 0 ? (
           <div className="text-center p-6 border border-dashed rounded-md border-gray-300">
-            <p className="text-gray-500">No tax configurations yet.</p>
-            <p className="text-sm mt-2">Add your first tax configuration to get started.</p>
+            <p className="text-gray-500">Nenhuma configuração de imposto ainda.</p>
+            <p className="text-sm mt-2">Adicione sua primeira configuração de imposto para começar.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-2">
@@ -169,12 +167,12 @@ export function TaxConfigurationManager() {
                     <div>
                       <h3 className="font-medium">{tax.name}</h3>
                       <p className="text-sm text-gray-500">
-                        {tax.type === 'percentage' ? `${tax.value}% of ${tax.applies_to === 'income' ? 'gross income' : 'net profit'}` : 
-                        `R$ ${tax.value.toFixed(2)} (fixed)`}
+                        {tax.type === 'percentage' ? `${tax.value}% de ${tax.applies_to === 'income' ? 'receita bruta' : 'lucro líquido'}` : 
+                        `R$ ${tax.value.toFixed(2)} (fixo)`}
                       </p>
                     </div>
                     <div className="flex items-center space-x-2">
-                      <span className="text-sm mr-2">{tax.is_active ? 'Active' : 'Inactive'}</span>
+                      <span className="text-sm mr-2">{tax.is_active ? 'Ativo' : 'Inativo'}</span>
                       <Switch checked={tax.is_active} onCheckedChange={() => handleToggleTax(tax.id)} />
                     </div>
                   </div>

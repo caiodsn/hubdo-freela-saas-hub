@@ -57,8 +57,8 @@ export function AddFinancialRecordDialog({ open, onOpenChange }: AddFinancialRec
     if (!formData.amount || !formData.description || !formData.category) {
       toast({
         variant: "destructive",
-        title: "Validation error",
-        description: "Please fill in all required fields.",
+        title: "Erro de validação",
+        description: "Por favor, preencha todos os campos obrigatórios.",
       });
       return;
     }
@@ -75,16 +75,17 @@ export function AddFinancialRecordDialog({ open, onOpenChange }: AddFinancialRec
         recurrence_type: formData.isRecurring ? formData.recurrenceType : null
       };
 
-      // Use Supabase to create a new record - we don't need to specify user_id as RLS will handle it
-      const { data, error } = await supabase
+      // Importante: Para o Supabase, não precisamos especificar o user_id manualmente
+      // pois o RLS (Row Level Security) vai usar o auth.uid() automaticamente
+      const { error } = await supabase
         .from('financial_records')
         .insert(newRecord);
       
       if (error) throw error;
 
       toast({
-        title: "Record added",
-        description: "The financial record has been successfully added.",
+        title: "Registro adicionado",
+        description: "O registro financeiro foi adicionado com sucesso.",
       });
 
       // Reset form and close dialog
@@ -103,8 +104,8 @@ export function AddFinancialRecordDialog({ open, onOpenChange }: AddFinancialRec
       console.error('Error adding financial record:', error);
       toast({
         variant: "destructive",
-        title: "Error",
-        description: "Failed to add the record. Please try again.",
+        title: "Erro",
+        description: "Falha ao adicionar o registro. Por favor, tente novamente.",
       });
     }
   };
@@ -113,28 +114,28 @@ export function AddFinancialRecordDialog({ open, onOpenChange }: AddFinancialRec
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
-          <DialogTitle>Add Financial Record</DialogTitle>
+          <DialogTitle>Adicionar Registro Financeiro</DialogTitle>
           <DialogDescription>
-            Create a new financial record for your income or expenses.
+            Crie um novo registro financeiro para sua receita ou despesa.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit}>
           <div className="grid gap-4 py-4">
             <div className="grid gap-2">
-              <Label>Type</Label>
+              <Label>Tipo</Label>
               <RadioGroup defaultValue={formData.type} onValueChange={handleTypeChange} className="flex">
                 <div className="flex items-center space-x-2">
                   <RadioGroupItem value="income" id="income" />
-                  <Label htmlFor="income" className="cursor-pointer">Income</Label>
+                  <Label htmlFor="income" className="cursor-pointer">Receita</Label>
                 </div>
                 <div className="flex items-center space-x-2 ml-4">
                   <RadioGroupItem value="expense" id="expense" />
-                  <Label htmlFor="expense" className="cursor-pointer">Expense</Label>
+                  <Label htmlFor="expense" className="cursor-pointer">Despesa</Label>
                 </div>
               </RadioGroup>
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="amount">Amount (R$)</Label>
+              <Label htmlFor="amount">Valor (R$)</Label>
               <Input
                 id="amount"
                 name="amount"
@@ -143,21 +144,21 @@ export function AddFinancialRecordDialog({ open, onOpenChange }: AddFinancialRec
                 min="0"
                 value={formData.amount}
                 onChange={handleChange}
-                placeholder="0.00"
+                placeholder="0,00"
               />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="description">Description</Label>
+              <Label htmlFor="description">Descrição</Label>
               <Textarea
                 id="description"
                 name="description"
                 value={formData.description}
                 onChange={handleChange}
-                placeholder="What is this transaction for?"
+                placeholder="Para que é esta transação?"
               />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="category">Category</Label>
+              <Label htmlFor="category">Categoria</Label>
               <select
                 id="category"
                 name="category"
@@ -165,32 +166,32 @@ export function AddFinancialRecordDialog({ open, onOpenChange }: AddFinancialRec
                 onChange={handleChange}
                 className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                <option value="" disabled>Select a category</option>
+                <option value="" disabled>Selecione uma categoria</option>
                 {formData.type === 'income' ? (
                   <>
-                    <option value="salary">Salary</option>
-                    <option value="freelance">Freelance Work</option>
-                    <option value="investments">Investments</option>
-                    <option value="other_income">Other Income</option>
+                    <option value="salary">Salário</option>
+                    <option value="freelance">Trabalho Freelance</option>
+                    <option value="investments">Investimentos</option>
+                    <option value="other_income">Outras Receitas</option>
                   </>
                 ) : (
                   <>
-                    <option value="rent">Rent/Mortgage</option>
-                    <option value="utilities">Utilities</option>
-                    <option value="food">Food</option>
-                    <option value="transportation">Transportation</option>
-                    <option value="entertainment">Entertainment</option>
-                    <option value="health">Health</option>
-                    <option value="education">Education</option>
-                    <option value="taxes">Taxes</option>
-                    <option value="subscriptions">Subscriptions</option>
-                    <option value="other_expense">Other Expense</option>
+                    <option value="rent">Aluguel/Hipoteca</option>
+                    <option value="utilities">Serviços Públicos</option>
+                    <option value="food">Alimentação</option>
+                    <option value="transportation">Transporte</option>
+                    <option value="entertainment">Entretenimento</option>
+                    <option value="health">Saúde</option>
+                    <option value="education">Educação</option>
+                    <option value="taxes">Impostos</option>
+                    <option value="subscriptions">Assinaturas</option>
+                    <option value="other_expense">Outras Despesas</option>
                   </>
                 )}
               </select>
             </div>
             <div className="grid gap-2">
-              <Label>Date</Label>
+              <Label>Data</Label>
               <div className="flex items-center">
                 <Popover>
                   <PopoverTrigger asChild>
@@ -202,7 +203,7 @@ export function AddFinancialRecordDialog({ open, onOpenChange }: AddFinancialRec
                       )}
                     >
                       <CalendarIcon className="mr-2 h-4 w-4" />
-                      {date ? format(date, "PPP") : <span>Pick a date</span>}
+                      {date ? format(date, "PPP") : <span>Selecione uma data</span>}
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent className="w-auto p-0">
@@ -222,11 +223,11 @@ export function AddFinancialRecordDialog({ open, onOpenChange }: AddFinancialRec
                 checked={formData.isRecurring}
                 onCheckedChange={(checked) => setFormData(prev => ({ ...prev, isRecurring: checked }))}
               />
-              <Label htmlFor="recurring" className="cursor-pointer">This is a recurring transaction</Label>
+              <Label htmlFor="recurring" className="cursor-pointer">Esta é uma transação recorrente</Label>
             </div>
             {formData.isRecurring && (
               <div className="grid gap-2">
-                <Label htmlFor="recurrenceType">Recurrence Type</Label>
+                <Label htmlFor="recurrenceType">Tipo de Recorrência</Label>
                 <select
                   id="recurrenceType"
                   name="recurrenceType"
@@ -234,19 +235,19 @@ export function AddFinancialRecordDialog({ open, onOpenChange }: AddFinancialRec
                   onChange={handleChange}
                   className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  <option value="daily">Daily</option>
-                  <option value="weekly">Weekly</option>
-                  <option value="monthly">Monthly</option>
-                  <option value="yearly">Yearly</option>
+                  <option value="daily">Diária</option>
+                  <option value="weekly">Semanal</option>
+                  <option value="monthly">Mensal</option>
+                  <option value="yearly">Anual</option>
                 </select>
               </div>
             )}
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              Cancel
+              Cancelar
             </Button>
-            <Button type="submit">Add Record</Button>
+            <Button type="submit">Adicionar Registro</Button>
           </DialogFooter>
         </form>
       </DialogContent>

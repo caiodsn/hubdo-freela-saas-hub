@@ -15,7 +15,7 @@ export function FinancialCharts({ dateRange }: FinancialChartsProps) {
 
   const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884D8'];
 
-  // Prepare data for the income vs expenses chart
+  // Preparar dados para o gráfico de receitas vs despesas
   const monthlyData = useMemo(() => {
     if (!financialRecords?.length) return [];
 
@@ -24,7 +24,7 @@ export function FinancialCharts({ dateRange }: FinancialChartsProps) {
     financialRecords.forEach(record => {
       const date = new Date(record.date);
       const monthKey = `${date.getFullYear()}-${date.getMonth() + 1}`;
-      const monthName = date.toLocaleString('default', { month: 'short' });
+      const monthName = date.toLocaleString('pt-BR', { month: 'short' });
 
       if (!months[monthKey]) {
         months[monthKey] = {
@@ -46,7 +46,7 @@ export function FinancialCharts({ dateRange }: FinancialChartsProps) {
     return Object.values(months);
   }, [financialRecords]);
 
-  // Prepare data for the expenses by category pie chart
+  // Preparar dados para o gráfico de despesas por categoria
   const categoryData = useMemo(() => {
     if (!financialRecords?.length) return [];
 
@@ -68,7 +68,7 @@ export function FinancialCharts({ dateRange }: FinancialChartsProps) {
   if (loading) {
     return (
       <div className="flex justify-center items-center h-64">
-        <p>Loading financial charts...</p>
+        <p>Carregando gráficos financeiros...</p>
       </div>
     );
   }
@@ -76,7 +76,7 @@ export function FinancialCharts({ dateRange }: FinancialChartsProps) {
   if (error) {
     return (
       <div className="bg-red-50 border border-red-200 rounded-md p-4">
-        <p className="text-red-600">Error loading financial data: {error}</p>
+        <p className="text-red-600">Erro ao carregar dados financeiros: {error}</p>
       </div>
     );
   }
@@ -84,8 +84,8 @@ export function FinancialCharts({ dateRange }: FinancialChartsProps) {
   if (financialRecords.length === 0) {
     return (
       <div className="text-center p-8 border border-dashed rounded-md border-gray-300 h-64 flex flex-col items-center justify-center">
-        <p className="text-gray-500">No financial data available for the selected period.</p>
-        <p className="text-sm mt-2">Try changing the date range or add new records.</p>
+        <p className="text-gray-500">Nenhum dado financeiro disponível para o período selecionado.</p>
+        <p className="text-sm mt-2">Tente alterar o intervalo de datas ou adicionar novos registros.</p>
       </div>
     );
   }
@@ -94,8 +94,8 @@ export function FinancialCharts({ dateRange }: FinancialChartsProps) {
     <div>
       <Tabs defaultValue="income-expenses">
         <TabsList className="mb-4">
-          <TabsTrigger value="income-expenses">Income vs Expenses</TabsTrigger>
-          <TabsTrigger value="categories">Expenses by Category</TabsTrigger>
+          <TabsTrigger value="income-expenses">Receitas vs Despesas</TabsTrigger>
+          <TabsTrigger value="categories">Despesas por Categoria</TabsTrigger>
         </TabsList>
         
         <TabsContent value="income-expenses" className="mt-2">
@@ -110,8 +110,8 @@ export function FinancialCharts({ dateRange }: FinancialChartsProps) {
                 <YAxis />
                 <Tooltip formatter={(value) => `R$ ${Number(value).toFixed(2)}`} />
                 <Legend />
-                <Bar dataKey="income" name="Income" fill="#4ade80" />
-                <Bar dataKey="expenses" name="Expenses" fill="#f87171" />
+                <Bar dataKey="income" name="Receitas" fill="#4ade80" />
+                <Bar dataKey="expenses" name="Despesas" fill="#f87171" />
               </BarChart>
             </ResponsiveContainer>
           </div>

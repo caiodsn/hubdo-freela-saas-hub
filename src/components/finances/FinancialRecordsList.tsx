@@ -1,6 +1,5 @@
 
 import React, { useState } from 'react';
-import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { useFinancialData } from "@/hooks/useFinancialData";
@@ -18,16 +17,16 @@ export function FinancialRecordsList({ dateRange }: FinancialRecordsListProps) {
 
   const handleDelete = async (id: string) => {
     try {
-      // In a real implementation, this would delete the record via Supabase
+      // Em uma implementação real, isso excluiria o registro via Supabase
       toast({
-        title: "Record deleted",
-        description: "The financial record has been removed.",
+        title: "Registro excluído",
+        description: "O registro financeiro foi removido.",
       });
     } catch (error) {
       toast({
         variant: "destructive",
-        title: "Error",
-        description: "Failed to delete the record. Please try again.",
+        title: "Erro",
+        description: "Falha ao excluir o registro. Por favor, tente novamente.",
       });
     }
   };
@@ -39,7 +38,7 @@ export function FinancialRecordsList({ dateRange }: FinancialRecordsListProps) {
   if (loading) {
     return (
       <div className="flex justify-center items-center h-40">
-        <p>Loading financial records...</p>
+        <p>Carregando registros financeiros...</p>
       </div>
     );
   }
@@ -47,7 +46,7 @@ export function FinancialRecordsList({ dateRange }: FinancialRecordsListProps) {
   if (error) {
     return (
       <div className="bg-red-50 border border-red-200 rounded-md p-4">
-        <p className="text-red-600">Error loading financial records: {error}</p>
+        <p className="text-red-600">Erro ao carregar registros financeiros: {error}</p>
       </div>
     );
   }
@@ -55,8 +54,8 @@ export function FinancialRecordsList({ dateRange }: FinancialRecordsListProps) {
   if (financialRecords.length === 0) {
     return (
       <div className="text-center p-8 border border-dashed rounded-md border-gray-300">
-        <p className="text-gray-500">No financial records found for the selected period.</p>
-        <p className="text-sm mt-2">Try changing the date range or add a new record.</p>
+        <p className="text-gray-500">Nenhum registro financeiro encontrado para o período selecionado.</p>
+        <p className="text-sm mt-2">Tente alterar o intervalo de datas ou adicionar um novo registro.</p>
       </div>
     );
   }
@@ -81,7 +80,7 @@ export function FinancialRecordsList({ dateRange }: FinancialRecordsListProps) {
                     </span>
                     {record.is_recurring && (
                       <span className="text-xs px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">
-                        Recurring
+                        Recorrente
                       </span>
                     )}
                   </div>

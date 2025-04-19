@@ -39,7 +39,7 @@ export const FinanceSummary = ({ revenue, expenses, profit }: FinanceSummaryProp
           </div>
           <div className="rounded-lg bg-red-50 p-4">
             <div className="text-sm font-medium text-gray-500 mb-1">
-              Gastos em Maio
+              Despesas em Maio
             </div>
             <div className="text-2xl font-bold text-gray-900">
               {formatCurrency(expenses)}
