@@ -39,7 +39,7 @@ export const login = async (email: string, password: string): Promise<User> => {
         .from('app_users')
         .insert({
           auth_id: data.user.id,
-          name: data.user.user_metadata.name || email.split('@')[0],
+          name: data.user.user_metadata?.name || email.split('@')[0],
           email: data.user.email,
           role: 'subscriber'
         })
@@ -146,161 +146,25 @@ export const register = async (
   }
 };
 
-// Now let's update the seedData function to properly create test users
-<lov-write file_path="src/seedData.ts">
-import { supabase } from '@/integrations/supabase/client';
-import { Database } from '@/integrations/supabase/types';
+// Helper function to check if user is authenticated
+export const isAuthenticated = (): boolean => {
+  const token = localStorage.getItem(TOKEN_KEY);
+  return !!token; // Returns true if token exists and not empty
+};
 
-export const createExampleUsers = async () => {
+// Logout function
+export const logout = async (): Promise<void> => {
   try {
-    // Define client data with proper typing to match table requirements
-    const exampleClients: Database['public']['Tables']['clients']['Insert'][] = [
-      {
-        type: 'individual',
-        first_name: 'João',
-        last_name: 'Silva',
-        email: 'joao.silva@example.com',
-        phone: '(11) 98765-4321',
-        address: 'Rua das Flores, 123, São Paulo - SP',
-        status: 'active',
-        user_id: 'cbe66ea0-bdbb-4110-a971-f25d6d272bbf'
-      },
-      {
-        type: 'individual',
-        first_name: 'Maria',
-        last_name: 'Santos',
-        email: 'maria.santos@example.com',
-        phone: '(21) 98765-4321',
-        address: 'Av. Atlântica, 456, Rio de Janeiro - RJ',
-        status: 'active',
-        user_id: 'cbe66ea0-bdbb-4110-a971-f25d6d272bbf'
-      },
-      {
-        type: 'business',
-        company_name: 'Tecnologia Inovadora LTDA',
-        trading_name: 'TecInova',
-        cnpj: '12.345.678/0001-90',
-        email: 'contato@tecinova.com',
-        phone: '(11) 3456-7890',
-        address: 'Av. Paulista, 1000, São Paulo - SP',
-        status: 'active',
-        user_id: 'cbe66ea0-bdbb-4110-a971-f25d6d272bbf',
-        website: 'www.tecinova.com'
-      }
-    ];
-
-    // Add each client to the database one by one
-    for (const client of exampleClients) {
-      const { error } = await supabase.from('clients').insert(client);
-      
-      if (error) {
-        console.error("Error creating example client:", error);
-        return { success: false, error };
-      }
-    }
-
-    console.log("Example clients created successfully!");
-    return { success: true };
+    await supabase.auth.signOut();
+    localStorage.removeItem(USER_KEY);
+    localStorage.removeItem(TOKEN_KEY);
   } catch (error) {
-    console.error("Error creating example clients:", error);
-    return { success: false, error };
+    console.error('Logout error:', error);
   }
 };
 
-export const createExampleAuthUsers = async () => {
-  try {
-    const password = 'password123'; // Simple password for examples
-    
-    // Create an admin user using signUp instead of admin.createUser
-    const { data: adminData, error: adminError } = await supabase.auth.signUp({
-      email: 'admin@hubdofreela.com',
-      password,
-      options: {
-        data: { 
-          name: 'Admin User',
-          role: 'admin' 
-        }
-      }
-    });
-    
-    if (adminError) throw adminError;
-    
-    // Wait a bit for the trigger to create the user in app_users
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    // Update the role to admin
-    if (adminData?.user) {
-      // Find the user in app_users
-      const { data: userData } = await supabase
-        .from('app_users')
-        .select('id')
-        .eq('auth_id', adminData.user.id)
-        .maybeSingle();
-        
-      if (userData) {
-        await supabase
-          .from('app_users')
-          .update({ role: 'admin' })
-          .eq('id', userData.id);
-      } else {
-        // Create the user manually if not found
-        await supabase
-          .from('app_users')
-          .insert({ 
-            auth_id: adminData.user.id,
-            name: 'Admin User',
-            email: 'admin@hubdofreela.com',
-            role: 'admin' 
-          });
-      }
-    }
-    
-    // Create a subscriber user
-    const { data: subscriberData, error: subscriberError } = await supabase.auth.signUp({
-      email: 'subscriber@hubdofreela.com',
-      password,
-      options: {
-        data: { 
-          name: 'Subscriber User',
-          role: 'subscriber' 
-        }
-      }
-    });
-    
-    if (subscriberError) throw subscriberError;
-    
-    // Wait a bit for the trigger to create the user
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    // Make sure subscriber exists in app_users
-    if (subscriberData?.user) {
-      // Find the user in app_users
-      const { data: userData } = await supabase
-        .from('app_users')
-        .select('id')
-        .eq('auth_id', subscriberData.user.id)
-        .maybeSingle();
-        
-      if (!userData) {
-        // Create the user manually if not found
-        await supabase
-          .from('app_users')
-          .insert({ 
-            auth_id: subscriberData.user.id,
-            name: 'Subscriber User',
-            email: 'subscriber@hubdofreela.com',
-            role: 'subscriber' 
-          });
-      }
-    }
-    
-    console.log("Test users created successfully!");
-    console.log("Admin: admin@hubdofreela.com / password123");
-    console.log("Subscriber: subscriber@hubdofreela.com / password123");
-    
-    return { success: true };
-  } catch (error) {
-    console.error("Error creating test users:", error);
-    return { success: false, error };
-  }
+// Get current user data
+export const getCurrentUser = (): User | null => {
+  const userData = localStorage.getItem(USER_KEY);
+  return userData ? JSON.parse(userData) : null;
 };

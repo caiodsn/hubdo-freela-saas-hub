@@ -59,47 +59,91 @@ export const createExampleUsers = async () => {
 };
 
 export const createExampleAuthUsers = async () => {
-  const password = 'password123'; // Simple password for examples
-  
   try {
-    // Create an admin user
-    const { data: adminData, error: adminError } = await supabase.auth.admin.createUser({
+    const password = 'password123'; // Simple password for examples
+    
+    // Create an admin user using signUp instead of admin.createUser
+    const { data: adminData, error: adminError } = await supabase.auth.signUp({
       email: 'admin@hubdofreela.com',
       password,
-      email_confirm: true,
-      user_metadata: { name: 'Admin User' }
+      options: {
+        data: { 
+          name: 'Admin User',
+          role: 'admin' 
+        }
+      }
     });
     
     if (adminError) throw adminError;
     
     // Wait a bit for the trigger to create the user in app_users
-    await new Promise(resolve => setTimeout(resolve, 500));
+    await new Promise(resolve => setTimeout(resolve, 1000));
     
     // Update the role to admin
-    if (adminData.user) {
+    if (adminData?.user) {
+      // Find the user in app_users
       const { data: userData } = await supabase
         .from('app_users')
         .select('id')
         .eq('auth_id', adminData.user.id)
-        .single();
+        .maybeSingle();
         
       if (userData) {
         await supabase
           .from('app_users')
           .update({ role: 'admin' })
           .eq('id', userData.id);
+      } else {
+        // Create the user manually if not found
+        await supabase
+          .from('app_users')
+          .insert({ 
+            auth_id: adminData.user.id,
+            name: 'Admin User',
+            email: 'admin@hubdofreela.com',
+            role: 'admin' 
+          });
       }
     }
     
     // Create a subscriber user
-    const { data: subscriberData, error: subscriberError } = await supabase.auth.admin.createUser({
+    const { data: subscriberData, error: subscriberError } = await supabase.auth.signUp({
       email: 'subscriber@hubdofreela.com',
       password,
-      email_confirm: true,
-      user_metadata: { name: 'Subscriber User' }
+      options: {
+        data: { 
+          name: 'Subscriber User',
+          role: 'subscriber' 
+        }
+      }
     });
     
     if (subscriberError) throw subscriberError;
+    
+    // Wait a bit for the trigger to create the user
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    
+    // Make sure subscriber exists in app_users
+    if (subscriberData?.user) {
+      // Find the user in app_users
+      const { data: userData } = await supabase
+        .from('app_users')
+        .select('id')
+        .eq('auth_id', subscriberData.user.id)
+        .maybeSingle();
+        
+      if (!userData) {
+        // Create the user manually if not found
+        await supabase
+          .from('app_users')
+          .insert({ 
+            auth_id: subscriberData.user.id,
+            name: 'Subscriber User',
+            email: 'subscriber@hubdofreela.com',
+            role: 'subscriber' 
+          });
+      }
+    }
     
     console.log("Test users created successfully!");
     console.log("Admin: admin@hubdofreela.com / password123");
