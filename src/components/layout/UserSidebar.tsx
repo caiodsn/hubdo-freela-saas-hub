@@ -138,7 +138,7 @@ export function UserSidebar() {
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter className="border-t p-4">
-        <SidebarMenuButton className="w-full" onClick={handleLogout} disabled={isLoggingOut}>
+        <SidebarMenuButton className="w-full" onClick={handleLogout} disabled={isLoggingOut} tooltip="Sair">
           <LogOut className="h-5 w-5" />
           <span>{isLoggingOut ? 'Saindo...' : 'Sair'}</span>
         </SidebarMenuButton>
