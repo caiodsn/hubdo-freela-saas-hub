@@ -3,6 +3,7 @@ import { StepsList } from "@/components/dashboard/StepsList";
 import { ActionsList } from "@/components/dashboard/ActionsList";
 import { FinanceSummary } from "@/components/dashboard/FinanceSummary";
 import { ActiveProjects } from "@/components/dashboard/ActiveProjects";
+import { useFinancialData } from '@/hooks/useFinancialData';
 
 export default function Dashboard() {
   const onboardingSteps = [
@@ -35,21 +36,58 @@ export default function Dashboard() {
     },
   ];
 
+  const dateRange = {
+    from: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
+    to: new Date()
+  };
+
+  const { financialRecords } = useFinancialData(dateRange);
+
+  const calculateFinancialSummary = () => {
+    if (!financialRecords?.length) return { revenue: 0, expenses: 0, profit: 0 };
+
+    const summary = financialRecords.reduce(
+      (acc, record) => {
+        const amount = Number(record.amount) || 0;
+        if (record.type === 'income') {
+          acc.revenue += amount;
+        } else if (record.type === 'expense') {
+          acc.expenses += amount;
+        }
+        return acc;
+      },
+      { revenue: 0, expenses: 0, profit: 0 }
+    );
+
+    summary.profit = summary.revenue - summary.expenses;
+    return summary;
+  };
+
+  const financialSummary = calculateFinancialSummary();
+
+  const areAllStepsCompleted = onboardingSteps.every(step => step.completed);
+
   return (
     <div className="space-y-6">
       <WelcomeCard userName="Usuário" />
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="md:col-span-3">
-          <StepsList steps={onboardingSteps} />
-        </div>
+        {!areAllStepsCompleted && (
+          <div className="md:col-span-3">
+            <StepsList steps={onboardingSteps} />
+          </div>
+        )}
 
         <div className="md:col-span-3">
           <ActionsList />
         </div>
 
         <div className="md:col-span-3">
-          <FinanceSummary revenue={5280} expenses={1420} profit={3860} />
+          <FinanceSummary 
+            revenue={financialSummary.revenue} 
+            expenses={financialSummary.expenses} 
+            profit={financialSummary.profit} 
+          />
         </div>
 
         <div className="md:col-span-3">

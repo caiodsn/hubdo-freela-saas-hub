@@ -20,27 +20,27 @@ export const ActionsList = () => {
     {
       title: "Cadastrar cliente",
       icon: <Users className="h-6 w-6 text-blue-600" />,
-      href: "/clients/new",
+      href: "/clients",
     },
     {
       title: "Criar projeto",
       icon: <PlusCircle className="h-6 w-6 text-blue-600" />,
-      href: "/projects/new",
+      href: "/projects",
     },
     {
       title: "Criar proposta",
       icon: <FileText className="h-6 w-6 text-blue-600" />,
-      href: "/proposals/new",
+      href: "/proposals",
     },
     {
       title: "Criar contrato",
       icon: <ClipboardList className="h-6 w-6 text-blue-600" />,
-      href: "/contracts/new",
+      href: "/contracts",
     },
     {
       title: "Registrar movimentação",
       icon: <Banknote className="h-6 w-6 text-blue-600" />,
-      href: "/finances/new",
+      href: "/finances",
     },
   ];
 
