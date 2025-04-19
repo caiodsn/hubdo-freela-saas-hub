@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -16,7 +17,6 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from "@/hooks/use-toast";
 import { generatePassword } from '@/utils/passwordUtils';
 import { Separator } from '@/components/ui/separator';
-import { getCurrentUser } from '@/helpers/auth';
 
 const formSchema = z.object({
   company_name: z.string().optional(),
@@ -63,13 +63,21 @@ export const BusinessClientForm: React.FC<BusinessClientFormProps> = ({ onSucces
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     try {
-      const currentUser = getCurrentUser();
-      if (!currentUser) {
-        throw new Error('Usuário não autenticado');
+      // Get the current authenticated user's session
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+      
+      if (sessionError) {
+        throw new Error('Erro ao obter sessão do usuário');
       }
-
+      
+      if (!session?.user?.id) {
+        throw new Error('Usuário não está autenticado');
+      }
+      
+      const userId = session.user.id;
+      
       const { error } = await supabase.from('clients').insert({
-        user_id: currentUser.id,
+        user_id: userId,
         type: 'business',
         document_type: 'cnpj',
         company_name: values.company_name,
@@ -88,7 +96,10 @@ export const BusinessClientForm: React.FC<BusinessClientFormProps> = ({ onSucces
         password: values.password,
       });
 
-      if (error) throw error;
+      if (error) {
+        console.error("Database error:", error);
+        throw error;
+      }
       
       onSuccess();
     } catch (error) {

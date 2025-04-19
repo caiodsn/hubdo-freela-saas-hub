@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -17,7 +16,6 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from "@/hooks/use-toast";
 import { generatePassword } from '@/utils/passwordUtils';
 import { Separator } from '@/components/ui/separator';
-import { getCurrentUser } from '@/helpers/auth';
 
 const formSchema = z.object({
   first_name: z.string().min(1, { message: "Nome é obrigatório" }),
@@ -36,10 +34,10 @@ interface IndividualClientFormProps {
   onSuccess: () => void;
 }
 
-// Define the Step type that was missing
+// Define the Step type
 type Step = 'personal' | 'contact' | 'social';
 
-// Redefine the STEPS object that was also missing
+// Define the STEPS object
 const STEPS = {
   personal: {
     title: 'Dados Pessoais',
@@ -79,13 +77,21 @@ export const IndividualClientForm: React.FC<IndividualClientFormProps> = ({ onSu
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     try {
-      const currentUser = getCurrentUser();
-      if (!currentUser) {
-        throw new Error('Usuário não autenticado');
+      // Get the current authenticated user's session
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+      
+      if (sessionError) {
+        throw new Error('Erro ao obter sessão do usuário');
       }
       
+      if (!session?.user?.id) {
+        throw new Error('Usuário não está autenticado');
+      }
+      
+      const userId = session.user.id;
+      
       const { error } = await supabase.from('clients').insert({
-        user_id: currentUser.id,
+        user_id: userId,
         type: 'individual',
         document_type: 'cpf',
         first_name: values.first_name,
@@ -100,7 +106,10 @@ export const IndividualClientForm: React.FC<IndividualClientFormProps> = ({ onSu
         password: values.password,
       });
 
-      if (error) throw error;
+      if (error) {
+        console.error("Database error:", error);
+        throw error;
+      }
       
       onSuccess();
     } catch (error) {

@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { ClientsTable } from '@/components/clients/ClientsTable';
 import { ClientFormDialog } from '@/components/clients/ClientFormDialog';
@@ -19,12 +18,27 @@ export default function ClientsPage() {
   const { data: clients, isLoading, error, refetch } = useQuery({
     queryKey: ['clients'],
     queryFn: async () => {
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+      
+      if (sessionError || !session?.user?.id) {
+        console.error("Auth session error:", sessionError);
+        throw new Error('Usuário não autenticado');
+      }
+      
+      console.log("Fetching clients for user:", session.user.id);
+      
       const { data, error } = await supabase
         .from('clients')
         .select('*')
+        .eq('user_id', session.user.id)
         .order('created_at', { ascending: false });
       
-      if (error) throw error;
+      if (error) {
+        console.error("Database error:", error);
+        throw error;
+      }
+      
+      console.log("Fetched clients:", data?.length || 0);
       return data || [];
     }
   });
