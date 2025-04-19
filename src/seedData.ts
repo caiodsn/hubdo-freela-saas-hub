@@ -4,8 +4,8 @@ import { Database } from '@/integrations/supabase/types';
 
 export const createExampleUsers = async () => {
   try {
-    // Define o tipo específico dos clientes usando o tipo Database
-    const exampleClients: Partial<Database['public']['Tables']['clients']['Insert']>[] = [
+    // Define client data with proper typing to match table requirements
+    const exampleClients: Database['public']['Tables']['clients']['Insert'][] = [
       {
         type: 'individual',
         first_name: 'João',
@@ -40,7 +40,7 @@ export const createExampleUsers = async () => {
       }
     ];
 
-    // Add each client to the database
+    // Add each client to the database one by one
     for (const client of exampleClients) {
       const { error } = await supabase.from('clients').insert(client);
       
