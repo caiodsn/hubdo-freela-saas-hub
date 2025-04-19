@@ -1,4 +1,3 @@
-
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -41,7 +40,7 @@ const AppRoutes = () => {
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/clients" element={<ClientsPage />} />
         <Route path="/services" element={<ServicesPage />} />
-        <Route path="/proposals" element={<Dashboard />} />
+        <Route path="/proposals" element={<ProposalsPage />} />
         <Route path="/finances" element={<FinancesPage />} />
         <Route path="/business-data" element={<BusinessDataPage />} />
         <Route path="/users" element={<UsersManagementPage />} />

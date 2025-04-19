@@ -391,6 +391,143 @@ export type Database = {
         }
         Relationships: []
       }
+      proposal_items: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          name: string
+          price: number
+          proposal_id: string
+          quantity: number
+          service_id: string | null
+          total: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          name: string
+          price: number
+          proposal_id: string
+          quantity?: number
+          service_id?: string | null
+          total: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          name?: string
+          price?: number
+          proposal_id?: string
+          quantity?: number
+          service_id?: string | null
+          total?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "proposal_items_proposal_id_fkey"
+            columns: ["proposal_id"]
+            isOneToOne: false
+            referencedRelation: "proposals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "proposal_items_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      proposals: {
+        Row: {
+          access_password: string | null
+          client_id: string | null
+          created_at: string
+          custom_attributes: Json | null
+          enable_accept_button: boolean
+          fifty_fifty: boolean | null
+          id: string
+          installment_period: string | null
+          interest_rate: number | null
+          is_public: boolean
+          notes: string | null
+          payment_terms: string
+          requires_password: boolean
+          status: string
+          title: string
+          total_value: number
+          updated_at: string
+          url_token: string
+          user_id: string
+          valid_until: string
+          viewed_at: string | null
+          viewed_by_client: boolean
+        }
+        Insert: {
+          access_password?: string | null
+          client_id?: string | null
+          created_at?: string
+          custom_attributes?: Json | null
+          enable_accept_button?: boolean
+          fifty_fifty?: boolean | null
+          id?: string
+          installment_period?: string | null
+          interest_rate?: number | null
+          is_public?: boolean
+          notes?: string | null
+          payment_terms?: string
+          requires_password?: boolean
+          status?: string
+          title: string
+          total_value?: number
+          updated_at?: string
+          url_token?: string
+          user_id: string
+          valid_until: string
+          viewed_at?: string | null
+          viewed_by_client?: boolean
+        }
+        Update: {
+          access_password?: string | null
+          client_id?: string | null
+          created_at?: string
+          custom_attributes?: Json | null
+          enable_accept_button?: boolean
+          fifty_fifty?: boolean | null
+          id?: string
+          installment_period?: string | null
+          interest_rate?: number | null
+          is_public?: boolean
+          notes?: string | null
+          payment_terms?: string
+          requires_password?: boolean
+          status?: string
+          title?: string
+          total_value?: number
+          updated_at?: string
+          url_token?: string
+          user_id?: string
+          valid_until?: string
+          viewed_at?: string | null
+          viewed_by_client?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "proposals_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       services: {
         Row: {
           created_at: string
