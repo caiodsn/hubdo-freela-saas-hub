@@ -1,4 +1,3 @@
-
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -13,6 +12,7 @@ import AdminDashboard from "./pages/admin/AdminDashboard";
 import ClientsPage from "./pages/clients/ClientsPage";
 import ServicesPage from "./pages/services/ServicesPage";
 import NotFound from "./pages/NotFound";
+import ContractsPage from "./pages/contracts/ContractsPage";
 
 const queryClient = new QueryClient();
 
@@ -33,8 +33,8 @@ const App = () => (
           <Route path="/" element={<MainLayout />}>
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/clients" element={<ClientsPage />} />
-            <Route path="/services" element={<ServicesPage />} /> {/* Serviços agora usa o componente ServicesPage */}
-            <Route path="/contracts" element={<Dashboard />} />
+            <Route path="/services" element={<ServicesPage />} />
+            <Route path="/contracts" element={<ContractsPage />} />
             <Route path="/proposals" element={<Dashboard />} />
             <Route path="/finances" element={<Dashboard />} />
             <Route path="/business-data" element={<Dashboard />} />
