@@ -36,7 +36,7 @@ export const login = async (email: string, password: string): Promise<User> => {
     const { data: appUser, error: userError } = await supabase
       .from('app_users')
       .select('*')
-      .eq('auth_id', data.user.id)
+      .eq('email', data.user.email)
       .maybeSingle();
 
     if (userError) {

@@ -63,143 +63,89 @@ export const createExampleAuthUsers = async () => {
     const password = 'password123'; // Simple password for examples
     
     console.log("Creating test users...");
+
+    // Verificar se já existem usuários com esses e-mails
+    const { data: existingUsers, error: fetchError } = await supabase
+      .from('app_users')
+      .select('email')
+      .in('email', ['admin@hubdofreela.com', 'subscriber@hubdofreela.com']);
+
+    if (fetchError) {
+      console.error("Error checking existing users:", fetchError);
+      throw fetchError;
+    }
+
+    // Obter emails existentes
+    const existingEmails = existingUsers ? existingUsers.map(user => user.email) : [];
     
-    // Clear any existing test users first
-    try {
-      // Find users by email and delete them
-      const { data: existingAdminEmail } = await supabase
-        .from('app_users')
-        .select('email')
-        .eq('email', 'admin@hubdofreela.com')
-        .single();
-        
-      const { data: existingSubscriberEmail } = await supabase
-        .from('app_users')
-        .select('email')
-        .eq('email', 'subscriber@hubdofreela.com')
-        .single();
-        
-      if (existingAdminEmail) {
-        console.log("Removing existing admin user");
-        // Find auth user by email
-        const { data: authUsers } = await supabase.auth.admin.listUsers();
-        const adminUser = authUsers?.users.find(u => u.email === 'admin@hubdofreela.com');
-        
-        if (adminUser?.id) {
-          await supabase.auth.admin.deleteUser(adminUser.id);
+    // Criar array de usuários a serem criados
+    const usersToCreate = [];
+    
+    // Admin user
+    if (!existingEmails.includes('admin@hubdofreela.com')) {
+      console.log("Creating admin user");
+      usersToCreate.push({
+        email: 'admin@hubdofreela.com',
+        password,
+        user_metadata: { name: 'Admin User' },
+        email_confirm: true
+      });
+    }
+    
+    // Subscriber user
+    if (!existingEmails.includes('subscriber@hubdofreela.com')) {
+      console.log("Creating subscriber user");
+      usersToCreate.push({
+        email: 'subscriber@hubdofreela.com',
+        password,
+        user_metadata: { name: 'Subscriber User' },
+        email_confirm: true
+      });
+    }
+    
+    // Criar usuários se necessário
+    for (const userData of usersToCreate) {
+      // Usar signUp para criar usuários em vez de admin.createUser
+      const { data, error } = await supabase.auth.signUp({
+        email: userData.email,
+        password: userData.password,
+        options: {
+          data: { name: userData.user_metadata.name }
         }
+      });
+      
+      if (error) {
+        console.error(`Error creating user ${userData.email}:`, error);
+        throw error;
       }
       
-      if (existingSubscriberEmail) {
-        console.log("Removing existing subscriber user");
-        // Find auth user by email
-        const { data: authUsers } = await supabase.auth.admin.listUsers();
-        const subUser = authUsers?.users.find(u => u.email === 'subscriber@hubdofreela.com');
-        
-        if (subUser?.id) {
-          await supabase.auth.admin.deleteUser(subUser.id);
-        }
-      }
+      console.log(`User created successfully: ${userData.email}`);
       
-      // Clean up any remaining entries in app_users
-      await supabase
-        .from('app_users')
-        .delete()
-        .in('email', ['admin@hubdofreela.com', 'subscriber@hubdofreela.com']);
-    } catch (e) {
-      console.log("Error while cleaning old users:", e);
-      // Continue with user creation even if deletion fails
-    }
-    
-    // Create an admin user
-    const { data: adminData, error: adminError } = await supabase.auth.admin.createUser({
-      email: 'admin@hubdofreela.com',
-      password,
-      email_confirm: true,
-      user_metadata: { 
-        name: 'Admin User'
-      }
-    });
-    
-    if (adminError) {
-      console.error("Admin creation error:", adminError);
-      throw adminError;
-    }
-    
-    console.log("Admin user created:", adminData?.user);
-    
-    // Wait a bit for the trigger to create the user in app_users
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    // Update the role to admin
-    if (adminData?.user) {
-      // Find the user in app_users
-      const { data: userData } = await supabase
-        .from('app_users')
-        .select('id')
-        .eq('auth_id', adminData.user.id)
-        .maybeSingle();
+      // Se for o admin, atualizar o papel para 'admin'
+      if (userData.email === 'admin@hubdofreela.com' && data.user) {
+        // Esperar um pouco para o trigger criar o usuário em app_users
+        await new Promise(resolve => setTimeout(resolve, 1000));
         
-      if (userData) {
-        console.log("Updating admin role for user:", userData.id);
-        await supabase
+        const { data: appUser, error: userError } = await supabase
           .from('app_users')
-          .update({ role: 'admin' })
-          .eq('id', userData.id);
-      } else {
-        // Create the user manually if not found
-        console.log("Creating admin user manually");
-        await supabase
-          .from('app_users')
-          .insert({ 
-            auth_id: adminData.user.id,
-            name: 'Admin User',
-            email: 'admin@hubdofreela.com',
-            role: 'admin' 
-          });
-      }
-    }
-    
-    // Create a subscriber user
-    const { data: subscriberData, error: subscriberError } = await supabase.auth.admin.createUser({
-      email: 'subscriber@hubdofreela.com',
-      password,
-      email_confirm: true,
-      user_metadata: { 
-        name: 'Subscriber User'
-      }
-    });
-    
-    if (subscriberError) {
-      console.error("Subscriber creation error:", subscriberError);
-      throw subscriberError;
-    }
-    
-    console.log("Subscriber user created:", subscriberData?.user);
-    
-    // Wait a bit for the trigger to create the user
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    // Make sure subscriber exists in app_users
-    if (subscriberData?.user) {
-      // Find the user in app_users
-      const { data: userData } = await supabase
-        .from('app_users')
-        .select('id')
-        .eq('auth_id', subscriberData.user.id)
-        .maybeSingle();
-        
-      if (!userData) {
-        // Create the user manually if not found
-        console.log("Creating subscriber user manually");
-        await supabase
-          .from('app_users')
-          .insert({ 
-            auth_id: subscriberData.user.id,
-            name: 'Subscriber User',
-            email: 'subscriber@hubdofreela.com',
-            role: 'subscriber' 
-          });
+          .select('id')
+          .eq('email', 'admin@hubdofreela.com')
+          .maybeSingle();
+          
+        if (userError) {
+          console.error("Error fetching app user:", userError);
+        } else if (appUser) {
+          const { error: updateError } = await supabase
+            .from('app_users')
+            .update({ role: 'admin' })
+            .eq('id', appUser.id);
+            
+          if (updateError) {
+            console.error("Error updating admin role:", updateError);
+          } else {
+            console.log("Admin role updated successfully");
+          }
+        }
       }
     }
     

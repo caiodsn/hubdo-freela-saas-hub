@@ -23,6 +23,7 @@ export default function Login() {
     password: "",
     remember: false,
   });
+  const [isCreatingUsers, setIsCreatingUsers] = useState(false);
 
   useEffect(() => {
     const checkSession = async () => {
@@ -61,6 +62,7 @@ export default function Login() {
       }
 
       console.log(`Attempting to log in with email: ${formData.email}`);
+      console.log('Password length:', formData.password.length);
 
       const user = await login(formData.email, formData.password);
       
@@ -100,10 +102,10 @@ export default function Login() {
   };
 
   const createTestUsers = async () => {
+    setIsCreatingUsers(true);
     const { createExampleAuthUsers } = await import('@/seedData');
     
     try {
-      setIsLoggingIn(true);
       const result = await createExampleAuthUsers();
       if (result.success) {
         toast({
@@ -125,7 +127,7 @@ export default function Login() {
         variant: "destructive"
       });
     } finally {
-      setIsLoggingIn(false);
+      setIsCreatingUsers(false);
     }
   };
 
@@ -222,9 +224,9 @@ export default function Login() {
                   size="sm" 
                   className="mt-2 text-xs h-7 w-full"
                   onClick={createTestUsers}
-                  disabled={isLoggingIn}
+                  disabled={isCreatingUsers || isLoggingIn}
                 >
-                  Criar usuários de teste
+                  {isCreatingUsers ? "Criando usuários..." : "Criar usuários de teste"}
                 </Button>
               </div>
             </CardContent>
