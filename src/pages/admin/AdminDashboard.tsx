@@ -1,255 +1,80 @@
-
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
-import { StatCard } from "@/components/ui/stat-card";
-import { Users, CreditCard, BadgeDollarSign, Clock } from "lucide-react";
+import React from 'react';
 
 export default function AdminDashboard() {
-  // Mock data for admin dashboard
-  const stats = {
-    activeUsers: 124,
-    premiumUsers: 68,
-    trialUsers: 42,
-    inactiveUsers: 14,
-    monthlyRecurringRevenue: 12450,
-    averageRevenuePerUser: 145,
-  };
-
-  // Mock data for users
-  const users = [
-    { 
-      id: "1", 
-      name: "Carlos Silva", 
-      email: "carlos@example.com", 
-      status: "active", 
-      plan: "premium",
-      registered: "12/04/2023"
-    },
-    { 
-      id: "2", 
-      name: "Ana Oliveira", 
-      email: "ana@example.com", 
-      status: "active", 
-      plan: "premium",
-      registered: "05/05/2023"
-    },
-    { 
-      id: "3", 
-      name: "Pedro Santos", 
-      email: "pedro@example.com", 
-      status: "trial", 
-      plan: "basic",
-      registered: "18/05/2023"
-    },
-    { 
-      id: "4", 
-      name: "Julia Costa", 
-      email: "julia@example.com", 
-      status: "inactive", 
-      plan: "basic",
-      registered: "01/03/2023"
-    },
-    { 
-      id: "5", 
-      name: "Marcos Pereira", 
-      email: "marcos@example.com", 
-      status: "trial", 
-      plan: "premium",
-      registered: "22/05/2023"
-    },
-  ];
-
-  const userStatusColors = {
-    active: "bg-green-100 text-green-800 hover:bg-green-100",
-    trial: "bg-blue-100 text-blue-800 hover:bg-blue-100",
-    inactive: "bg-gray-100 text-gray-800 hover:bg-gray-100",
-    defaulted: "bg-red-100 text-red-800 hover:bg-red-100",
-  };
-
-  const formatCurrency = (value: number) => {
-    return new Intl.NumberFormat('pt-BR', {
-      style: 'currency',
-      currency: 'BRL',
-    }).format(value);
-  };
-
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold">Painel Administrativo</h1>
-      </div>
-
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <StatCard
-          title="Usuários Ativos"
-          value={stats.activeUsers}
-          icon={<Users className="h-5 w-5" />}
-          trend={{ value: 12, positive: true }}
-          description="vs. mês anterior"
-        />
-        <StatCard
-          title="Usuários Premium"
-          value={stats.premiumUsers}
-          icon={<CreditCard className="h-5 w-5" />}
-          trend={{ value: 8, positive: true }}
-          description="vs. mês anterior"
-        />
-        <StatCard
-          title="Receita Recorrente"
-          value={formatCurrency(stats.monthlyRecurringRevenue)}
-          icon={<BadgeDollarSign className="h-5 w-5" />}
-          trend={{ value: 15, positive: true }}
-          description="vs. mês anterior"
-        />
-        <StatCard
-          title="Usuários em Trial"
-          value={stats.trialUsers}
-          icon={<Clock className="h-5 w-5" />}
-          trend={{ value: 5, positive: true }}
-          description="vs. mês anterior"
-        />
-      </div>
-
-      {/* User Distribution Card */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Subscription Plans Table */}
-        <Card className="bg-white border-none shadow-sm">
-          <CardHeader>
-            <CardTitle className="text-xl">Planos de Assinatura</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Nome</TableHead>
-                  <TableHead>Preço</TableHead>
-                  <TableHead>Usuários</TableHead>
-                  <TableHead>Recursos</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                <TableRow>
-                  <TableCell className="font-medium">Plano Básico</TableCell>
-                  <TableCell>{formatCurrency(49.90)}/mês</TableCell>
-                  <TableCell>56</TableCell>
-                  <TableCell>Limitado</TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell className="font-medium">Plano Profissional</TableCell>
-                  <TableCell>{formatCurrency(99.90)}/mês</TableCell>
-                  <TableCell>68</TableCell>
-                  <TableCell>Completo</TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell className="font-medium">Trial</TableCell>
-                  <TableCell>Gratuito (14 dias)</TableCell>
-                  <TableCell>42</TableCell>
-                  <TableCell>Limitado</TableCell>
-                </TableRow>
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
-
-        {/* User Status Stats */}
-        <Card className="bg-white border-none shadow-sm">
-          <CardHeader>
-            <CardTitle className="text-xl">Status dos Usuários</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <div className="flex justify-between items-center">
-                <span>Ativos</span>
-                <div className="flex items-center gap-2">
-                  <div className="w-32 bg-gray-200 rounded-full h-2.5">
-                    <div className="bg-green-500 h-2.5 rounded-full" style={{ width: '55%' }}></div>
-                  </div>
-                  <span className="text-sm font-medium">{stats.activeUsers} (55%)</span>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="md:col-span-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="bg-white shadow rounded-lg p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-gray-500 text-sm">Usuários Ativos</h3>
+                  <p className="text-2xl font-bold">124</p>
+                  <p className="text-green-500 text-xs">↑ 12% vs. mês anterior</p>
                 </div>
-              </div>
-              
-              <div className="flex justify-between items-center">
-                <span>Premium</span>
-                <div className="flex items-center gap-2">
-                  <div className="w-32 bg-gray-200 rounded-full h-2.5">
-                    <div className="bg-blue-500 h-2.5 rounded-full" style={{ width: '30%' }}></div>
-                  </div>
-                  <span className="text-sm font-medium">{stats.premiumUsers} (30%)</span>
-                </div>
-              </div>
-              
-              <div className="flex justify-between items-center">
-                <span>Trial</span>
-                <div className="flex items-center gap-2">
-                  <div className="w-32 bg-gray-200 rounded-full h-2.5">
-                    <div className="bg-yellow-500 h-2.5 rounded-full" style={{ width: '10%' }}></div>
-                  </div>
-                  <span className="text-sm font-medium">{stats.trialUsers} (10%)</span>
-                </div>
-              </div>
-              
-              <div className="flex justify-between items-center">
-                <span>Inativos</span>
-                <div className="flex items-center gap-2">
-                  <div className="w-32 bg-gray-200 rounded-full h-2.5">
-                    <div className="bg-red-500 h-2.5 rounded-full" style={{ width: '5%' }}></div>
-                  </div>
-                  <span className="text-sm font-medium">{stats.inactiveUsers} (5%)</span>
+                <div className="bg-blue-50 rounded-full p-2">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                  </svg>
                 </div>
               </div>
             </div>
-          </CardContent>
-        </Card>
-      </div>
 
-      {/* Recent Users Table */}
-      <Card className="bg-white border-none shadow-sm">
-        <CardHeader>
-          <CardTitle className="text-xl">Usuários Recentes</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Nome</TableHead>
-                <TableHead>Email</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Plano</TableHead>
-                <TableHead>Registrado em</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {users.map((user) => (
-                <TableRow key={user.id}>
-                  <TableCell className="font-medium">{user.name}</TableCell>
-                  <TableCell>{user.email}</TableCell>
-                  <TableCell>
-                    <Badge
-                      variant="secondary"
-                      className={
-                        userStatusColors[user.status as keyof typeof userStatusColors]
-                      }
-                    >
-                      {user.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>{user.plan}</TableCell>
-                  <TableCell>{user.registered}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+            <div className="bg-white shadow rounded-lg p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-gray-500 text-sm">Usuários Premium</h3>
+                  <p className="text-2xl font-bold">68</p>
+                  <p className="text-green-500 text-xs">↑ 8% vs. mês anterior</p>
+                </div>
+                <div className="bg-purple-50 rounded-full p-2">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-purple-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-white shadow rounded-lg p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-gray-500 text-sm">Receita Recorrente</h3>
+                  <p className="text-2xl font-bold">R$ 12.450,00</p>
+                  <p className="text-green-500 text-xs">↑ 15% vs. mês anterior</p>
+                </div>
+                <div className="bg-green-50 rounded-full p-2">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-white shadow rounded-lg p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-gray-500 text-sm">Usuários em Trial</h3>
+                  <p className="text-2xl font-bold">42</p>
+                  <p className="text-green-500 text-xs">↑ 5% vs. mês anterior</p>
+                </div>
+                <div className="bg-red-50 rounded-full p-2">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="md:col-span-3">
+          <div className="bg-white shadow rounded-lg p-6">
+            <h2 className="text-xl font-semibold mb-4">Planos de Assinatura</h2>
+            {/* Conteúdo dos planos de assinatura */}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
