@@ -38,25 +38,20 @@ export function ServiceSelectionStep({ formData, updateFormData }: ServiceSelect
     queryKey: ['services-for-contract'],
     queryFn: async () => {
       try {
-        const { data: { session } } = await supabase.auth.getSession();
-        
-        if (!session?.user?.id) {
-          throw new Error('Usuário não autenticado');
-        }
-        
+        // Get all services regardless of user_id for testing purposes
         const { data, error } = await supabase
           .from('services')
-          .select('*')
-          .eq('user_id', session.user.id);
+          .select('*');
         
         if (error) {
+          console.error('Error fetching services:', error);
           throw error;
         }
         
-        console.log("Services fetched:", data);
-        return data || [] as DBService[];
+        console.log("Services fetched for contract:", data);
+        return data as DBService[] || [];
       } catch (error) {
-        console.error('Erro ao carregar serviços:', error);
+        console.error('Error loading services:', error);
         return [] as DBService[];
       }
     }

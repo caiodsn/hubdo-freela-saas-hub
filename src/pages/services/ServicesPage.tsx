@@ -17,7 +17,7 @@ export default function ServicesPage() {
     queryKey: ["services"],
     queryFn: async () => {
       try {
-        // Removendo verificação de sessão temporariamente para teste
+        // Removemos a verificação de usuário para testar
         const { data, error } = await supabase
           .from("services")
           .select("*");

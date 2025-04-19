@@ -83,18 +83,14 @@ export function AddServiceDialog() {
     try {
       console.log("Adding service...");
       
-      // Obter a sessão do usuário atual
-      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
-      
-      if (sessionError) {
-        throw sessionError;
-      }
-      
-      const userId = sessionData?.session?.user?.id || "00000000-0000-0000-0000-000000000000";
-      console.log("User ID:", userId);
+      // Para testes, vamos usar um user_id fixo
+      const userId = "00000000-0000-0000-0000-000000000000"; // ID de teste
+      console.log("Using user ID:", userId);
 
+      let serviceData: any = {};
+      
       if (serviceType === 'hourly') {
-        const { data, error } = await supabase.from("services").insert({
+        serviceData = {
           name: hourlyForm.name,
           description: hourlyForm.description || null,
           duration: hourlyForm.duration || null,
@@ -103,12 +99,9 @@ export function AddServiceDialog() {
           deadline: hourlyForm.deadline || null,
           type: serviceType,
           user_id: userId,
-        }).select();
-
-        if (error) throw error;
-        console.log("Hourly service added:", data);
+        };
       } else if (serviceType === 'one_time') {
-        const { data, error } = await supabase.from("services").insert({
+        serviceData = {
           name: oneTimeForm.name,
           description: oneTimeForm.description || null,
           duration: oneTimeForm.duration || null,
@@ -116,23 +109,27 @@ export function AddServiceDialog() {
           deadline: oneTimeForm.deadline || null,
           type: serviceType,
           user_id: userId,
-        }).select();
-
-        if (error) throw error;
-        console.log("One-time service added:", data);
+        };
       } else if (serviceType === 'recurring') {
-        const { data, error } = await supabase.from("services").insert({
+        serviceData = {
           name: recurringForm.name,
           description: recurringForm.description || null,
           price: recurringForm.price,
           recurrence: recurringForm.recurrence,
           type: serviceType,
           user_id: userId,
-        }).select();
-
-        if (error) throw error;
-        console.log("Recurring service added:", data);
+        };
       }
+      
+      console.log("Service data to insert:", serviceData);
+      
+      const { data, error } = await supabase
+        .from("services")
+        .insert(serviceData)
+        .select();
+
+      if (error) throw error;
+      console.log("Service added:", data);
 
       toast({
         title: "Serviço adicionado",
@@ -144,6 +141,7 @@ export function AddServiceDialog() {
       
       // Invalidate services query to refresh the list
       queryClient.invalidateQueries({ queryKey: ["services"] });
+      queryClient.invalidateQueries({ queryKey: ["services-for-contract"] });
     } catch (error) {
       console.error("Error adding service:", error);
       toast({
