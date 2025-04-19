@@ -1,15 +1,15 @@
-
 import React, { useState } from 'react';
 import { ClientsTable } from '@/components/clients/ClientsTable';
 import { ClientFormDialog } from '@/components/clients/ClientFormDialog';
 import { Button } from '@/components/ui/button';
-import { Plus } from 'lucide-react';
+import { Plus, Users } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent } from '@/components/ui/card';
+import { createExampleUsers } from '@/seedData';
 
 export default function ClientsPage() {
   const [open, setOpen] = useState(false);
@@ -41,6 +41,23 @@ export default function ClientsPage() {
     setOpen(false);
   };
 
+  const handleCreateExamples = async () => {
+    const result = await createExampleUsers();
+    if (result.success) {
+      toast({
+        title: "Usuários exemplo criados",
+        description: "Os usuários exemplo foram criados com sucesso!",
+      });
+      refetch();
+    } else {
+      toast({
+        title: "Erro ao criar usuários",
+        description: "Não foi possível criar os usuários exemplo.",
+        variant: "destructive",
+      });
+    }
+  };
+
   if (error) {
     console.error("Error loading clients:", error);
     toast({
@@ -57,10 +74,21 @@ export default function ClientsPage() {
     <div className="space-y-8">
       <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4">
         <h1 className="text-3xl font-bold tracking-tight">Clientes</h1>
-        <Button onClick={() => setOpen(true)} size="lg" className="shadow-md">
-          <Plus className="h-5 w-5 mr-2" />
-          Novo Cliente
-        </Button>
+        <div className="flex gap-4">
+          <Button 
+            variant="outline" 
+            onClick={handleCreateExamples}
+            size="lg"
+            className="shadow-sm"
+          >
+            <Users className="h-5 w-5 mr-2" />
+            Criar Exemplos
+          </Button>
+          <Button onClick={() => setOpen(true)} size="lg" className="shadow-md">
+            <Plus className="h-5 w-5 mr-2" />
+            Novo Cliente
+          </Button>
+        </div>
       </div>
       
       <Card className="border rounded-lg shadow-sm">

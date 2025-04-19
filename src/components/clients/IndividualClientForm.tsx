@@ -40,14 +40,17 @@ type Step = 'personal' | 'contact' | 'social';
 const STEPS = {
   personal: {
     title: 'Dados Pessoais',
+    description: 'Preencha os dados básicos do cliente',
     fields: ['first_name', 'last_name', 'cpf'],
   },
   contact: {
     title: 'Contato',
+    description: 'Informações de contato e endereço',
     fields: ['email', 'phone', 'address'],
   },
   social: {
-    title: 'Redes Sociais e Login',
+    title: 'Redes Sociais e Acesso',
+    description: 'Configure as redes sociais e dados de login',
     fields: ['instagram', 'facebook', 'tiktok', 'password'],
   },
 };
@@ -364,26 +367,30 @@ export const IndividualClientForm: React.FC<IndividualClientFormProps> = ({ onSu
               ))}
             </div>
           </div>
-          <h2 className="text-lg font-medium">{STEPS[currentStep].title}</h2>
+          <div>
+            <h2 className="text-lg font-medium">{STEPS[currentStep].title}</h2>
+            <p className="text-sm text-muted-foreground">{STEPS[currentStep].description}</p>
+          </div>
         </div>
 
         <div className="space-y-4">
           {renderFormFields()}
         </div>
 
-        <div className="flex justify-between pt-4">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handleBack}
-            disabled={currentStep === 'personal'}
-          >
-            Voltar
-          </Button>
+        <div className="flex justify-between pt-4 gap-4">
+          {currentStep !== 'personal' && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleBack}
+            >
+              Voltar
+            </Button>
+          )}
           {currentStep === 'social' ? (
-            <Button type="submit">Finalizar</Button>
+            <Button type="submit" className="ml-auto">Finalizar</Button>
           ) : (
-            <Button type="button" onClick={handleNext}>
+            <Button type="button" onClick={handleNext} className="ml-auto">
               Próximo
             </Button>
           )}
