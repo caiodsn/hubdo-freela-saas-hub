@@ -34,7 +34,7 @@ interface DBService {
 export function ServiceSelectionStep({ formData, updateFormData }: ServiceSelectionStepProps) {
   const [searchTerm, setSearchTerm] = useState('');
 
-  const { data: services, isLoading } = useQuery({
+  const { data: services, isLoading, error } = useQuery({
     queryKey: ['services-for-contract'],
     queryFn: async () => {
       try {
@@ -47,13 +47,13 @@ export function ServiceSelectionStep({ formData, updateFormData }: ServiceSelect
         const { data, error } = await supabase
           .from('services')
           .select('*')
-          .eq('user_id', session.user.id)
-          .order('created_at', { ascending: false });
+          .eq('user_id', session.user.id);
         
         if (error) {
           throw error;
         }
         
+        console.log("Services fetched:", data);
         return data || [] as DBService[];
       } catch (error) {
         console.error('Erro ao carregar serviços:', error);
@@ -113,6 +113,16 @@ export function ServiceSelectionStep({ formData, updateFormData }: ServiceSelect
           <Skeleton className="h-20 w-full" />
           <Skeleton className="h-20 w-full" />
         </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    console.error("Error fetching services:", error);
+    return (
+      <div className="text-center py-8 text-red-500">
+        <h3 className="text-xl font-semibold mb-4">Erro ao Carregar Serviços</h3>
+        <p>Ocorreu um erro ao carregar os serviços. Por favor, tente novamente.</p>
       </div>
     );
   }

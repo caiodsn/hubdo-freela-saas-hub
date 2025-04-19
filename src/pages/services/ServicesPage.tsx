@@ -14,16 +14,30 @@ export default function ServicesPage() {
   const { data: services, isLoading } = useQuery({
     queryKey: ["services"],
     queryFn: async () => {
-      // Use a static ID for development or the actual logged-in user ID
-      const userId = "00000000-0000-0000-0000-000000000000";
-      
-      const { data, error } = await supabase
-        .from("services")
-        .select("*")
-        .eq('user_id', userId);
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
         
-      if (error) throw error;
-      return data || [];
+        if (!session?.user?.id) {
+          console.warn("No authenticated user found");
+          return [];
+        }
+        
+        const { data, error } = await supabase
+          .from("services")
+          .select("*")
+          .eq('user_id', session.user.id);
+          
+        if (error) {
+          console.error("Error fetching services:", error);
+          throw error;
+        }
+        
+        console.log("Services fetched:", data);
+        return data || [];
+      } catch (error) {
+        console.error("Error in services query:", error);
+        return [];
+      }
     },
   });
 
