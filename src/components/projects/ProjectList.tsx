@@ -1,6 +1,19 @@
 
 import { Project } from '@/types';
-import { ProjectCard } from './ProjectCard';
+import { 
+  Table, 
+  TableBody, 
+  TableCell, 
+  TableHead, 
+  TableHeader, 
+  TableRow 
+} from '@/components/ui/table';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Link } from 'react-router-dom';
+import { format } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
+import { Eye, Edit, Trash2 } from 'lucide-react';
 
 interface ProjectListProps {
   projects: Project[];
@@ -17,16 +30,62 @@ export function ProjectList({ projects, onEdit, onDelete }: ProjectListProps) {
     );
   }
 
+  const getStatusBadge = (status: string) => {
+    switch(status) {
+      case 'pending':
+        return <Badge className="bg-amber-100 text-amber-800">Pendente</Badge>;
+      case 'in_progress':
+        return <Badge className="bg-blue-100 text-blue-800">Em andamento</Badge>;
+      case 'completed':
+        return <Badge className="bg-green-100 text-green-800">Concluído</Badge>;
+      default:
+        return <Badge className="bg-gray-100 text-gray-800">Não iniciado</Badge>;
+    }
+  };
+
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
-      {projects.map(project => (
-        <ProjectCard
-          key={project.id}
-          project={project}
-          onEdit={() => onEdit(project)}
-          onDelete={() => onDelete(project.id)}
-        />
-      ))}
+    <div className="mt-4">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Título</TableHead>
+            <TableHead>Status</TableHead>
+            <TableHead>Cliente</TableHead>
+            <TableHead>Data Conclusão</TableHead>
+            <TableHead className="text-right">Ações</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {projects.map(project => (
+            <TableRow key={project.id}>
+              <TableCell className="font-medium">{project.title}</TableCell>
+              <TableCell>{getStatusBadge(project.status)}</TableCell>
+              <TableCell>{project.clientId || 'Não vinculado'}</TableCell>
+              <TableCell>
+                {project.endDate 
+                  ? format(new Date(project.endDate), 'dd/MM/yyyy', { locale: ptBR })
+                  : 'Não definido'
+                }
+              </TableCell>
+              <TableCell className="text-right">
+                <div className="flex justify-end gap-2">
+                  <Button variant="outline" size="icon" asChild>
+                    <Link to={`/projects/${project.id}`}>
+                      <Eye className="h-4 w-4" />
+                    </Link>
+                  </Button>
+                  <Button variant="outline" size="icon" onClick={() => onEdit(project)}>
+                    <Edit className="h-4 w-4" />
+                  </Button>
+                  <Button variant="outline" size="icon" onClick={() => onDelete(project.id)} className="text-red-500 hover:text-red-600">
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
     </div>
   );
 }

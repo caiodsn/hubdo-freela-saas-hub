@@ -1,3 +1,4 @@
+
 import { BarChart3, Users, Settings, CreditCard, LogOut, Menu } from "lucide-react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
@@ -92,17 +93,6 @@ export function AdminSidebar() {
       </div>
       
       <div className="border-t p-2">
-        <button 
-          className={cn(
-            "flex items-center rounded-xl p-2 transition-colors hover:bg-gray-200 w-full",
-            collapsed ? "justify-center" : "px-4 gap-4"
-          )}
-          onClick={toggleSidebar}
-        >
-          <Menu size={24} />
-          {!collapsed && <span className="font-medium text-base">Colapsar</span>}
-        </button>
-        
         <button 
           className={cn(
             "flex items-center rounded-xl p-2 mt-1 text-red-500 hover:bg-red-50 transition-colors w-full",

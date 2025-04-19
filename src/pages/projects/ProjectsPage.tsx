@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { PlusCircle } from 'lucide-react';
 import { ProjectDialog } from '@/components/projects/ProjectDialog';
 import { Project } from '@/types';
+import { useNavigate } from 'react-router-dom';
 
 // Sample projects data (replace with API calls later)
 const initialProjects: Project[] = [
@@ -49,6 +50,7 @@ export default function ProjectsPage() {
   const [projects, setProjects] = useState<Project[]>(initialProjects);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [projectToEdit, setProjectToEdit] = useState<Project | null>(null);
+  const navigate = useNavigate();
 
   const handleCreateProject = (project: Project) => {
     if (projectToEdit) {
@@ -74,6 +76,10 @@ export default function ProjectsPage() {
 
   const handleDeleteProject = (projectId: string) => {
     setProjects(projects.filter(p => p.id !== projectId));
+  };
+
+  const handleViewProject = (projectId: string) => {
+    navigate(`/projects/${projectId}`);
   };
 
   // Calculate project statistics

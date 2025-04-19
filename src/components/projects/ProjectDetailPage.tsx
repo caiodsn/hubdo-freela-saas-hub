@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox"; // Add this import
 import { Project, ProjectTask, ProjectFile } from "@/types";
 import { Briefcase, Calendar, CheckCircle, Edit, FileText, Link, PlusCircle, Trash2, Upload } from "lucide-react";
 import { ProjectDialog } from "./ProjectDialog";
