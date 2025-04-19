@@ -1,3 +1,4 @@
+
 import { User } from '@/types';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -109,6 +110,9 @@ export const register = async (
       throw new Error(userError.message);
     }
 
+    // Handle user profile data
+    let userProfile;
+    
     if (!userData) {
       console.log('User profile not found, creating one...');
       
@@ -128,17 +132,19 @@ export const register = async (
         throw new Error(createError.message);
       }
       
-      userData = newUser;
+      userProfile = newUser;
+    } else {
+      userProfile = userData;
     }
 
     const user: User = {
-      id: userData.id,
-      name: userData.name,
-      email: userData.email,
-      role: userData.role,
+      id: userProfile.id,
+      name: userProfile.name,
+      email: userProfile.email,
+      role: userProfile.role,
       avatar: '',
       isActive: true,
-      createdAt: userData.created_at,
+      createdAt: userProfile.created_at,
     };
 
     // Store user data
