@@ -3,11 +3,27 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Proposal } from "@/types";
-import { Calendar, Eye, EyeOff, Lock, Unlock, ExternalLink } from "lucide-react";
+import { Calendar, Eye, EyeOff, Lock, Unlock, ExternalLink, Send } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "@/components/ui/use-toast";
+import { useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { Separator } from "@/components/ui/separator";
+import { 
+  Select, 
+  SelectContent, 
+  SelectItem, 
+  SelectTrigger, 
+  SelectValue 
+} from "@/components/ui/select";
+import { 
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 interface ProposalCardProps {
   proposal: Proposal;
@@ -16,6 +32,41 @@ interface ProposalCardProps {
 export function ProposalCard({ proposal }: ProposalCardProps) {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const [isUpdating, setIsUpdating] = useState(false);
+  const queryClient = useQueryClient();
+  
+  const updateStatusMutation = useMutation({
+    mutationFn: async (newStatus: string) => {
+      setIsUpdating(true);
+      const { error } = await supabase
+        .from("proposals")
+        .update({ status: newStatus })
+        .eq("id", proposal.id);
+      
+      if (error) throw error;
+      return newStatus;
+    },
+    onSuccess: (newStatus) => {
+      toast({
+        title: "Status atualizado",
+        description: `A proposta foi ${newStatus === "sent" ? "enviada" : 
+                      newStatus === "accepted" ? "aceita" : 
+                      newStatus === "rejected" ? "rejeitada" : "atualizada"} com sucesso.`,
+      });
+      queryClient.invalidateQueries({ queryKey: ["proposals"] });
+    },
+    onError: (error) => {
+      console.error("Error updating proposal status:", error);
+      toast({
+        title: "Erro",
+        description: "Não foi possível atualizar o status da proposta.",
+        variant: "destructive",
+      });
+    },
+    onSettled: () => {
+      setIsUpdating(false);
+    }
+  });
 
   const getClientName = () => {
     if (!proposal.client) return "Cliente não selecionado";
@@ -60,12 +111,42 @@ export function ProposalCard({ proposal }: ProposalCardProps) {
     <Card className="relative overflow-hidden group">
       <CardHeader className="space-y-1">
         <div className="flex items-center justify-between">
-          <Badge className={getStatusColor(proposal.status)}>
-            {proposal.status === "draft" && "Rascunho"}
-            {proposal.status === "sent" && "Enviada"}
-            {proposal.status === "accepted" && "Aceita"}
-            {proposal.status === "rejected" && "Rejeitada"}
-          </Badge>
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button variant="ghost" className="p-0 h-auto hover:bg-transparent">
+                <Badge className={getStatusColor(proposal.status)}>
+                  {proposal.status === "draft" && "Rascunho"}
+                  {proposal.status === "sent" && "Enviada"}
+                  {proposal.status === "accepted" && "Aceita"}
+                  {proposal.status === "rejected" && "Rejeitada"}
+                </Badge>
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-200 p-0" align="start">
+              <div className="p-4 pb-0">
+                <h4 className="font-medium text-sm">Alterar Status</h4>
+                <p className="text-xs text-muted-foreground">Selecione o novo status da proposta</p>
+              </div>
+              <Separator className="my-2" />
+              <div className="p-4 pt-0 space-y-4">
+                <Select 
+                  defaultValue={proposal.status} 
+                  onValueChange={(value) => updateStatusMutation.mutate(value)}
+                  disabled={isUpdating}
+                >
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Selecione o status" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="draft">Rascunho</SelectItem>
+                    <SelectItem value="sent">Enviada</SelectItem>
+                    <SelectItem value="accepted">Aceita</SelectItem>
+                    <SelectItem value="rejected">Rejeitada</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </PopoverContent>
+          </Popover>
           <div className="flex items-center space-x-2 text-muted-foreground">
             {proposal.is_public ? (
               <Unlock className="h-4 w-4" />
@@ -123,6 +204,17 @@ export function ProposalCard({ proposal }: ProposalCardProps) {
             <ExternalLink className="h-4 w-4 mr-1" />
             Link
           </Button>
+          {proposal.status === "draft" && (
+            <Button 
+              variant="default" 
+              size="sm" 
+              onClick={() => updateStatusMutation.mutate("sent")}
+              disabled={isUpdating}
+            >
+              <Send className="h-4 w-4 mr-1" />
+              Enviar
+            </Button>
+          )}
         </div>
       </div>
     </Card>
