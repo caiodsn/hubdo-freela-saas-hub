@@ -16,13 +16,19 @@ export interface User {
 // Client Types 
 export interface Client {
   id: string;
-  name: string;
+  name?: string;
   email: string;
   phone?: string;
-  company?: string;
   address?: string;
   createdAt: string;
   userId: string;
+  
+  // Business client fields
+  type?: 'individual' | 'business';
+  company_name?: string;
+  trading_name?: string;
+  first_name?: string;
+  last_name?: string;
 }
 
 // Service Types
@@ -71,22 +77,41 @@ export interface Contract {
 export interface Proposal {
   id: string;
   title: string;
-  clientId: string;
-  userId: string;
-  services: ProposalService[];
-  total: number;
-  validUntil: string;
+  client_id: string; // Using snake_case to match DB column
+  client?: Client;   // Added client object for joins
+  user_id: string;
+  total_value: number;
+  valid_until: string;
+  is_public: boolean;
+  requires_password: boolean;
+  access_password?: string;
   status: 'draft' | 'sent' | 'accepted' | 'rejected';
-  createdAt: string;
-  url: string;
+  payment_terms: string;
+  installment_period?: string;
+  interest_rate?: number;
+  fifty_fifty?: boolean;
+  notes?: string;
+  created_at: string;
+  updated_at: string;
+  viewed_by_client: boolean;
+  viewed_at?: string;
+  enable_accept_button: boolean;
+  custom_attributes?: any;
+  url_token: string;
+  items?: ProposalItem[];
 }
 
-export interface ProposalService {
-  serviceId: string;
+export interface ProposalItem {
+  id: string;
+  proposal_id: string;
+  service_id?: string;
   name: string;
   description?: string;
   quantity: number;
   price: number;
+  total: number;
+  created_at: string;
+  updated_at: string;
 }
 
 // Project Types

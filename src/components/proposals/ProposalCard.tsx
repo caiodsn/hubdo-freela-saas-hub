@@ -1,6 +1,7 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { Proposal } from "@/types";
 import { Calendar, Eye, EyeOff, Lock, Unlock } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";

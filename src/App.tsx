@@ -1,3 +1,4 @@
+
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -11,6 +12,7 @@ import Dashboard from "./pages/Dashboard";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import ClientsPage from "./pages/clients/ClientsPage";
 import ServicesPage from "./pages/services/ServicesPage";
+import ProposalsPage from "./pages/proposals/ProposalsPage";
 import BusinessDataPage from "./pages/business/BusinessDataPage";
 import NotFound from "./pages/NotFound";
 import UsersManagementPage from "./pages/users/UsersManagementPage";

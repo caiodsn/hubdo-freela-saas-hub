@@ -1,4 +1,3 @@
-
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -79,6 +78,7 @@ export function ProposalForm({ onSuccess }: ProposalFormProps) {
       const { error } = await supabase.from("proposals").insert({
         ...data,
         status: "draft",
+        user_id: (await supabase.auth.getUser()).data.user?.id
       });
 
       if (error) throw error;

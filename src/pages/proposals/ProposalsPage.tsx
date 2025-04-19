@@ -23,7 +23,7 @@ export default function ProposalsPage() {
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-      return data as Proposal[];
+      return data as unknown as Proposal[];
     },
   });
 
@@ -57,7 +57,7 @@ export default function ProposalsPage() {
               </AddProposalDialog>
             </div>
           ) : (
-            <ProposalGrid proposals={proposals} />
+            <ProposalGrid proposals={proposals || []} />
           )}
         </CardContent>
       </Card>
