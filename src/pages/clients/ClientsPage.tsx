@@ -1,6 +1,7 @@
 
 import React, { useState } from 'react';
 import { ClientsTable } from '@/components/clients/ClientsTable';
+import { ClientFormDialog } from '@/components/clients/ClientFormDialog';
 import { Button } from '@/components/ui/button';
 import { Plus } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
@@ -9,9 +10,9 @@ import { supabase } from '@/integrations/supabase/client';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent } from '@/components/ui/card';
-import { Link } from 'react-router-dom';
 
 export default function ClientsPage() {
+  const [open, setOpen] = useState(false);
   const { toast } = useToast();
   
   const { data: clients, isLoading, error, refetch } = useQuery({
@@ -39,13 +40,27 @@ export default function ClientsPage() {
     }
   });
 
+  const handleSuccess = () => {
+    refetch();
+    setOpen(false);
+    toast({
+      title: "Cliente adicionado",
+      description: "O cliente foi adicionado com sucesso",
+      duration: 3000, // Add explicit duration of 3 seconds
+    });
+  };
+
+  const handleClose = () => {
+    setOpen(false);
+  };
+
   if (error) {
     console.error("Error loading clients:", error);
     toast({
       title: "Erro ao carregar clientes",
       description: "Não foi possível carregar seus clientes. Por favor, tente novamente.",
       variant: "destructive",
-      duration: 3000,
+      duration: 3000, // Add explicit duration
     });
   }
 
@@ -56,12 +71,10 @@ export default function ClientsPage() {
     <div className="space-y-8">
       <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4">
         <h1 className="text-3xl font-bold tracking-tight">Clientes</h1>
-        <Link to="/clients/register">
-          <Button size="lg" className="shadow-md">
-            <Plus className="h-5 w-5 mr-2" />
-            Novo Cliente
-          </Button>
-        </Link>
+        <Button onClick={() => setOpen(true)} size="lg" className="shadow-md">
+          <Plus className="h-5 w-5 mr-2" />
+          Novo Cliente
+        </Button>
       </div>
       
       <Card className="border rounded-lg shadow-sm">
@@ -109,6 +122,12 @@ export default function ClientsPage() {
           </Tabs>
         </CardContent>
       </Card>
+
+      <ClientFormDialog 
+        open={open} 
+        onClose={handleClose}
+        onSuccess={handleSuccess}
+      />
     </div>
   );
 }

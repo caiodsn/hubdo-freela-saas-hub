@@ -11,13 +11,20 @@ import Welcome from "./pages/auth/Welcome";
 import Dashboard from "./pages/Dashboard";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import ClientsPage from "./pages/clients/ClientsPage";
-import ClientRegisterPage from "./pages/clients/ClientRegisterPage";
 import ServicesPage from "./pages/services/ServicesPage";
 import NotFound from "./pages/NotFound";
 import ContractsPage from "./pages/contracts/ContractsPage";
 import UsersManagementPage from "./pages/users/UsersManagementPage";
 import { AuthProvider } from "./contexts/AuthContext";
-import { useState } from "react";
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: 1,
+      refetchOnWindowFocus: false
+    }
+  }
+});
 
 const AppRoutes = () => {
   return (
@@ -32,7 +39,6 @@ const AppRoutes = () => {
       <Route path="/" element={<MainLayout />}>
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/clients" element={<ClientsPage />} />
-        <Route path="/clients/register" element={<ClientRegisterPage />} />
         <Route path="/services" element={<ServicesPage />} />
         <Route path="/contracts" element={<ContractsPage />} />
         <Route path="/proposals" element={<Dashboard />} />
@@ -51,16 +57,6 @@ const AppRoutes = () => {
 };
 
 const App = () => {
-  // Create a new QueryClient instance inside the component
-  const [queryClient] = useState(() => new QueryClient({
-    defaultOptions: {
-      queries: {
-        retry: 1,
-        refetchOnWindowFocus: false
-      }
-    }
-  }));
-
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
