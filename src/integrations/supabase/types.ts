@@ -331,7 +331,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      get_app_user_id_from_auth_id: {
+        Args: { user_auth_id: string }
+        Returns: string
+      }
+      is_admin: {
+        Args: { user_auth_id: string }
+        Returns: boolean
+      }
     }
     Enums: {
       client_type: "individual" | "business"

@@ -17,6 +17,7 @@ export function useAuthRedirect() {
     // If we're on auth pages and user is authenticated, redirect to dashboard
     if (user && ['/login', '/register', '/', '/welcome'].includes(location.pathname)) {
       console.log("User is authenticated, redirecting to dashboard");
+      
       // If user is admin, redirect to admin dashboard
       if (user.role === 'admin') {
         console.log("User is admin, redirecting to admin dashboard");
@@ -24,8 +25,7 @@ export function useAuthRedirect() {
       } else {
         // For all other roles, redirect to regular dashboard
         console.log("User is not admin, redirecting to regular dashboard");
-        const destination = '/dashboard';
-        navigate(destination, { replace: true });
+        navigate('/dashboard', { replace: true });
       }
     }
     
