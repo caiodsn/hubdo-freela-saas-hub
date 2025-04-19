@@ -10,7 +10,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent } from '@/components/ui/card';
-import { createExampleUsers, createExampleAuthUsers } from '@/seedData';
+import { seedData } from '@/seedData';
 
 export default function ClientsPage() {
   const [open, setOpen] = useState(false);
@@ -43,7 +43,7 @@ export default function ClientsPage() {
   };
 
   const handleCreateExamples = async () => {
-    const result = await createExampleUsers();
+    const result = await seedData.createExampleClients();
     if (result.success) {
       toast({
         title: "Clientes exemplo criados",
@@ -60,7 +60,7 @@ export default function ClientsPage() {
   };
 
   const handleCreateAuthUsers = async () => {
-    const result = await createExampleAuthUsers();
+    const result = await seedData.createExampleAuthUsers();
     if (result.success) {
       toast({
         title: "Usuários de autenticação criados",
