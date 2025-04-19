@@ -96,9 +96,9 @@ export function AdminSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter className="border-t p-4 bg-gray-50">
+      <SidebarFooter className="border-t p-4 bg-gray-50 flex flex-col items-center">
         <SidebarTrigger className="mb-4 w-full flex items-center justify-center p-3 rounded-md hover:bg-gray-200 transition-colors">
-          <ChevronLeft className="h-7 w-7" />
+          <ChevronLeft className="h-8 w-8 rotate-180" />
         </SidebarTrigger>
         <SidebarMenuButton 
           className="w-full flex items-center gap-4 px-6 py-4 rounded-md text-red-500 hover:bg-red-50 transition-colors text-lg" 
@@ -106,8 +106,8 @@ export function AdminSidebar() {
           disabled={isLoggingOut}
           tooltip="Sair"
         >
-          <LogOut className="h-7 w-7" />
-          <span className="font-medium">{isLoggingOut ? 'Saindo...' : 'Sair'}</span>
+          <LogOut className="h-8 w-8" />
+          <span className="font-medium text-xl">{isLoggingOut ? 'Saindo...' : 'Sair'}</span>
         </SidebarMenuButton>
       </SidebarFooter>
     </Sidebar>
