@@ -2,10 +2,13 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { User } from '@/types';
+import { Session } from '@supabase/supabase-js';
+import { toast } from '@/hooks/use-toast';
 
 type AuthState = {
   loading: boolean;
   user: User | null;
+  session: Session | null;
   signIn: (email: string, password: string) => Promise<{ error: Error | null; user: User | null }>;
   signUp: (name: string, email: string, password: string) => Promise<{ error: Error | null; user: User | null }>;
   signOut: () => Promise<void>;
@@ -15,6 +18,7 @@ type AuthState = {
 const AuthContext = createContext<AuthState>({
   loading: true,
   user: null,
+  session: null,
   signIn: async () => ({ error: new Error('AuthContext not initialized'), user: null }),
   signUp: async () => ({ error: new Error('AuthContext not initialized'), user: null }),
   signOut: async () => {},
@@ -30,87 +34,99 @@ type AuthProviderProps = {
 export function AuthProvider({ children }: AuthProviderProps) {
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState<User | null>(null);
+  const [session, setSession] = useState<Session | null>(null);
 
-  // Check for existing session on mount
-  useEffect(() => {
-    async function loadSession() {
-      setLoading(true);
+  // This function uses setTimeout to avoid the recursion issue
+  const fetchUserProfile = (authUserId: string) => {
+    setTimeout(async () => {
       try {
-        // First set up the auth listener before checking session
-        const { data: { subscription } } = supabase.auth.onAuthStateChange(handleAuthChange);
-        
-        // Then check for existing session
-        const { data: { session } } = await supabase.auth.getSession();
-        if (session) {
-          await loadUserProfile(session.user.id);
+        const { data: userData, error } = await supabase
+          .from('app_users')
+          .select('*')
+          .eq('auth_id', authUserId)
+          .maybeSingle();
+
+        if (error) {
+          console.error("Error fetching user profile:", error);
+          setUser(null);
+          setLoading(false);
+          return;
+        }
+
+        if (userData) {
+          const userProfile: User = {
+            id: userData.id,
+            name: userData.name,
+            email: userData.email,
+            role: userData.role,
+            avatar: '',
+            isActive: true,
+            createdAt: userData.created_at,
+          };
+          
+          setUser(userProfile);
         } else {
+          console.log("No user profile found");
           setUser(null);
         }
       } catch (error) {
-        console.error("Error loading auth session:", error);
+        console.error("Error in fetchUserProfile:", error);
         setUser(null);
       } finally {
         setLoading(false);
       }
-    }
-    
-    loadSession();
-  }, []);
-
-  // Function to handle auth state changes
-  const handleAuthChange = async (event: string, session: any) => {
-    console.log("Auth state changed:", event);
-    
-    if (event === 'SIGNED_IN' && session) {
-      await loadUserProfile(session.user.id);
-    } else if (event === 'SIGNED_OUT') {
-      setUser(null);
-    }
+    }, 0);
   };
 
-  // Load user profile from the app_users table
-  const loadUserProfile = async (authUserId: string) => {
-    try {
-      const { data: userData, error } = await supabase
-        .from('app_users')
-        .select('*')
-        .eq('auth_id', authUserId)
-        .maybeSingle();
+  // Check for existing session on mount
+  useEffect(() => {
+    setLoading(true);
 
-      if (error) {
-        console.error("Error fetching user profile:", error);
-        setUser(null);
-        return;
-      }
-
-      if (userData) {
-        const userProfile: User = {
-          id: userData.id,
-          name: userData.name,
-          email: userData.email,
-          role: userData.role,
-          avatar: '',
-          isActive: true,
-          createdAt: userData.created_at,
-        };
+    // First set up the auth listener
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      (event, currentSession) => {
+        console.log("Auth state changed:", event);
+        setSession(currentSession);
         
-        setUser(userProfile);
-      } else {
-        setUser(null);
+        if (event === 'SIGNED_IN' && currentSession) {
+          fetchUserProfile(currentSession.user.id);
+        } else if (event === 'SIGNED_OUT') {
+          setUser(null);
+          setLoading(false);
+        }
       }
-    } catch (error) {
-      console.error("Error in loadUserProfile:", error);
-      setUser(null);
-    }
-  };
+    );
+
+    // Then check for existing session
+    const checkSession = async () => {
+      try {
+        const { data: { session: currentSession } } = await supabase.auth.getSession();
+        setSession(currentSession);
+        
+        if (currentSession?.user) {
+          fetchUserProfile(currentSession.user.id);
+        } else {
+          setUser(null);
+          setLoading(false);
+        }
+      } catch (error) {
+        console.error("Error checking session:", error);
+        setUser(null);
+        setLoading(false);
+      }
+    };
+
+    checkSession();
+
+    return () => {
+      subscription.unsubscribe();
+    };
+  }, []);
 
   // Sign in function
   const signIn = async (email: string, password: string) => {
     try {
       console.log(`Attempting sign in for ${email}`);
-      
-      // Clear any existing session first
-      await supabase.auth.signOut();
       
       const { data, error } = await supabase.auth.signInWithPassword({
         email,
@@ -119,17 +135,39 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
       if (error) {
         console.error("Sign in error:", error.message);
+        toast({
+          title: "Erro ao fazer login",
+          description: error.message,
+          variant: "destructive"
+        });
         return { error, user: null };
       }
 
-      if (!data.user) {
-        return { error: new Error('User not found'), user: null };
+      if (!data.user || !data.session) {
+        const err = new Error('Usuário não encontrado');
+        toast({
+          title: "Erro ao fazer login",
+          description: "Usuário não encontrado",
+          variant: "destructive"
+        });
+        return { error: err, user: null };
       }
 
-      // User data is loaded by the auth state change listener
-      return { error: null, user: user };
+      setSession(data.session);
+      toast({
+        title: "Login bem-sucedido",
+        description: "Bem-vindo de volta!"
+      });
+
+      // User data will be loaded by the auth listener
+      return { error: null, user: null };
     } catch (error: any) {
       console.error("Sign in exception:", error);
+      toast({
+        title: "Erro ao fazer login",
+        description: error.message || "Ocorreu um erro inesperado",
+        variant: "destructive"
+      });
       return { error, user: null };
     }
   };
@@ -137,9 +175,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
   // Sign up function
   const signUp = async (name: string, email: string, password: string) => {
     try {
-      // Clear any existing session first
-      await supabase.auth.signOut();
-      
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
@@ -151,29 +186,68 @@ export function AuthProvider({ children }: AuthProviderProps) {
       });
 
       if (error) {
+        console.error("Sign up error:", error.message);
+        toast({
+          title: "Erro ao criar conta",
+          description: error.message,
+          variant: "destructive"
+        });
         return { error, user: null };
       }
 
       if (!data.user) {
-        return { error: new Error('User creation failed'), user: null };
+        const err = new Error('Falha na criação do usuário');
+        toast({
+          title: "Erro ao criar conta",
+          description: "Falha na criação do usuário",
+          variant: "destructive"
+        });
+        return { error: err, user: null };
       }
 
-      // User data is loaded by the auth state change listener
-      return { error: null, user: user };
+      setSession(data.session);
+      toast({
+        title: "Conta criada com sucesso",
+        description: "Seja bem-vindo ao HubdoFreela!"
+      });
+
+      // User data will be loaded by the auth listener
+      return { error: null, user: null };
     } catch (error: any) {
+      console.error("Sign up exception:", error);
+      toast({
+        title: "Erro ao criar conta",
+        description: error.message || "Ocorreu um erro inesperado",
+        variant: "destructive"
+      });
       return { error, user: null };
     }
   };
 
   // Sign out function
   const signOut = async () => {
-    await supabase.auth.signOut();
-    setUser(null);
+    try {
+      await supabase.auth.signOut();
+      setUser(null);
+      setSession(null);
+      toast({
+        title: "Logout realizado",
+        description: "Você saiu da sua conta com sucesso"
+      });
+    } catch (error: any) {
+      console.error("Sign out error:", error);
+      toast({
+        title: "Erro ao fazer logout",
+        description: error.message || "Ocorreu um erro inesperado",
+        variant: "destructive"
+      });
+    }
   };
 
   const value = {
     loading,
     user,
+    session,
     signIn,
     signUp,
     signOut,
