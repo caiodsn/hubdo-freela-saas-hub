@@ -18,25 +18,30 @@ export default function ClientsPage() {
   const { data: clients, isLoading, error, refetch } = useQuery({
     queryKey: ['clients'],
     queryFn: async () => {
-      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
-      
-      if (sessionError || !session?.user?.id) {
-        console.error("Auth session error:", sessionError);
-        throw new Error('Usuário não autenticado');
-      }
-      
-      const { data, error } = await supabase
-        .from('clients')
-        .select('*')
-        .eq('user_id', session.user.id)
-        .order('created_at', { ascending: false });
-      
-      if (error) {
-        console.error("Database error:", error);
+      try {
+        const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+        
+        if (sessionError || !session?.user?.id) {
+          console.error("Auth session error:", sessionError);
+          throw new Error('Usuário não autenticado');
+        }
+        
+        const { data, error } = await supabase
+          .from('clients')
+          .select('*')
+          .eq('user_id', session.user.id)
+          .order('created_at', { ascending: false });
+        
+        if (error) {
+          console.error("Database error:", error);
+          throw error;
+        }
+        
+        return data || [];
+      } catch (error) {
+        console.error("Error loading clients:", error);
         throw error;
       }
-      
-      return data || [];
     }
   });
 
@@ -46,7 +51,7 @@ export default function ClientsPage() {
     toast({
       title: "Cliente adicionado",
       description: "O cliente foi adicionado com sucesso",
-      duration: 3000, // Add explicit duration of 3 seconds
+      duration: 3000,
     });
   };
 
@@ -56,12 +61,6 @@ export default function ClientsPage() {
 
   if (error) {
     console.error("Error loading clients:", error);
-    toast({
-      title: "Erro ao carregar clientes",
-      description: "Não foi possível carregar seus clientes. Por favor, tente novamente.",
-      variant: "destructive",
-      duration: 3000, // Add explicit duration
-    });
   }
 
   const individualClients = clients?.filter(client => client.type === 'individual') || [];
