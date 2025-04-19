@@ -17,6 +17,7 @@ export default function ViewProposalPage() {
   const { data: proposal, isLoading } = useQuery({
     queryKey: ["proposal", id],
     queryFn: async () => {
+      console.log("Fetching proposal with ID:", id);
       const { data, error } = await supabase
         .from("proposals")
         .select(`
@@ -25,9 +26,19 @@ export default function ViewProposalPage() {
           items:proposal_items(*)
         `)
         .eq("id", id)
-        .single();
+        .maybeSingle();
 
-      if (error) throw error;
+      if (error) {
+        console.error("Error fetching proposal:", error);
+        throw error;
+      }
+      
+      if (!data) {
+        console.error("No proposal found with ID:", id);
+        throw new Error("Proposta não encontrada");
+      }
+      
+      console.log("Proposal data:", data);
       return data as Proposal;
     },
   });

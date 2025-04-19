@@ -33,20 +33,16 @@ export default function PublicProposalPage() {
           return;
         }
 
-        // Use maybeSingle() instead of single() to prevent errors if no proposal is found
+        // First, let's check if the proposal exists
         const { data, error } = await supabase
           .from("proposals")
-          .select(`
-            *,
-            client:clients(id, first_name, last_name, company_name, trading_name, type),
-            items:proposal_items(*)
-          `)
+          .select("id, url_token")
           .eq("url_token", token)
           .maybeSingle();
 
         if (error) {
-          console.error("Error fetching proposal:", error);
-          setError("Erro ao buscar a proposta. Por favor, tente novamente mais tarde.");
+          console.error("Error checking proposal:", error);
+          setError("Erro ao verificar a proposta. Por favor, tente novamente mais tarde.");
           setLoading(false);
           return;
         }
@@ -58,29 +54,56 @@ export default function PublicProposalPage() {
           return;
         }
 
-        console.log("Fetched proposal:", data);
+        console.log("Found proposal ID:", data.id);
+
+        // Now fetch the full proposal with all related data
+        const { data: fullProposal, error: fullError } = await supabase
+          .from("proposals")
+          .select(`
+            *,
+            client:clients(id, first_name, last_name, company_name, trading_name, type),
+            items:proposal_items(*)
+          `)
+          .eq("url_token", token)
+          .maybeSingle();
+
+        if (fullError) {
+          console.error("Error fetching full proposal:", fullError);
+          setError("Erro ao buscar os detalhes da proposta.");
+          setLoading(false);
+          return;
+        }
+
+        if (!fullProposal) {
+          console.error("No full proposal data found");
+          setError("Não foi possível carregar os detalhes da proposta.");
+          setLoading(false);
+          return;
+        }
+
+        console.log("Fetched full proposal:", fullProposal);
 
         // Check if the proposal requires a password
-        if (data.requires_password && !data.viewed_by_client) {
+        if (fullProposal.requires_password && !fullProposal.viewed_by_client) {
           setNeedsPassword(true);
         } else {
-          setProposal(data as Proposal);
+          setProposal(fullProposal as Proposal);
           
           // Update the proposal as viewed if not already viewed
-          if (!data.viewed_by_client) {
+          if (!fullProposal.viewed_by_client) {
             await supabase
               .from("proposals")
               .update({ viewed_by_client: true, viewed_at: new Date().toISOString() })
-              .eq("id", data.id);
+              .eq("id", fullProposal.id);
           }
         }
 
         // Fetch company logo from business profile
-        if (data && data.user_id) {
+        if (fullProposal && fullProposal.user_id) {
           const { data: businessData } = await supabase
             .from("business_profiles")
             .select("logo_url")
-            .eq("user_id", data.user_id)
+            .eq("user_id", fullProposal.user_id)
             .maybeSingle();
 
           if (businessData?.logo_url) {
