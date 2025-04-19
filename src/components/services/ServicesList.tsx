@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
@@ -23,6 +24,9 @@ export function ServicesList({ services }: ServicesListProps) {
   const queryClient = useQueryClient();
   const [serviceToDelete, setServiceToDelete] = useState<string | null>(null);
   const [serviceToEdit, setServiceToEdit] = useState<Service | null>(null);
+  
+  // Debug: Log services received by the component
+  console.log("ServicesList received services:", services);
 
   // Format currency to BRL
   const formatCurrency = (value: number): string => {

@@ -81,11 +81,20 @@ export function AddServiceDialog() {
 
   const handleSubmit = async () => {
     try {
-      // Use a temporary user ID for development/testing
-      const userId = "00000000-0000-0000-0000-000000000000";
+      console.log("Adding service...");
+      
+      // Obter a sessão do usuário atual
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      
+      if (sessionError) {
+        throw sessionError;
+      }
+      
+      const userId = sessionData?.session?.user?.id || "00000000-0000-0000-0000-000000000000";
+      console.log("User ID:", userId);
 
       if (serviceType === 'hourly') {
-        const { error } = await supabase.from("services").insert({
+        const { data, error } = await supabase.from("services").insert({
           name: hourlyForm.name,
           description: hourlyForm.description || null,
           duration: hourlyForm.duration || null,
@@ -94,11 +103,12 @@ export function AddServiceDialog() {
           deadline: hourlyForm.deadline || null,
           type: serviceType,
           user_id: userId,
-        });
+        }).select();
 
         if (error) throw error;
+        console.log("Hourly service added:", data);
       } else if (serviceType === 'one_time') {
-        const { error } = await supabase.from("services").insert({
+        const { data, error } = await supabase.from("services").insert({
           name: oneTimeForm.name,
           description: oneTimeForm.description || null,
           duration: oneTimeForm.duration || null,
@@ -106,20 +116,22 @@ export function AddServiceDialog() {
           deadline: oneTimeForm.deadline || null,
           type: serviceType,
           user_id: userId,
-        });
+        }).select();
 
         if (error) throw error;
+        console.log("One-time service added:", data);
       } else if (serviceType === 'recurring') {
-        const { error } = await supabase.from("services").insert({
+        const { data, error } = await supabase.from("services").insert({
           name: recurringForm.name,
           description: recurringForm.description || null,
           price: recurringForm.price,
           recurrence: recurringForm.recurrence,
           type: serviceType,
           user_id: userId,
-        });
+        }).select();
 
         if (error) throw error;
+        console.log("Recurring service added:", data);
       }
 
       toast({
