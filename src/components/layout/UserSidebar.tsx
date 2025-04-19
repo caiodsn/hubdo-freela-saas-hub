@@ -1,7 +1,7 @@
-
 import { 
-  BarChart3, Users, FileText, ClipboardList, Banknote, 
-  LayoutDashboard, PackageOpen, LogOut, Menu, UserCog 
+  LayoutDashboard, Users, ClipboardList, Calendar, Clock,
+  FileText, Book, Briefcase, Files, Package, Wallet,
+  LogOut, Menu 
 } from "lucide-react";
 import {
   Sidebar,
@@ -25,50 +25,62 @@ const navItems = [
   { 
     name: "Início", 
     path: "/dashboard", 
-    icon: LayoutDashboard, 
+    icon: LayoutDashboard,
     requiredRole: ['subscriber', 'limited_access', 'admin_staff', 'admin']
   },
   { 
     name: "Clientes", 
     path: "/clients", 
-    icon: Users, 
+    icon: Users,
     requiredRole: ['subscriber', 'limited_access', 'admin']
   },
   { 
-    name: "Serviços", 
-    path: "/services", 
-    icon: PackageOpen, 
+    name: "Calendário", 
+    path: "/calendar", 
+    icon: Calendar,
     requiredRole: ['subscriber', 'limited_access', 'admin']
   },
   { 
-    name: "Contratos", 
-    path: "/contracts", 
-    icon: ClipboardList, 
+    name: "Horas", 
+    path: "/hours", 
+    icon: Clock,
+    requiredRole: ['subscriber', 'limited_access', 'admin']
+  },
+  { 
+    name: "Portfólio", 
+    path: "/portfolio", 
+    icon: Book,
+    requiredRole: ['subscriber', 'limited_access', 'admin']
+  },
+  { 
+    name: "Projetos", 
+    path: "/projects", 
+    icon: Briefcase,
     requiredRole: ['subscriber', 'limited_access', 'admin']
   },
   { 
     name: "Propostas", 
     path: "/proposals", 
-    icon: FileText, 
+    icon: Files,
+    requiredRole: ['subscriber', 'limited_access', 'admin']
+  },
+  { 
+    name: "Contratos", 
+    path: "/contracts", 
+    icon: FileText,
+    requiredRole: ['subscriber', 'limited_access', 'admin']
+  },
+  { 
+    name: "Serviços", 
+    path: "/services", 
+    icon: Package,
     requiredRole: ['subscriber', 'limited_access', 'admin']
   },
   { 
     name: "Finanças", 
     path: "/finances", 
-    icon: Banknote, 
+    icon: Wallet,
     requiredRole: ['subscriber', 'limited_access', 'admin']
-  },
-  { 
-    name: "Dados de Negócio", 
-    path: "/business-data", 
-    icon: BarChart3, 
-    requiredRole: ['subscriber', 'limited_access', 'admin']
-  },
-  { 
-    name: "Usuários", 
-    path: "/users", 
-    icon: UserCog,
-    requiredRole: ['subscriber', 'admin']
   }
 ];
 
@@ -94,7 +106,6 @@ export function UserSidebar() {
     }
   };
 
-  // Determine which nav items to show based on user roles
   const filteredNavItems = navItems.filter(item => {
     if (isAdmin()) return true;
     if (isSubscriber()) return item.requiredRole.includes('subscriber');
@@ -103,14 +114,23 @@ export function UserSidebar() {
   
   return (
     <Sidebar collapsible="icon" className="border-r">
-      <SidebarRail />
-      <SidebarHeader className="h-14 flex items-center px-4 border-b bg-sidebar">
-        <h2 className="text-lg font-semibold text-brand-primary">HubdoFreela</h2>
-        <SidebarTrigger className="ml-auto md:hidden">
+      <SidebarRail className="bg-white" />
+      <SidebarHeader className="h-16 flex items-center px-4 border-b bg-white">
+        <div className="flex items-center gap-2">
+          <img 
+            src="/logo.svg" 
+            alt="Logo" 
+            className="h-8 w-8 text-brand-primary group-data-[collapsible=icon]:w-6 group-data-[collapsible=icon]:h-6" 
+          />
+          <span className="text-xl font-semibold text-brand-primary group-data-[collapsible=icon]:hidden">
+            HubdoFreela
+          </span>
+        </div>
+        <SidebarTrigger className="ml-auto">
           <Menu className="h-5 w-5" />
         </SidebarTrigger>
       </SidebarHeader>
-      <SidebarContent>
+      <SidebarContent className="py-4">
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
@@ -120,7 +140,7 @@ export function UserSidebar() {
                     <NavLink
                       to={item.path}
                       className={({ isActive }) =>
-                        `flex items-center gap-3 px-3 py-2 rounded-md transition-colors ${
+                        `flex items-center gap-3 px-3 py-3 rounded-md transition-colors ${
                           isActive 
                             ? "bg-brand-primary text-white" 
                             : "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
@@ -139,7 +159,7 @@ export function UserSidebar() {
       </SidebarContent>
       <SidebarFooter className="border-t p-4">
         <SidebarMenuButton 
-          className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-red-500 hover:bg-red-50 transition-colors" 
+          className="w-full flex items-center gap-3 px-3 py-3 rounded-md text-red-500 hover:bg-red-50 transition-colors" 
           onClick={handleLogout} 
           disabled={isLoggingOut}
           tooltip="Sair"

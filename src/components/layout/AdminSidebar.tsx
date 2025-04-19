@@ -59,14 +59,23 @@ export function AdminSidebar() {
 
   return (
     <Sidebar collapsible="icon" className="border-r">
-      <SidebarRail />
-      <SidebarHeader className="h-14 flex items-center px-4 border-b bg-sidebar">
-        <h2 className="text-lg font-semibold text-brand-primary">Painel Admin</h2>
-        <SidebarTrigger className="ml-auto md:hidden">
+      <SidebarRail className="bg-white" />
+      <SidebarHeader className="h-16 flex items-center px-4 border-b bg-white">
+        <div className="flex items-center gap-2">
+          <img 
+            src="/logo.svg" 
+            alt="Logo" 
+            className="h-8 w-8 text-brand-primary group-data-[collapsible=icon]:w-6 group-data-[collapsible=icon]:h-6" 
+          />
+          <span className="text-xl font-semibold text-brand-primary group-data-[collapsible=icon]:hidden">
+            Painel Admin
+          </span>
+        </div>
+        <SidebarTrigger className="ml-auto">
           <Menu className="h-5 w-5" />
         </SidebarTrigger>
       </SidebarHeader>
-      <SidebarContent>
+      <SidebarContent className="py-4">
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
@@ -76,7 +85,7 @@ export function AdminSidebar() {
                     <NavLink
                       to={item.path}
                       className={({ isActive }) =>
-                        `flex items-center gap-3 px-3 py-2 rounded-md transition-colors ${
+                        `flex items-center gap-3 px-3 py-3 rounded-md transition-colors ${
                           isActive 
                             ? "bg-brand-primary text-white" 
                             : "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
@@ -95,7 +104,7 @@ export function AdminSidebar() {
       </SidebarContent>
       <SidebarFooter className="border-t p-4">
         <SidebarMenuButton 
-          className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-red-500 hover:bg-red-50 transition-colors" 
+          className="w-full flex items-center gap-3 px-3 py-3 rounded-md text-red-500 hover:bg-red-50 transition-colors" 
           onClick={handleLogout} 
           disabled={isLoggingOut}
           tooltip="Sair"
