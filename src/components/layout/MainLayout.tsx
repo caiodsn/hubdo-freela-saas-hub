@@ -1,25 +1,24 @@
 
 import { Outlet } from "react-router-dom";
-import { Sidebar } from "./Sidebar";
-import { Header } from "./Header";
-import { useIsMobile } from "@/hooks/use-mobile";
-import { useState } from "react";
+import { useLocation } from "react-router-dom";
+import { SidebarProvider } from "@/components/ui/sidebar";
+import { AdminSidebar } from "./AdminSidebar";
+import { UserSidebar } from "./UserSidebar";
 
 export const MainLayout = () => {
-  const isMobile = useIsMobile();
-  const [sidebarOpen, setSidebarOpen] = useState(!isMobile);
+  const location = useLocation();
+  const isAdminRoute = location.pathname.startsWith('/admin');
 
   return (
-    <div className="flex h-screen bg-gray-50">
-      <Sidebar isOpen={sidebarOpen} setIsOpen={setSidebarOpen} />
-      <div className="flex flex-col flex-1 overflow-hidden">
-        <Header toggleSidebar={() => setSidebarOpen(!sidebarOpen)} />
-        <main className="flex-1 overflow-y-auto p-4 md:p-6 bg-gray-50">
+    <SidebarProvider>
+      <div className="min-h-screen flex w-full">
+        {isAdminRoute ? <AdminSidebar /> : <UserSidebar />}
+        <div className="flex-1">
           <div className="mx-auto max-w-7xl">
             <Outlet />
           </div>
-        </main>
+        </div>
       </div>
-    </div>
+    </SidebarProvider>
   );
 };
