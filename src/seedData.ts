@@ -1,10 +1,11 @@
 
 import { supabase } from '@/integrations/supabase/client';
+import { Tables } from '@/integrations/supabase/types';
 
 export const createExampleUsers = async () => {
   try {
-    // Create example clients
-    const exampleClients = [
+    // Create example clients with correct type
+    const exampleClients: Tables<'clients'>[] = [
       {
         type: 'individual',
         first_name: 'João',
@@ -13,7 +14,7 @@ export const createExampleUsers = async () => {
         phone: '(11) 98765-4321',
         address: 'Rua das Flores, 123, São Paulo - SP',
         status: 'active',
-        user_id: 'cbe66ea0-bdbb-4110-a971-f25d6d272bbf' // This would be the actual user ID in a real scenario
+        user_id: 'cbe66ea0-bdbb-4110-a971-f25d6d272bbf'
       },
       {
         type: 'individual',
@@ -41,7 +42,7 @@ export const createExampleUsers = async () => {
 
     // Add each client to the database
     for (const client of exampleClients) {
-      const { error } = await supabase.from('clients').insert([client]);
+      const { error } = await supabase.from('clients').insert(client);
       
       if (error) {
         console.error("Error creating example client:", error);
