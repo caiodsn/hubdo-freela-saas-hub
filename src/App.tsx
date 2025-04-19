@@ -19,10 +19,11 @@ import BusinessDataPage from "./pages/business/BusinessDataPage";
 import NotFound from "./pages/NotFound";
 import UsersManagementPage from "./pages/users/UsersManagementPage";
 import FinancesPage from "./pages/finances/FinancesPage";
-import { AuthProvider } from "./contexts/AuthContext";
 import PublicProposalPage from "./pages/PublicProposalPage";
 import ProjectsPage from "./pages/projects/ProjectsPage";
 import { ProjectDetailPage } from "./components/projects/ProjectDetailPage";
+import ContractsPage from "./pages/contracts/ContractsPage";
+import { AuthProvider } from "./contexts/AuthContext";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -56,6 +57,7 @@ const AppRoutes = () => {
         <Route path="/finances" element={<FinancesPage />} />
         <Route path="/business-data" element={<BusinessDataPage />} />
         <Route path="/users" element={<UsersManagementPage />} />
+        <Route path="/contracts" element={<ContractsPage />} />
         
         {/* Projects Routes */}
         <Route path="/projects" element={<ProjectsPage />} />
