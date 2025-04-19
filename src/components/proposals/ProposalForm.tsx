@@ -76,12 +76,24 @@ export function ProposalForm({ onSuccess }: ProposalFormProps) {
 
   const onSubmit = async (values: z.infer<typeof proposalFormSchema>) => {
     try {
-      // Make a copy of the values to avoid modifying the original form data
+      // Ensure all required fields are included with proper types
       const proposalData = {
-        ...values,
+        title: values.title, // Required field, ensure it's included
+        client_id: values.client_id,
+        valid_until: values.valid_until,
+        payment_terms: values.payment_terms,
+        installment_period: values.installment_period,
+        interest_rate: values.interest_rate,
+        fifty_fifty: values.fifty_fifty,
+        notes: values.notes,
+        is_public: values.is_public,
+        requires_password: values.requires_password,
+        access_password: values.access_password,
+        enable_accept_button: values.enable_accept_button,
         status: "draft",
-        total_value: 0, // Initialize with 0, will be updated when adding items
-        user_id: (await supabase.auth.getUser()).data.user?.id,
+        total_value: 0,
+        user_id: (await supabase.auth.getUser()).data.user?.id || "",
+        custom_attributes: values.custom_attributes,
       };
 
       const { error } = await supabase.from("proposals").insert(proposalData);
