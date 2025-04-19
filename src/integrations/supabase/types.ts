@@ -84,6 +84,51 @@ export type Database = {
         }
         Relationships: []
       }
+      services: {
+        Row: {
+          created_at: string
+          deadline: string | null
+          description: string | null
+          duration: string | null
+          hourly_rate: number | null
+          id: string
+          name: string
+          price: number
+          recurrence: Database["public"]["Enums"]["recurrence_period"] | null
+          type: Database["public"]["Enums"]["service_type"]
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          deadline?: string | null
+          description?: string | null
+          duration?: string | null
+          hourly_rate?: number | null
+          id?: string
+          name: string
+          price: number
+          recurrence?: Database["public"]["Enums"]["recurrence_period"] | null
+          type: Database["public"]["Enums"]["service_type"]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          deadline?: string | null
+          description?: string | null
+          duration?: string | null
+          hourly_rate?: number | null
+          id?: string
+          name?: string
+          price?: number
+          recurrence?: Database["public"]["Enums"]["recurrence_period"] | null
+          type?: Database["public"]["Enums"]["service_type"]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -93,6 +138,8 @@ export type Database = {
     }
     Enums: {
       client_type: "individual" | "business"
+      recurrence_period: "daily" | "weekly" | "monthly" | "quarterly" | "yearly"
+      service_type: "hourly" | "one_time" | "recurring"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -209,6 +256,8 @@ export const Constants = {
   public: {
     Enums: {
       client_type: ["individual", "business"],
+      recurrence_period: ["daily", "weekly", "monthly", "quarterly", "yearly"],
+      service_type: ["hourly", "one_time", "recurring"],
     },
   },
 } as const

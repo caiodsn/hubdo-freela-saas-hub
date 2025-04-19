@@ -33,6 +33,11 @@ export interface Service {
   price: number;
   userId: string;
   createdAt: string;
+  type: 'hourly' | 'one_time' | 'recurring';
+  hourly_rate?: number;
+  duration?: string;
+  deadline?: string;
+  recurrence?: 'daily' | 'weekly' | 'monthly' | 'quarterly' | 'yearly';
 }
 
 // Financial Types
