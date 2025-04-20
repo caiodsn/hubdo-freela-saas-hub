@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -80,6 +81,9 @@ export default function AddPlanDialog({
         return;
       }
 
+      // Filter features to only include activated ones when saving to the database
+      const activeFeatures = values.features.filter(feature => feature.enabled);
+
       const { error } = await supabase
         .from("plans")
         .insert({
@@ -90,7 +94,7 @@ export default function AddPlanDialog({
           trial_days: values.trial_days || null,
           checkout_url: values.checkout_url || null,
           is_active: values.is_active,
-          features: values.features,
+          features: activeFeatures,
           user_id: session.user.id,
         });
 
@@ -143,6 +147,16 @@ export default function AddPlanDialog({
     if (currentStep === "features") setCurrentStep("price");
   };
 
+  // Calculate progress based on current step
+  const getStepProgress = () => {
+    switch (currentStep) {
+      case "basic": return 33;
+      case "price": return 66;
+      case "features": return 100;
+      default: return 0;
+    }
+  };
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-hidden flex flex-col gap-4 p-6 rounded-xl shadow-lg bg-white">
@@ -151,6 +165,14 @@ export default function AddPlanDialog({
           <DialogDescription className="text-gray-600">
             Preencha as informações do plano em 3 etapas
           </DialogDescription>
+          
+          {/* Progress bar */}
+          <div className="w-full bg-gray-100 rounded-full h-2.5 mt-4">
+            <div 
+              className="bg-primary h-2.5 rounded-full transition-all duration-300 ease-in-out" 
+              style={{ width: `${getStepProgress()}%` }}
+            ></div>
+          </div>
         </DialogHeader>
 
         <Form {...form}>

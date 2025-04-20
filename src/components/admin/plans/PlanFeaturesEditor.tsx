@@ -27,7 +27,12 @@ export default function PlanFeaturesEditor({
           name={`features.${index}.enabled`}
           render={({ field }) => (
             <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
-              <FormLabel className="font-normal">{feature.name}</FormLabel>
+              <div>
+                <FormLabel className="font-medium">{feature.name}</FormLabel>
+                <p className="text-sm text-gray-500">
+                  {field.value ? "Ativado" : "Desativado"}
+                </p>
+              </div>
               <FormControl>
                 <Switch
                   checked={field.value}
