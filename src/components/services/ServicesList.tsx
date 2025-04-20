@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from "@/components/ui/table";
+import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Edit2, Trash2 } from "lucide-react";
@@ -8,15 +8,11 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
-import { Database } from "@/integrations/supabase/types";
+import { Service } from "@/types/business";
 import { EditServiceDialog } from "./EditServiceDialog";
-import { Service } from "@/types";
-
-// Define service type to match the database schema
-type SupabaseService = Database["public"]["Tables"]["services"]["Row"];
 
 interface ServicesListProps {
-  services: SupabaseService[];
+  services: Service[];
 }
 
 export function ServicesList({ services }: ServicesListProps) {
@@ -24,41 +20,25 @@ export function ServicesList({ services }: ServicesListProps) {
   const queryClient = useQueryClient();
   const [serviceToDelete, setServiceToDelete] = useState<string | null>(null);
   const [serviceToEdit, setServiceToEdit] = useState<Service | null>(null);
-  
-  // Debug: Log services received by the component
-  console.log("ServicesList received services:", services);
 
-  // Format currency to BRL
-  const formatCurrency = (value: number): string => {
+  const formatDuration = (duration?: string) => {
+    if (!duration) return "-";
+    
+    const presetDurations: Record<string, string> = {
+      '24h': '24 Horas',
+      '7d': '7 Dias',
+      '15d': '15 Dias',
+      '30d': '1 Mês',
+    };
+
+    return presetDurations[duration] || `${duration.replace('d', '')} dias`;
+  };
+
+  const formatCurrency = (value: number) => {
     return value.toLocaleString('pt-BR', {
       style: 'currency',
       currency: 'BRL',
     });
-  };
-
-  // Format service type to be more readable
-  const formatServiceType = (type: string): string => {
-    const types = {
-      hourly: "Por Hora",
-      one_time: "Pontual",
-      recurring: "Recorrente"
-    };
-    return types[type as keyof typeof types] || type;
-  };
-
-  // Format recurrence period
-  const formatRecurrence = (period?: string): string => {
-    if (!period) return "-";
-    
-    const periods = {
-      daily: "Diário",
-      weekly: "Semanal",
-      monthly: "Mensal",
-      quarterly: "Trimestral",
-      yearly: "Anual"
-    };
-    
-    return periods[period as keyof typeof periods] || period;
   };
 
   const handleDeleteService = async (id: string) => {
@@ -73,10 +53,8 @@ export function ServicesList({ services }: ServicesListProps) {
       toast({
         title: "Serviço excluído",
         description: "O serviço foi excluído com sucesso",
-        duration: 3000,
       });
       
-      // Refresh the services list
       queryClient.invalidateQueries({ queryKey: ["services"] });
     } catch (error) {
       console.error("Error deleting service:", error);
@@ -84,117 +62,93 @@ export function ServicesList({ services }: ServicesListProps) {
         title: "Erro ao excluir serviço",
         description: "Não foi possível excluir o serviço. Tente novamente.",
         variant: "destructive",
-        duration: 3000,
       });
     } finally {
       setServiceToDelete(null);
     }
   };
 
-  // Map Supabase service to our Service type
-  const mapServiceToServiceType = (supabaseService: SupabaseService): Service => {
-    return {
-      id: supabaseService.id,
-      name: supabaseService.name,
-      description: supabaseService.description || undefined,
-      price: Number(supabaseService.price),
-      userId: supabaseService.user_id,
-      createdAt: supabaseService.created_at,
-      type: supabaseService.type,
-      hourly_rate: supabaseService.hourly_rate ? Number(supabaseService.hourly_rate) : undefined,
-      duration: supabaseService.duration || undefined,
-      deadline: supabaseService.deadline || undefined,
-      recurrence: supabaseService.recurrence || undefined,
-    };
-  };
-
-  // Handle edit service
-  const handleEditService = (service: SupabaseService) => {
-    const mappedService = mapServiceToServiceType(service);
-    setServiceToEdit(mappedService);
-  };
-
   return (
-    <div>
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 p-4">
       {services.length === 0 ? (
-        <div className="py-8 text-center">
+        <div className="col-span-full text-center py-8">
           <p className="text-muted-foreground">Nenhum serviço cadastrado.</p>
           <p className="text-sm text-muted-foreground mt-2">
             Adicione serviços clicando no botão "Adicionar Serviço".
           </p>
         </div>
       ) : (
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Nome</TableHead>
-              <TableHead>Tipo</TableHead>
-              <TableHead>Valor</TableHead>
-              <TableHead>Duração/Recorrência</TableHead>
-              <TableHead className="text-right">Ações</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {services.map((service) => (
-              <TableRow key={service.id}>
-                <TableCell className="font-medium">{service.name}</TableCell>
-                <TableCell>
-                  <Badge variant="outline">{formatServiceType(service.type)}</Badge>
-                </TableCell>
-                <TableCell>
-                  {service.type === "hourly" 
-                    ? `${formatCurrency(Number(service.hourly_rate))}/hora` 
-                    : formatCurrency(Number(service.price))}
-                </TableCell>
-                <TableCell>
-                  {service.type === "hourly" || service.type === "one_time" 
-                    ? service.duration || "-" 
-                    : formatRecurrence(service.recurrence || undefined)}
-                </TableCell>
-                <TableCell className="text-right">
-                  <div className="flex justify-end space-x-2">
+        services.map((service) => (
+          <Card key={service.id} className="flex flex-col">
+            <CardContent className="flex-1 pt-6">
+              <div className="flex justify-between items-start mb-4">
+                <div>
+                  <h3 className="font-medium text-lg">{service.name}</h3>
+                  {service.description && (
+                    <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
+                      {service.description}
+                    </p>
+                  )}
+                </div>
+                <Badge variant="secondary">
+                  {service.type === 'hourly' ? 'Por Hora' : 'Valor Fixo'}
+                </Badge>
+              </div>
+
+              <div className="space-y-2">
+                <p className="text-lg font-semibold text-primary">
+                  {service.type === 'hourly' 
+                    ? `${formatCurrency(service.hourly_rate || 0)}/hora`
+                    : formatCurrency(service.price)}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  Duração: {formatDuration(service.duration)}
+                </p>
+              </div>
+            </CardContent>
+
+            <CardFooter className="border-t pt-4">
+              <div className="flex justify-end space-x-2 w-full">
+                <Button 
+                  variant="ghost" 
+                  size="sm"
+                  onClick={() => setServiceToEdit(service)}
+                >
+                  <Edit2 className="h-4 w-4" />
+                </Button>
+                
+                <AlertDialog open={serviceToDelete === service.id} onOpenChange={(open) => !open && setServiceToDelete(null)}>
+                  <AlertDialogTrigger asChild>
                     <Button 
                       variant="ghost" 
-                      size="icon" 
-                      onClick={() => handleEditService(service)}
+                      size="sm"
+                      onClick={() => setServiceToDelete(service.id)}
                     >
-                      <Edit2 className="h-4 w-4" />
+                      <Trash2 className="h-4 w-4 text-destructive" />
                     </Button>
-                    
-                    <AlertDialog open={serviceToDelete === service.id} onOpenChange={(open) => !open && setServiceToDelete(null)}>
-                      <AlertDialogTrigger asChild>
-                        <Button 
-                          variant="ghost" 
-                          size="icon" 
-                          onClick={() => setServiceToDelete(service.id)}
-                        >
-                          <Trash2 className="h-4 w-4 text-red-500" />
-                        </Button>
-                      </AlertDialogTrigger>
-                      <AlertDialogContent>
-                        <AlertDialogHeader>
-                          <AlertDialogTitle>Excluir Serviço</AlertDialogTitle>
-                          <AlertDialogDescription>
-                            Tem certeza que deseja excluir este serviço? Esta ação não pode ser desfeita.
-                          </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                          <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                          <AlertDialogAction 
-                            onClick={() => handleDeleteService(service.id)}
-                            className="bg-red-500 hover:bg-red-600"
-                          >
-                            Excluir
-                          </AlertDialogAction>
-                        </AlertDialogFooter>
-                      </AlertDialogContent>
-                    </AlertDialog>
-                  </div>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Excluir Serviço</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        Tem certeza que deseja excluir este serviço? Esta ação não pode ser desfeita.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                      <AlertDialogAction 
+                        onClick={() => handleDeleteService(service.id)}
+                        className="bg-red-500 hover:bg-red-600"
+                      >
+                        Excluir
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              </div>
+            </CardFooter>
+          </Card>
+        ))
       )}
 
       {serviceToEdit && (

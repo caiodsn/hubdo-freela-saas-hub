@@ -17,7 +17,6 @@ export default function ServicesPage() {
     queryKey: ["services"],
     queryFn: async () => {
       try {
-        // Removemos a verificação de usuário para testar
         const { data, error } = await supabase
           .from("services")
           .select("*");
@@ -27,7 +26,6 @@ export default function ServicesPage() {
           throw error;
         }
         
-        console.log("Services fetched:", data);
         return data || [];
       } catch (error) {
         console.error("Error in services query:", error);
@@ -36,14 +34,14 @@ export default function ServicesPage() {
     },
   });
 
-  // Filtragem de serviços com base no termo de pesquisa
   const filteredServices = services?.filter(service => 
-    service.name.toLowerCase().includes(searchTerm.toLowerCase())
+    service.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    service.description?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <Heading
           title="Serviços"
           description="Gerencie os serviços que você oferece"
@@ -52,9 +50,9 @@ export default function ServicesPage() {
       </div>
 
       <Card>
-        <CardHeader className="border-b flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <CardHeader className="border-b space-y-4">
           <CardTitle>Seus Serviços</CardTitle>
-          <div className="relative w-full sm:w-64">
+          <div className="relative w-full sm:w-96">
             <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder="Pesquisar serviços..."
@@ -66,10 +64,10 @@ export default function ServicesPage() {
         </CardHeader>
         <CardContent className="p-0">
           {isLoading ? (
-            <div className="p-6 space-y-4">
-              <Skeleton className="h-16 w-full" />
-              <Skeleton className="h-16 w-full" />
-              <Skeleton className="h-16 w-full" />
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 p-4">
+              <Skeleton className="h-48" />
+              <Skeleton className="h-48" />
+              <Skeleton className="h-48" />
             </div>
           ) : (
             <ServicesList services={filteredServices || []} />
