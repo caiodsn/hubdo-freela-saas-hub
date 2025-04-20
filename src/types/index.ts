@@ -1,4 +1,3 @@
-
 export interface Plan {
   id?: string;
   name: string;
@@ -194,4 +193,56 @@ export interface SubscriptionPlan {
   price: number;
   features: string[];
   is_active?: boolean;
+}
+
+export interface Course {
+  id?: string;
+  title: string;
+  description?: string;
+  cover_image?: string;
+  access_type: "free" | "locked";
+  checkout_url?: string;
+  created_at?: string;
+  updated_at?: string;
+  user_id: string;
+}
+
+export interface CourseModule {
+  id?: string;
+  course_id: string;
+  title: string;
+  description?: string;
+  position: number;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface CourseLesson {
+  id?: string;
+  module_id: string;
+  title: string;
+  content?: string;
+  content_type: "video" | "pdf" | "text";
+  video_url?: string;
+  pdf_url?: string;
+  position: number;
+  release_days?: number | null;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface CourseEnrollment {
+  id?: string;
+  course_id: string;
+  user_id: string;
+  enrolled_at?: string;
+}
+
+export interface LessonProgress {
+  id?: string;
+  lesson_id: string;
+  user_id: string;
+  completed?: boolean;
+  last_position?: number;
+  updated_at?: string;
 }

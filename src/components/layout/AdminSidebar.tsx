@@ -1,5 +1,5 @@
 
-import { BarChart3, Users, Settings, CreditCard, LogOut, Menu, FileText } from "lucide-react";
+import { BarChart3, Users, Settings, CreditCard, LogOut, Menu, FileText, BookOpen } from "lucide-react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useState } from "react";
@@ -20,6 +20,11 @@ const navItems = [
     name: "Planos", 
     path: "/admin/plans", 
     icon: CreditCard 
+  },
+  { 
+    name: "Cursos", 
+    path: "/admin/courses", 
+    icon: BookOpen 
   },
   { 
     name: "Modelos de Contrato", 
