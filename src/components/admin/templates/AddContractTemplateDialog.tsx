@@ -127,7 +127,7 @@ export function AddContractTemplateDialog({ open, onClose, onSuccess }: AddContr
               className="min-h-[300px]"
             />
             <p className="text-xs text-gray-500">
-              Dica: Use variáveis como {{client.name}} ou {{business.name}} para campos que serão substituídos automaticamente.
+              Dica: Use variáveis como {'{'}{'{'} client.name {'}'}{'}'} ou {'{'}{'{'} business.name {'}'}{'}'} para campos que serão substituídos automaticamente.
             </p>
           </div>
 
