@@ -120,7 +120,7 @@ export default function AppSettingsPage() {
         if (uploadedLogoUrl) logoUrl = uploadedLogoUrl;
       }
 
-      // Use the new RPC function to update settings instead of direct table insert/update
+      // Use the new RPC function to update settings
       const { data, error } = await supabase.rpc('update_app_settings', {
         p_login_title: settings.login_title,
         p_login_subtitle: settings.login_subtitle,
@@ -137,6 +137,10 @@ export default function AppSettingsPage() {
         title: "Configurações atualizadas",
         description: "As configurações do aplicativo foram salvas com sucesso."
       });
+      
+      // Refresh settings after saving
+      fetchSettings();
+      
     } catch (error: any) {
       console.error('Error saving settings:', error);
       setError(error?.message || 'Erro ao salvar configurações');
