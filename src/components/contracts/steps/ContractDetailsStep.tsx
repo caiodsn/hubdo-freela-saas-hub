@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useQuery } from '@tanstack/react-query';
+import { BusinessProfile } from '@/types/business';
 
 interface ContractDetailsStepProps {
   formData: any;
@@ -82,7 +83,7 @@ export function ContractDetailsStep({ formData, updateFormData, contractType }: 
   });
 
   // Fetch business profile data
-  const { data: businessProfileData } = useQuery({
+  const { data: businessProfileData } = useQuery<BusinessProfile | null>({
     queryKey: ['business-profile'],
     queryFn: async () => {
       const { data: sessionData } = await supabase.auth.getSession();
@@ -98,7 +99,7 @@ export function ContractDetailsStep({ formData, updateFormData, contractType }: 
         console.error('Error fetching business profile data:', error);
         return null;
       }
-      return data;
+      return data as BusinessProfile;
     }
   });
 
@@ -144,7 +145,6 @@ export function ContractDetailsStep({ formData, updateFormData, contractType }: 
   };
 
   const getFieldValue = (fieldKey: string): string => {
-    // Client fields - handle both English and Portuguese versions
     if (fieldKey.includes('client.name') || fieldKey.includes('cliente.name') || fieldKey.includes('cliente.nome')) {
       if (clientData?.type === 'individual') {
         return `${clientData?.first_name || ''} ${clientData?.last_name || ''}`.trim();
@@ -173,7 +173,6 @@ export function ContractDetailsStep({ formData, updateFormData, contractType }: 
       return clientData?.cpf || clientData?.cnpj || '';
     }
     
-    // Service fields - handle both English and Portuguese versions
     if (fieldKey.includes('service.name') || fieldKey.includes('servico.name') || fieldKey.includes('servico.nome')) {
       return serviceData?.name || '';
     }
@@ -192,7 +191,6 @@ export function ContractDetailsStep({ formData, updateFormData, contractType }: 
       return serviceData?.duration || '';
     }
     
-    // Business fields - handle both English and Portuguese versions
     if (fieldKey.includes('business.name') || fieldKey.includes('empresa.name') || fieldKey.includes('empresa.nome')) {
       return businessProfileData?.company_name || '';
     }
@@ -202,7 +200,6 @@ export function ContractDetailsStep({ formData, updateFormData, contractType }: 
     }
     
     if (fieldKey.includes('business.phone') || fieldKey.includes('empresa.phone') || fieldKey.includes('empresa.telefone')) {
-      // Get phone from business profile or use an empty string if it doesn't exist
       return businessProfileData?.phone || '';
     }
     
@@ -215,12 +212,10 @@ export function ContractDetailsStep({ formData, updateFormData, contractType }: 
       return businessProfileData?.cnpj || businessProfileData?.cpf || '';
     }
     
-    // Date fields
     if (fieldKey.includes('date.today') || fieldKey.includes('data.hoje')) {
       return new Date().toLocaleDateString('pt-BR');
     }
     
-    // Contract fields
     if (fieldKey.includes('contract.value') || fieldKey.includes('contrato.valor')) {
       return formatCurrency(formData.value || 0);
     }

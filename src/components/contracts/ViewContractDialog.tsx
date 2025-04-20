@@ -10,6 +10,7 @@ import { useToast } from '@/hooks/use-toast';
 import html2pdf from 'html2pdf.js';
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery } from '@tanstack/react-query';
+import { BusinessProfile } from '@/types/business';
 
 // Define the contract interface to match database structure
 interface DBContract {
@@ -85,7 +86,7 @@ export function ViewContractDialog({ contract, open, onClose }: ViewContractDial
   });
 
   // Fetch business profile data
-  const { data: businessProfileData } = useQuery({
+  const { data: businessProfileData } = useQuery<BusinessProfile | null>({
     queryKey: ['business-profile-view'],
     queryFn: async () => {
       const { data: sessionData } = await supabase.auth.getSession();
@@ -101,7 +102,7 @@ export function ViewContractDialog({ contract, open, onClose }: ViewContractDial
         console.error('Error fetching business profile data:', error);
         return null;
       }
-      return data;
+      return data as BusinessProfile;
     }
   });
 
