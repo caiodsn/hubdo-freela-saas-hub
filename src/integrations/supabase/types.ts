@@ -86,15 +86,20 @@ export type Database = {
           company_name: string | null
           cpf: string | null
           created_at: string
+          facebook: string | null
           first_name: string | null
           id: string
+          instagram: string | null
           last_name: string | null
           logo_url: string | null
           neighborhood: string | null
           number: string | null
+          primary_color: string | null
+          secondary_color: string | null
           state: string | null
           street: string | null
           trading_name: string | null
+          twitter: string | null
           updated_at: string
           user_id: string
           website: string | null
@@ -107,15 +112,20 @@ export type Database = {
           company_name?: string | null
           cpf?: string | null
           created_at?: string
+          facebook?: string | null
           first_name?: string | null
           id?: string
+          instagram?: string | null
           last_name?: string | null
           logo_url?: string | null
           neighborhood?: string | null
           number?: string | null
+          primary_color?: string | null
+          secondary_color?: string | null
           state?: string | null
           street?: string | null
           trading_name?: string | null
+          twitter?: string | null
           updated_at?: string
           user_id: string
           website?: string | null
@@ -128,15 +138,20 @@ export type Database = {
           company_name?: string | null
           cpf?: string | null
           created_at?: string
+          facebook?: string | null
           first_name?: string | null
           id?: string
+          instagram?: string | null
           last_name?: string | null
           logo_url?: string | null
           neighborhood?: string | null
           number?: string | null
+          primary_color?: string | null
+          secondary_color?: string | null
           state?: string | null
           street?: string | null
           trading_name?: string | null
+          twitter?: string | null
           updated_at?: string
           user_id?: string
           website?: string | null

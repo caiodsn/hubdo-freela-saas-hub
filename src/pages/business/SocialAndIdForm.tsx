@@ -1,3 +1,4 @@
+
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -23,6 +24,12 @@ export default function SocialAndIdForm() {
   const { toast } = useToast();
   const form = useForm<SocialFormValues>({
     resolver: zodResolver(socialFormSchema),
+    defaultValues: {
+      website: '',
+      instagram: '',
+      facebook: '',
+      twitter: '',
+    }
   });
 
   useEffect(() => {
@@ -115,7 +122,7 @@ export default function SocialAndIdForm() {
                   <span>Instagram</span>
                 </FormLabel>
                 <FormControl>
-                  <Input placeholder="@usuario" {...field} />
+                  <Input placeholder="@usuario" {...field} value={field.value || ''} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -132,7 +139,7 @@ export default function SocialAndIdForm() {
                   <span>Facebook</span>
                 </FormLabel>
                 <FormControl>
-                  <Input placeholder="@usuario" {...field} />
+                  <Input placeholder="@usuario" {...field} value={field.value || ''} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -149,7 +156,7 @@ export default function SocialAndIdForm() {
                   <span>Twitter</span>
                 </FormLabel>
                 <FormControl>
-                  <Input placeholder="@usuario" {...field} />
+                  <Input placeholder="@usuario" {...field} value={field.value || ''} />
                 </FormControl>
                 <FormMessage />
               </FormItem>

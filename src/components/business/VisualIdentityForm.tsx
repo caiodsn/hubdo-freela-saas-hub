@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Form, FormControl, FormField, FormItem, FormLabel } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,7 @@ import * as z from "zod";
 import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { ColorPicker, Palette, Upload } from "lucide-react";
+import { Palette, Upload } from "lucide-react";
 
 const visualIdentitySchema = z.object({
   logo_url: z.string().optional(),
@@ -30,6 +30,10 @@ export default function VisualIdentityForm() {
       secondary_color: "#7E69AB",
     }
   });
+
+  useEffect(() => {
+    loadBusinessProfile();
+  }, []);
 
   const loadBusinessProfile = async () => {
     try {
@@ -174,7 +178,7 @@ export default function VisualIdentityForm() {
             render={({ field }) => (
               <FormItem>
                 <FormLabel className="flex items-center space-x-2">
-                  <ColorPicker className="h-4 w-4" />
+                  <Palette className="h-4 w-4" />
                   <span>Cor Secundária</span>
                 </FormLabel>
                 <FormControl>
