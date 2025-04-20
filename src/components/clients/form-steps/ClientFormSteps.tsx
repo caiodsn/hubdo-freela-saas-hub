@@ -13,8 +13,9 @@ import { PersonalInfoStep } from './PersonalInfoStep';
 import { ContactInfoStep } from './ContactInfoStep';
 import { SocialInfoStep } from './SocialInfoStep';
 import { AdditionalInfoStep } from './AdditionalInfoStep';
+import { AccessInfoStep } from './AccessInfoStep';
 
-export type FormStep = 'personal' | 'contact' | 'social' | 'company' | 'additional';
+export type FormStep = 'personal' | 'contact' | 'social' | 'access' | 'company' | 'additional';
 
 interface ClientFormStepsProps {
   clientType: 'individual' | 'business';
@@ -65,18 +66,20 @@ export const ClientFormSteps: React.FC<ClientFormStepsProps> = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
 
-  // Define steps based on client type
+  // Define steps based on client type (alterando a ordem aqui)
   const steps = clientType === 'individual'
     ? [
         { id: 'personal', title: 'Dados Pessoais' },
         { id: 'contact', title: 'Contato' },
-        { id: 'social', title: 'Redes e Acesso' },
+        { id: 'social', title: 'Redes Sociais' },
+        { id: 'access', title: 'Dados de Acesso' },
       ]
     : [
         { id: 'company', title: 'Dados da Empresa' },
         { id: 'contact', title: 'Contato' },
         { id: 'additional', title: 'Informações Adicionais' },
-        { id: 'social', title: 'Redes e Acesso' },
+        { id: 'social', title: 'Redes Sociais' },
+        { id: 'access', title: 'Dados de Acesso' },
       ];
 
   const formSchema = clientType === 'individual' ? individualSchema : businessSchema;
@@ -119,11 +122,13 @@ export const ClientFormSteps: React.FC<ClientFormStepsProps> = ({
     if (clientType === 'individual') {
       if (currentStep === 'contact') setCurrentStep('personal');
       else if (currentStep === 'social') setCurrentStep('contact');
+      else if (currentStep === 'access') setCurrentStep('social');
       else if (currentStep === 'personal') onBack();
     } else {
       if (currentStep === 'contact') setCurrentStep('company');
       else if (currentStep === 'additional') setCurrentStep('contact');
       else if (currentStep === 'social') setCurrentStep('additional');
+      else if (currentStep === 'access') setCurrentStep('social');
       else if (currentStep === 'company') onBack();
     }
   }, [clientType, currentStep, onBack]);
@@ -132,17 +137,19 @@ export const ClientFormSteps: React.FC<ClientFormStepsProps> = ({
     if (clientType === 'individual') {
       if (currentStep === 'personal') setCurrentStep('contact');
       else if (currentStep === 'contact') setCurrentStep('social');
+      else if (currentStep === 'social') setCurrentStep('access');
     } else {
       if (currentStep === 'company') setCurrentStep('contact');
       else if (currentStep === 'contact') setCurrentStep('additional');
       else if (currentStep === 'additional') setCurrentStep('social');
+      else if (currentStep === 'social') setCurrentStep('access');
     }
   }, [clientType, currentStep]);
 
   const onSubmit = async (data: any) => {
     const isFinalStep = 
-      (clientType === 'individual' && currentStep === 'social') ||
-      (clientType === 'business' && currentStep === 'social');
+      (clientType === 'individual' && currentStep === 'access') ||
+      (clientType === 'business' && currentStep === 'access');
       
     if (!isFinalStep) {
       handleNext();
@@ -233,6 +240,8 @@ export const ClientFormSteps: React.FC<ClientFormStepsProps> = ({
           return <ContactInfoStep />;
         case 'social':
           return <SocialInfoStep />;
+        case 'access':
+          return <AccessInfoStep />;
         default:
           return null;
       }
@@ -246,6 +255,8 @@ export const ClientFormSteps: React.FC<ClientFormStepsProps> = ({
           return <AdditionalInfoStep />;
         case 'social':
           return <SocialInfoStep />;
+        case 'access':
+          return <AccessInfoStep />;
         default:
           return null;
       }
@@ -253,8 +264,8 @@ export const ClientFormSteps: React.FC<ClientFormStepsProps> = ({
   };
 
   const isFinalStep = 
-    (clientType === 'individual' && currentStep === 'social') ||
-    (clientType === 'business' && currentStep === 'social');
+    (clientType === 'individual' && currentStep === 'access') ||
+    (clientType === 'business' && currentStep === 'access');
 
   return (
     <FormProvider {...methods}>
@@ -272,22 +283,26 @@ export const ClientFormSteps: React.FC<ClientFormStepsProps> = ({
               {clientType === 'individual' 
                 ? currentStep === 'personal' ? 'Dados Pessoais'
                   : currentStep === 'contact' ? 'Informações de Contato'
-                  : 'Redes Sociais e Acesso'
+                  : currentStep === 'social' ? 'Redes Sociais'
+                  : 'Dados de Acesso'
                 : currentStep === 'company' ? 'Dados da Empresa'
                   : currentStep === 'contact' ? 'Informações de Contato'
                   : currentStep === 'additional' ? 'Informações Adicionais'
-                  : 'Redes Sociais e Acesso'
+                  : currentStep === 'social' ? 'Redes Sociais'
+                  : 'Dados de Acesso'
               }
             </h2>
             <p className="text-sm text-muted-foreground mt-1">
               {clientType === 'individual' 
                 ? currentStep === 'personal' ? 'Preencha os dados básicos do cliente'
                   : currentStep === 'contact' ? 'Adicione as informações de contato'
-                  : 'Configure as redes sociais e dados de acesso'
+                  : currentStep === 'social' ? 'Configure as redes sociais'
+                  : 'Configure os dados de acesso'
                 : currentStep === 'company' ? 'Preencha os dados da empresa'
                   : currentStep === 'contact' ? 'Adicione as informações de contato'
                   : currentStep === 'additional' ? 'Informações complementares'
-                  : 'Configure as redes sociais e dados de acesso'
+                  : currentStep === 'social' ? 'Configure as redes sociais'
+                  : 'Configure os dados de acesso'
               }
             </p>
           </div>
