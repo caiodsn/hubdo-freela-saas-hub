@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -18,17 +17,15 @@ interface EditServiceDialogProps {
 }
 
 export function EditServiceDialog({ service, open, onClose }: EditServiceDialogProps) {
-  const [step, setStep] = useState(2); // Start at form step since we know the type
+  const [step, setStep] = useState(2);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  // Form data for different service types
   const [oneTimeForm, setOneTimeForm] = useState({
     name: service.name,
     description: service.description || "",
     duration: service.duration || "",
     price: Number(service.price),
-    deadline: service.deadline || "",
   });
 
   const [hourlyForm, setHourlyForm] = useState({
@@ -37,7 +34,6 @@ export function EditServiceDialog({ service, open, onClose }: EditServiceDialogP
     duration: service.duration || "",
     hourly_rate: Number(service.hourly_rate || 0),
     price: Number(service.price),
-    deadline: service.deadline || "",
   });
 
   const [recurringForm, setRecurringForm] = useState({
@@ -58,7 +54,6 @@ export function EditServiceDialog({ service, open, onClose }: EditServiceDialogP
           duration: hourlyForm.duration || null,
           price: hourlyForm.price,
           hourly_rate: hourlyForm.hourly_rate,
-          deadline: hourlyForm.deadline || null,
         };
       } else if (service.type === 'one_time') {
         updateData = {
@@ -66,7 +61,6 @@ export function EditServiceDialog({ service, open, onClose }: EditServiceDialogP
           description: oneTimeForm.description || null,
           duration: oneTimeForm.duration || null,
           price: oneTimeForm.price,
-          deadline: oneTimeForm.deadline || null,
         };
       } else if (service.type === 'recurring') {
         updateData = {

@@ -4,7 +4,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { DateTimePicker } from "@/components/ui/date-time-picker";
 
 interface HourlyServiceFormProps {
   form: {
@@ -13,7 +12,6 @@ interface HourlyServiceFormProps {
     duration: string;
     hourly_rate: number;
     price: number;
-    deadline: string;
     duration_type?: "hour" | "day";
   };
   setForm: (form: any) => void;
@@ -101,17 +99,6 @@ export default function HourlyServiceForm({
               price: parseFloat(e.target.value) || 0
             })}
             required
-          />
-        </div>
-        
-        <div className="space-y-2">
-          <Label>Prazo de entrega</Label>
-          <DateTimePicker
-            value={form.deadline ? new Date(form.deadline) : undefined}
-            onChange={(date) => setForm({ 
-              ...form, 
-              deadline: date ? date.toISOString() : "" 
-            })}
           />
         </div>
       </div>
