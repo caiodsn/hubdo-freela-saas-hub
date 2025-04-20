@@ -5,7 +5,7 @@ import { AdminSidebar } from "./AdminSidebar";
 import { UserSidebar } from "./UserSidebar";
 import { Header } from "./Header";
 
-export const MainLayout = () => {
+export function MainLayout() {
   const location = useLocation();
   const isAdminRoute = location.pathname.startsWith('/admin');
 
@@ -24,4 +24,6 @@ export const MainLayout = () => {
       </div>
     </div>
   );
-};
+}
+
+export default MainLayout;

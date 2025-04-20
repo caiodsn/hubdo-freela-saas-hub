@@ -34,6 +34,13 @@ export function DeleteLessonDialog({
     try {
       setLoading(true);
       
+      // First, delete any lesson progress entries
+      await supabase
+        .from("lesson_progress")
+        .delete()
+        .eq("lesson_id", lesson.id);
+        
+      // Then delete the lesson itself
       const { error } = await supabase
         .from("course_lessons")
         .delete()

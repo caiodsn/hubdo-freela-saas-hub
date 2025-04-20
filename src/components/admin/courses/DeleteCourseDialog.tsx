@@ -34,6 +34,12 @@ export function DeleteCourseDialog({
     try {
       setLoading(true);
       
+      // First delete enrollments for this course
+      await supabase
+        .from("course_enrollments")
+        .delete()
+        .eq("course_id", course.id);
+      
       // Delete the course
       const { error } = await supabase
         .from("courses")
@@ -43,6 +49,12 @@ export function DeleteCourseDialog({
       if (error) throw error;
 
       onSuccess();
+      onClose();
+      
+      toast({
+        title: "Curso excluído",
+        description: "O curso foi excluído com sucesso",
+      });
     } catch (error: any) {
       console.error("Error deleting course:", error);
       toast({
