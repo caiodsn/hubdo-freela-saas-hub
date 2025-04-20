@@ -38,8 +38,9 @@ export default function ServicesPage() {
           recurrence: service.recurrence || undefined,
           duration: service.duration || undefined,
           deadline: service.deadline || undefined,
-          userId: service.user_id,
-          createdAt: service.created_at,
+          user_id: service.user_id,
+          created_at: service.created_at,
+          updated_at: service.updated_at
         }));
 
         return mappedServices;

@@ -75,6 +75,7 @@ export interface Proposal {
   requires_password?: boolean;
   access_password?: string;
   enable_accept_button?: boolean;
+  viewed_by_client?: boolean;
   items?: ProposalItem[];
 }
 
@@ -86,6 +87,7 @@ export interface ProposalItem {
   quantity: number;
   price: number;
   total: number;
+  service_id?: string;
 }
 
 export interface Service {
@@ -95,8 +97,14 @@ export interface Service {
   type: string;
   price: number;
   user_id: string;
+  userId?: string;
   created_at?: string;
+  createdAt?: string;
   updated_at?: string;
+  hourly_rate?: number;
+  duration?: string;
+  deadline?: string;
+  recurrence?: string;
 }
 
 export interface User {
@@ -106,6 +114,9 @@ export interface User {
   role: 'subscriber' | 'admin' | 'limited_access' | 'admin_staff';
   created_at?: string;
   updated_at?: string;
+  auth_id?: string;
+  avatar?: string;
+  isActive?: boolean;
 }
 
 export interface Client {
@@ -116,6 +127,12 @@ export interface Client {
   type: string;
   status: string;
   user_id: string;
+  phone?: string;
+  company_name?: string;
+  trading_name?: string;
+  address?: string;
+  created_at?: string;
+  updated_at?: string;
 }
 
 export interface Contract {
@@ -126,6 +143,11 @@ export interface Contract {
   user_id: string;
   status: string;
   value?: number;
+  description?: string;
+  type?: string;
+  content?: string;
+  start_date?: string;
+  end_date?: string;
 }
 
 export interface FinancialRecord {
@@ -136,6 +158,11 @@ export interface FinancialRecord {
   category: string;
   date: string;
   description?: string;
+  client_id?: string;
+  project_id?: string;
+  is_recurring?: boolean;
+  created_at?: string;
+  updated_at?: string;
 }
 
 export interface DashboardStats {
@@ -143,6 +170,11 @@ export interface DashboardStats {
   total_expenses: number;
   active_projects: number;
   pending_proposals: number;
+  totalIncome?: number;
+  totalExpenses?: number;
+  activeClients?: number;
+  monthlyRecords?: any[];
+  totalClients?: number;
 }
 
 export interface AppSettings {
@@ -161,4 +193,5 @@ export interface SubscriptionPlan {
   name: string;
   price: number;
   features: string[];
+  is_active?: boolean;
 }
