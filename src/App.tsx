@@ -1,4 +1,3 @@
-
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -27,6 +26,7 @@ import { ProjectDetailPage } from "./components/projects/ProjectDetailPage";
 import ContractsPage from "./pages/contracts/ContractsPage";
 import { AuthProvider } from "./contexts/AuthContext";
 import AppSettingsPage from "./pages/settings/AppSettingsPage";
+import { AppSettingsProvider } from "./contexts/AppSettingsContext";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -85,11 +85,13 @@ const App = () => {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <AuthProvider>
-          <Toaster />
-          <Sonner />
-          <BrowserRouter>
-            <AppRoutes />
-          </BrowserRouter>
+          <AppSettingsProvider>
+            <Toaster />
+            <Sonner />
+            <BrowserRouter>
+              <AppRoutes />
+            </BrowserRouter>
+          </AppSettingsProvider>
         </AuthProvider>
       </TooltipProvider>
     </QueryClientProvider>

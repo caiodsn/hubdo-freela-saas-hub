@@ -10,26 +10,30 @@ import { Lock, Image, Palette } from "lucide-react";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import AccessDataForm from "@/pages/business/AccessDataForm";
 import { AppSettings } from "@/types";
+import { useAppSettings } from '@/contexts/AppSettingsContext';
+
+// Componentes de abas
+import { AppearanceTab } from './tabs/AppearanceTab';
+import { LoginScreenTab } from './tabs/LoginScreenTab';
 
 export default function AppSettingsPage() {
-  const [settings, setSettings] = useState<AppSettings>({
-    login_title: 'HubdoFreela',
-    login_subtitle: 'Gerencie seu negócio freelancer de forma simples',
-    primary_color: '#4767ED',
-    secondary_color: '#7E69AB',
-    logo_url: null
-  });
+  const { settings: globalSettings, refreshSettings } = useAppSettings();
+  const [settings, setSettings] = useState<AppSettings>(globalSettings);
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Sincroniza com as configurações globais quando elas forem carregadas
   useEffect(() => {
-    fetchSettings();
-  }, []);
+    setSettings(globalSettings);
+    if (globalSettings.logo_url) {
+      setLogoPreview(globalSettings.logo_url);
+    }
+  }, [globalSettings]);
 
-  // When a new logo file is selected, create a preview
+  // Quando um novo logo for selecionado, cria uma prévia
   useEffect(() => {
     if (logoFile) {
       const reader = new FileReader();
@@ -39,45 +43,6 @@ export default function AppSettingsPage() {
       reader.readAsDataURL(logoFile);
     }
   }, [logoFile]);
-
-  const fetchSettings = async () => {
-    try {
-      setIsLoading(true);
-      const { data, error } = await supabase
-        .from('app_settings')
-        .select('*')
-        .limit(1)
-        .single();
-
-      if (error) {
-        if (error.code !== 'PGRST116') { // Not found error
-          console.error('Error fetching settings:', error);
-          toast({
-            title: "Erro",
-            description: "Não foi possível carregar as configurações.",
-            variant: "destructive"
-          });
-        }
-        return;
-      }
-
-      if (data) {
-        setSettings(data as AppSettings);
-        if (data.logo_url) {
-          setLogoPreview(data.logo_url);
-        }
-      }
-    } catch (error) {
-      console.error('Error in fetchSettings:', error);
-      toast({
-        title: "Erro",
-        description: "Ocorreu um erro ao carregar as configurações.",
-        variant: "destructive"
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   const handleLogoUpload = async () => {
     if (!logoFile) return null;
@@ -138,8 +103,8 @@ export default function AppSettingsPage() {
         description: "As configurações do aplicativo foram salvas com sucesso."
       });
       
-      // Refresh settings after saving
-      fetchSettings();
+      // Refresh global settings after saving
+      await refreshSettings();
       
     } catch (error: any) {
       console.error('Error saving settings:', error);
@@ -155,6 +120,7 @@ export default function AppSettingsPage() {
     }
   };
 
+  // Divisão em componentes menores para as abas
   return (
     <div className="container mx-auto px-4 py-8">
       <h1 className="text-2xl font-bold mb-6">Configurações do Aplicativo</h1>
@@ -176,129 +142,21 @@ export default function AppSettingsPage() {
         </TabsList>
         
         <TabsContent value="appearance" className="space-y-4">
-          <div className="space-y-4">
-            <Label>Logo do Aplicativo</Label>
-            <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-              <Input 
-                type="file" 
-                accept="image/*" 
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  if (file) setLogoFile(file);
-                }}
-                className="max-w-xs" 
-              />
-              <div className="flex items-center gap-4">
-                {(logoPreview || settings.logo_url) && (
-                  <div className="relative w-16 h-16 bg-gray-100 rounded-md overflow-hidden">
-                    <img 
-                      src={logoPreview || settings.logo_url || ''} 
-                      alt="Logo preview" 
-                      className="w-full h-full object-contain"
-                    />
-                  </div>
-                )}
-                {!logoPreview && !settings.logo_url && <Image className="h-10 w-10 text-gray-400" />}
-              </div>
-            </div>
-          </div>
-          
-          <div className="space-y-2">
-            <Label>Cor Primária</Label>
-            <div className="flex items-center space-x-4">
-              <Input 
-                type="color" 
-                value={settings.primary_color}
-                onChange={(e) => setSettings({...settings, primary_color: e.target.value})}
-                className="w-16 h-10"
-              />
-              <div 
-                className="w-10 h-10 rounded-full border" 
-                style={{ backgroundColor: settings.primary_color }}
-              />
-              <div className="text-sm text-gray-600">{settings.primary_color}</div>
-            </div>
-          </div>
-          
-          <div className="space-y-2">
-            <Label>Cor Secundária</Label>
-            <div className="flex items-center space-x-4">
-              <Input 
-                type="color" 
-                value={settings.secondary_color}
-                onChange={(e) => setSettings({...settings, secondary_color: e.target.value})}
-                className="w-16 h-10"
-              />
-              <div 
-                className="w-10 h-10 rounded-full border" 
-                style={{ backgroundColor: settings.secondary_color }}
-              />
-              <div className="text-sm text-gray-600">{settings.secondary_color}</div>
-            </div>
-          </div>
-          
-          <div className="mt-4">
-            <h3 className="text-lg font-medium mb-2">Visualização das cores</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div 
-                className="p-4 rounded-lg text-white flex items-center justify-center h-20" 
-                style={{ backgroundColor: settings.primary_color }}
-              >
-                Cor Primária
-              </div>
-              <div 
-                className="p-4 rounded-lg text-white flex items-center justify-center h-20" 
-                style={{ backgroundColor: settings.secondary_color }}
-              >
-                Cor Secundária
-              </div>
-            </div>
-          </div>
+          <AppearanceTab 
+            settings={settings} 
+            setSettings={setSettings} 
+            logoFile={logoFile}
+            setLogoFile={setLogoFile}
+            logoPreview={logoPreview}
+          />
         </TabsContent>
         
         <TabsContent value="login" className="space-y-4">
-          <div>
-            <Label>Título da Tela de Login</Label>
-            <Input 
-              value={settings.login_title}
-              onChange={(e) => setSettings({...settings, login_title: e.target.value})}
-              placeholder="Título da tela de login"
-              className="mt-1"
-            />
-          </div>
-          
-          <div>
-            <Label>Subtítulo da Tela de Login</Label>
-            <Input 
-              value={settings.login_subtitle}
-              onChange={(e) => setSettings({...settings, login_subtitle: e.target.value})}
-              placeholder="Subtítulo da tela de login"
-              className="mt-1"
-            />
-          </div>
-
-          <div className="p-4 border rounded-md mt-4">
-            <h3 className="text-lg font-medium mb-4">Visualização</h3>
-            <div className="bg-white p-6 rounded-lg shadow-sm border">
-              <div className="text-center">
-                {logoPreview || settings.logo_url ? (
-                  <img 
-                    src={logoPreview || settings.logo_url || ''} 
-                    alt="Logo" 
-                    className="mx-auto h-16 mb-4"
-                  />
-                ) : (
-                  <div className="mx-auto h-16 mb-4 flex items-center justify-center">
-                    <Image className="h-12 w-12 text-gray-400" />
-                  </div>
-                )}
-                <h2 className="text-xl font-bold" style={{ color: settings.primary_color }}>
-                  {settings.login_title}
-                </h2>
-                <p className="text-gray-600 mt-2">{settings.login_subtitle}</p>
-              </div>
-            </div>
-          </div>
+          <LoginScreenTab 
+            settings={settings}
+            setSettings={setSettings}
+            logoPreview={logoPreview}
+          />
         </TabsContent>
         
         <TabsContent value="access">
