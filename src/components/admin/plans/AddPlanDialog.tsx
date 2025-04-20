@@ -103,7 +103,7 @@ export default function AddPlanDialog({
     }
   };
 
-  const handleFormSubmit = (e: React.FormEvent) => {
+  const preventFormSubmission = (e: React.FormEvent) => {
     // Prevent form submission on intermediate steps
     if (currentStep !== "features") {
       e.preventDefault();
@@ -140,48 +140,80 @@ export default function AddPlanDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[600px] h-[80vh] flex flex-col">
-        <DialogHeader>
-          <DialogTitle>Adicionar Novo Plano</DialogTitle>
-          <DialogDescription>
+      <DialogContent className="sm:max-w-[600px] h-[80vh] flex flex-col p-6 rounded-xl shadow-lg">
+        <DialogHeader className="pb-4">
+          <DialogTitle className="text-xl font-bold text-gray-800">Adicionar Novo Plano</DialogTitle>
+          <DialogDescription className="text-gray-600">
             Preencha as informações do plano em 3 etapas
           </DialogDescription>
         </DialogHeader>
 
         <Form {...form}>
           <form 
-            onSubmit={form.handleSubmit(onSubmit)} 
+            onSubmit={form.handleSubmit(onSubmit)}
             className="flex-1 flex flex-col"
-            onSubmit={handleFormSubmit}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && currentStep !== 'features') {
+                e.preventDefault();
+              }
+            }}
           >
-            <Tabs value={currentStep} className="flex-1 flex flex-col" onValueChange={setCurrentStep}>
-              <TabsList className="grid w-full grid-cols-3">
-                <TabsTrigger value="basic" disabled={isSubmitting}>1. Informações Básicas</TabsTrigger>
-                <TabsTrigger value="price" disabled={isSubmitting}>2. Preço</TabsTrigger>
-                <TabsTrigger value="features" disabled={isSubmitting}>3. Recursos</TabsTrigger>
+            <Tabs 
+              value={currentStep} 
+              className="flex-1 flex flex-col" 
+              onValueChange={setCurrentStep}
+            >
+              <TabsList className="grid w-full grid-cols-3 p-1 rounded-lg bg-gray-100">
+                <TabsTrigger 
+                  value="basic" 
+                  disabled={isSubmitting}
+                  className="data-[state=active]:bg-white data-[state=active]:shadow-sm"
+                >
+                  1. Informações Básicas
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="price" 
+                  disabled={isSubmitting}
+                  className="data-[state=active]:bg-white data-[state=active]:shadow-sm"
+                >
+                  2. Preço
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="features" 
+                  disabled={isSubmitting}
+                  className="data-[state=active]:bg-white data-[state=active]:shadow-sm"
+                >
+                  3. Recursos
+                </TabsTrigger>
               </TabsList>
 
-              <ScrollArea className="flex-1">
+              <ScrollArea className="flex-1 mt-6">
                 <div className="p-4">
-                  <TabsContent value="basic" className="mt-0">
+                  <TabsContent value="basic" className="mt-0 focus-visible:outline-none">
                     <BasicInfoStep form={form} />
                   </TabsContent>
 
-                  <TabsContent value="price" className="mt-0">
+                  <TabsContent value="price" className="mt-0 focus-visible:outline-none">
                     <PriceInfoStep form={form} />
                   </TabsContent>
 
-                  <TabsContent value="features" className="mt-0">
+                  <TabsContent value="features" className="mt-0 focus-visible:outline-none">
                     <FeaturesStep form={form} />
                   </TabsContent>
                 </div>
               </ScrollArea>
             </Tabs>
 
-            <DialogFooter className="mt-4">
+            <DialogFooter className="mt-6 pt-4 border-t border-gray-100">
               <div className="flex justify-between w-full">
                 {currentStep !== "basic" ? (
-                  <Button type="button" variant="outline" onClick={prevStep} disabled={isSubmitting}>
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    onClick={prevStep} 
+                    disabled={isSubmitting}
+                    className="px-6"
+                  >
                     Anterior
                   </Button>
                 ) : (
@@ -189,11 +221,20 @@ export default function AddPlanDialog({
                 )}
                 
                 {currentStep !== "features" ? (
-                  <Button type="button" onClick={nextStep} disabled={isSubmitting}>
+                  <Button 
+                    type="button" 
+                    onClick={nextStep} 
+                    disabled={isSubmitting}
+                    className="px-6 bg-primary hover:bg-primary/90"
+                  >
                     Próximo
                   </Button>
                 ) : (
-                  <Button type="submit" disabled={isSubmitting}>
+                  <Button 
+                    type="submit" 
+                    disabled={isSubmitting}
+                    className="px-6 bg-primary hover:bg-primary/90"
+                  >
                     {isSubmitting ? "Salvando..." : "Salvar Plano"}
                   </Button>
                 )}
@@ -205,4 +246,3 @@ export default function AddPlanDialog({
     </Dialog>
   );
 }
-
