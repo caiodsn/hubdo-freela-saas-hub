@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -18,7 +19,7 @@ import { toast } from "sonner";
 import type { Plan } from "@/types";
 import { BasicInfoStep } from "./steps/BasicInfoStep";
 import { PriceInfoStep } from "./steps/PriceInfoStep";
-import { FeaturesStep } from "./steps/FeaturesStep";
+import { FeaturesStep, availableFeatures } from "./steps/FeaturesStep";
 
 const planSchema = z.object({
   name: z.string().min(1, "Nome é obrigatório"),

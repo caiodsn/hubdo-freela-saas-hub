@@ -6,7 +6,7 @@ type FeaturesStepProps = {
   form: UseFormReturn<any>;
 };
 
-const availableFeatures = [
+export const availableFeatures = [
   { id: "proposals", name: "Propostas" },
   { id: "contracts", name: "Contratos" },
   { id: "clients", name: "Clientes" },
