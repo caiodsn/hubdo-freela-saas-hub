@@ -10,6 +10,7 @@ import Register from "./pages/auth/Register";
 import Welcome from "./pages/auth/Welcome";
 import Dashboard from "./pages/Dashboard";
 import AdminDashboard from "./pages/admin/AdminDashboard";
+import PlansPage from "./pages/admin/PlansPage";
 import ClientsPage from "./pages/clients/ClientsPage";
 import ServicesPage from "./pages/services/ServicesPage";
 import ProposalsPage from "./pages/proposals/ProposalsPage";
@@ -65,6 +66,8 @@ const AppRoutes = () => {
         
         {/* Admin Routes */}
         <Route path="/admin" element={<AdminDashboard />} />
+        <Route path="/admin/users" element={<UsersManagementPage />} />
+        <Route path="/admin/plans" element={<PlansPage />} />
       </Route>
 
       {/* Catch-all Route */}
