@@ -1,17 +1,18 @@
 
 import React from 'react';
 import { Check } from 'lucide-react';
-import { FormStep } from './ClientFormSteps';
 
 interface ProgressStep {
   id: string;
   title: string;
 }
 
+type StepType = 'personal' | 'contact' | 'social' | 'access' | 'company' | 'additional';
+
 interface ProgressStepsProps {
   steps: ProgressStep[];
-  currentStep: FormStep;
-  setCurrentStep: (step: FormStep) => void;
+  currentStep: StepType;
+  setCurrentStep: (step: StepType) => void;
   clientType: 'individual' | 'business';
 }
 
@@ -25,7 +26,7 @@ export const ProgressSteps: React.FC<ProgressStepsProps> = ({
   const handleStepClick = (stepId: string, index: number, currentIndex: number) => {
     // Only allow clicking on completed steps or the current step
     if (index <= currentIndex) {
-      setCurrentStep(stepId as FormStep);
+      setCurrentStep(stepId as StepType);
     }
   };
 
@@ -36,7 +37,7 @@ export const ProgressSteps: React.FC<ProgressStepsProps> = ({
     <div className="relative pb-6 after:absolute after:top-[9px] after:left-0 after:right-0 after:h-[2px] after:bg-muted">
       <div className="relative z-10 flex justify-between">
         {steps.map((step, index) => {
-          const stepId = step.id as FormStep;
+          const stepId = step.id as StepType;
           const isCompleted = index < currentStepIndex;
           const isCurrent = stepId === currentStep;
           

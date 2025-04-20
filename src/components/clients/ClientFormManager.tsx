@@ -12,6 +12,7 @@ import { PersonalInfoStep } from './form-steps/PersonalInfoStep';
 import { ContactInfoStep } from './form-steps/ContactInfoStep';
 import { SocialInfoStep } from './form-steps/SocialInfoStep';
 import { AdditionalInfoStep } from './form-steps/AdditionalInfoStep';
+import { AccessInfoStep } from './form-steps/AccessInfoStep';
 import { ProgressSteps } from './form-steps/ProgressSteps';
 
 // Define the schema for individual clients
@@ -47,8 +48,7 @@ const businessSchema = z.object({
 });
 
 // Types for the step system
-type IndividualStep = 'personal' | 'contact' | 'social';
-type BusinessStep = 'company' | 'contact' | 'additional' | 'social';
+type StepType = 'personal' | 'contact' | 'social' | 'access' | 'company' | 'additional';
 
 // Define the step titles and descriptions
 const INDIVIDUAL_STEPS = {
@@ -63,9 +63,14 @@ const INDIVIDUAL_STEPS = {
     fields: ['email', 'phone', 'address']
   },
   social: {
-    title: 'Redes Sociais e Acesso',
-    description: 'Configure as redes sociais e dados de login',
-    fields: ['instagram', 'facebook', 'tiktok', 'password']
+    title: 'Redes Sociais',
+    description: 'Configure as redes sociais',
+    fields: ['instagram', 'facebook', 'tiktok']
+  },
+  access: {
+    title: 'Dados de Acesso',
+    description: 'Configure os dados de login',
+    fields: ['password']
   }
 };
 
@@ -86,9 +91,14 @@ const BUSINESS_STEPS = {
     fields: ['partner_name', 'partner_cpf', 'decision_maker_name', 'website']
   },
   social: {
-    title: 'Redes e Acesso',
-    description: 'Configure redes sociais e dados de login',
-    fields: ['instagram', 'facebook', 'tiktok', 'password']
+    title: 'Redes Sociais',
+    description: 'Configure redes sociais',
+    fields: ['instagram', 'facebook', 'tiktok']
+  },
+  access: {
+    title: 'Dados de Acesso',
+    description: 'Configure os dados de login',
+    fields: ['password']
   }
 };
 
@@ -104,7 +114,7 @@ export const ClientFormManager: React.FC<ClientFormManagerProps> = ({
   onBack 
 }) => {
   // Set up the current step state based on client type
-  const [currentStep, setCurrentStep] = useState<IndividualStep | BusinessStep>(
+  const [currentStep, setCurrentStep] = useState<StepType>(
     clientType === 'individual' ? 'personal' : 'company'
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -154,11 +164,13 @@ export const ClientFormManager: React.FC<ClientFormManagerProps> = ({
     if (clientType === 'individual') {
       if (currentStep === 'contact') setCurrentStep('personal');
       else if (currentStep === 'social') setCurrentStep('contact');
+      else if (currentStep === 'access') setCurrentStep('social');
       else if (currentStep === 'personal') onBack();
     } else {
       if (currentStep === 'contact') setCurrentStep('company');
       else if (currentStep === 'additional') setCurrentStep('contact');
       else if (currentStep === 'social') setCurrentStep('additional');
+      else if (currentStep === 'access') setCurrentStep('social');
       else if (currentStep === 'company') onBack();
     }
   };
@@ -167,7 +179,7 @@ export const ClientFormManager: React.FC<ClientFormManagerProps> = ({
     let fields: string[] = [];
     
     if (clientType === 'individual') {
-      fields = INDIVIDUAL_STEPS[currentStep as IndividualStep].fields;
+      fields = INDIVIDUAL_STEPS[currentStep]?.fields || [];
       
       // Validate only the fields for the current step
       const isValid = await methods.trigger(fields as any);
@@ -175,9 +187,10 @@ export const ClientFormManager: React.FC<ClientFormManagerProps> = ({
       
       if (currentStep === 'personal') setCurrentStep('contact');
       else if (currentStep === 'contact') setCurrentStep('social');
+      else if (currentStep === 'social') setCurrentStep('access');
       
     } else {
-      fields = BUSINESS_STEPS[currentStep as BusinessStep].fields;
+      fields = BUSINESS_STEPS[currentStep]?.fields || [];
       
       // Validate only the fields for the current step
       const isValid = await methods.trigger(fields as any);
@@ -186,14 +199,15 @@ export const ClientFormManager: React.FC<ClientFormManagerProps> = ({
       if (currentStep === 'company') setCurrentStep('contact');
       else if (currentStep === 'contact') setCurrentStep('additional');
       else if (currentStep === 'additional') setCurrentStep('social');
+      else if (currentStep === 'social') setCurrentStep('access');
     }
   };
 
   const onSubmit = async (data: any) => {
     // Only proceed if we're on the final step
     const isFinalStep = 
-      (clientType === 'individual' && currentStep === 'social') ||
-      (clientType === 'business' && currentStep === 'social');
+      (clientType === 'individual' && currentStep === 'access') ||
+      (clientType === 'business' && currentStep === 'access');
       
     if (!isFinalStep) {
       handleNext();
@@ -297,6 +311,8 @@ export const ClientFormManager: React.FC<ClientFormManagerProps> = ({
           return <ContactInfoStep />;
         case 'social':
           return <SocialInfoStep />;
+        case 'access':
+          return <AccessInfoStep />;
         default:
           return null;
       }
@@ -310,6 +326,8 @@ export const ClientFormManager: React.FC<ClientFormManagerProps> = ({
           return <AdditionalInfoStep />;
         case 'social':
           return <SocialInfoStep />;
+        case 'access':
+          return <AccessInfoStep />;
         default:
           return null;
       }
@@ -327,8 +345,8 @@ export const ClientFormManager: React.FC<ClientFormManagerProps> = ({
       }));
 
   const isFinalStep = 
-    (clientType === 'individual' && currentStep === 'social') ||
-    (clientType === 'business' && currentStep === 'social');
+    (clientType === 'individual' && currentStep === 'access') ||
+    (clientType === 'business' && currentStep === 'access');
 
   return (
     <FormProvider {...methods}>
@@ -343,14 +361,14 @@ export const ClientFormManager: React.FC<ClientFormManagerProps> = ({
         <div className="bg-muted/20 p-4 rounded-lg border border-muted">
           <h2 className="text-lg font-medium">
             {clientType === 'individual' 
-              ? INDIVIDUAL_STEPS[currentStep as IndividualStep].title
-              : BUSINESS_STEPS[currentStep as BusinessStep].title
+              ? INDIVIDUAL_STEPS[currentStep]?.title
+              : BUSINESS_STEPS[currentStep]?.title
             }
           </h2>
           <p className="text-sm text-muted-foreground">
             {clientType === 'individual' 
-              ? INDIVIDUAL_STEPS[currentStep as IndividualStep].description
-              : BUSINESS_STEPS[currentStep as BusinessStep].description
+              ? INDIVIDUAL_STEPS[currentStep]?.description
+              : BUSINESS_STEPS[currentStep]?.description
             }
           </p>
         </div>

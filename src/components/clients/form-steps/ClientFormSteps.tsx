@@ -1,4 +1,3 @@
-
 import React, { useState, useCallback } from 'react';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, FormProvider } from "react-hook-form";
@@ -58,7 +57,6 @@ export const ClientFormSteps: React.FC<ClientFormStepsProps> = ({
   onSuccess,
   onBack,
 }) => {
-  // Initialize with correct first step based on client type
   const [currentStep, setCurrentStep] = useState<FormStep>(
     clientType === 'individual' ? 'personal' : 'company'
   );
@@ -66,7 +64,6 @@ export const ClientFormSteps: React.FC<ClientFormStepsProps> = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
 
-  // Define steps based on client type (alterando a ordem aqui)
   const steps = clientType === 'individual'
     ? [
         { id: 'personal', title: 'Dados Pessoais' },
@@ -117,7 +114,6 @@ export const ClientFormSteps: React.FC<ClientFormStepsProps> = ({
         }
   });
 
-  // Use useCallback to memoize these functions and prevent unnecessary re-renders
   const handleBack = useCallback(() => {
     if (clientType === 'individual') {
       if (currentStep === 'contact') setCurrentStep('personal');
@@ -226,7 +222,6 @@ export const ClientFormSteps: React.FC<ClientFormStepsProps> = ({
     }
   };
 
-  // Use memoized function to set step to avoid infinite loops
   const handleSetStep = useCallback((step: FormStep) => {
     setCurrentStep(step);
   }, []);
@@ -333,7 +328,7 @@ export const ClientFormSteps: React.FC<ClientFormStepsProps> = ({
             </Button>
           ) : (
             <Button 
-              type="button" // Changed to type="button" to prevent form submission
+              type="button"
               onClick={handleNext}
               className="bg-primary hover:bg-primary/90 text-white min-w-[120px]"
             >
