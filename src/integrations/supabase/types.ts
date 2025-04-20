@@ -438,6 +438,7 @@ export type Database = {
           trial_days: number | null
           type: string
           updated_at: string | null
+          user_id: string | null
         }
         Insert: {
           checkout_url?: string | null
@@ -451,6 +452,7 @@ export type Database = {
           trial_days?: number | null
           type: string
           updated_at?: string | null
+          user_id?: string | null
         }
         Update: {
           checkout_url?: string | null
@@ -464,6 +466,7 @@ export type Database = {
           trial_days?: number | null
           type?: string
           updated_at?: string | null
+          user_id?: string | null
         }
         Relationships: []
       }

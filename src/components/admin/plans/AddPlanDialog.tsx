@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -74,15 +73,11 @@ export default function AddPlanDialog({
     try {
       setIsSubmitting(true);
 
-      // Obter sessão do usuário para verificar permissões
       const { data: { session }, error: sessionError } = await supabase.auth.getSession();
       
-      if (sessionError) {
-        throw new Error("Erro ao verificar sessão do usuário");
-      }
-      
-      if (!session) {
-        throw new Error("Você precisa estar autenticado para adicionar planos");
+      if (sessionError || !session?.user?.id) {
+        toast.error("Você precisa estar autenticado para adicionar planos");
+        return;
       }
 
       const { error } = await supabase
@@ -96,7 +91,7 @@ export default function AddPlanDialog({
           checkout_url: values.checkout_url || null,
           is_active: values.is_active,
           features: values.features,
-          user_id: session.user.id, // Importante: Adicione o ID do usuário aqui para satisfazer as políticas RLS
+          user_id: session.user.id,
         });
 
       if (error) throw error;
@@ -115,7 +110,6 @@ export default function AddPlanDialog({
   };
 
   const handleFormSubmission = (e: React.FormEvent) => {
-    // Prevenir envio do formulário se não estiver na última etapa
     if (currentStep !== "features") {
       e.preventDefault();
     }
@@ -151,8 +145,8 @@ export default function AddPlanDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-hidden flex flex-col p-6 rounded-xl shadow-lg bg-white">
-        <DialogHeader className="pb-4 border-b mb-4">
+      <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-hidden flex flex-col gap-4 p-6 rounded-xl shadow-lg bg-white">
+        <DialogHeader className="pb-4 border-b">
           <DialogTitle className="text-xl font-bold text-gray-800">Adicionar Novo Plano</DialogTitle>
           <DialogDescription className="text-gray-600">
             Preencha as informações do plano em 3 etapas
@@ -218,7 +212,7 @@ export default function AddPlanDialog({
             </Tabs>
 
             <div className="pt-6 mt-auto border-t border-gray-100 flex justify-between space-x-4">
-              {currentStep !== "basic" ? (
+              {currentStep !== "basic" && (
                 <Button 
                   type="button" 
                   variant="outline" 
@@ -228,28 +222,28 @@ export default function AddPlanDialog({
                 >
                   Anterior
                 </Button>
-              ) : (
-                <div />
               )}
               
-              {currentStep !== "features" ? (
-                <Button 
-                  type="button" 
-                  onClick={nextStep} 
-                  disabled={isSubmitting}
-                  className="px-6 bg-primary hover:bg-primary/90 text-white"
-                >
-                  Próximo
-                </Button>
-              ) : (
-                <Button 
-                  type="submit" 
-                  disabled={isSubmitting}
-                  className="px-6 bg-primary hover:bg-primary/90 text-white"
-                >
-                  {isSubmitting ? "Salvando..." : "Salvar Plano"}
-                </Button>
-              )}
+              <div className="ml-auto">
+                {currentStep !== "features" ? (
+                  <Button 
+                    type="button" 
+                    onClick={nextStep} 
+                    disabled={isSubmitting}
+                    className="px-6 bg-primary hover:bg-primary/90 text-white"
+                  >
+                    Próximo
+                  </Button>
+                ) : (
+                  <Button 
+                    type="submit" 
+                    disabled={isSubmitting}
+                    className="px-6 bg-primary hover:bg-primary/90 text-white"
+                  >
+                    {isSubmitting ? "Salvando..." : "Salvar Plano"}
+                  </Button>
+                )}
+              </div>
             </div>
           </form>
         </Form>
