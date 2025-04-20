@@ -18,6 +18,7 @@ export interface BusinessProfile {
   zip_code?: string;
   website?: string;
   social_media?: BusinessSocialMedia[];
+  phone?: string; // Added phone property
 }
 
 export interface BusinessSocialMedia {

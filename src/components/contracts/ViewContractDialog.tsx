@@ -105,6 +105,27 @@ export function ViewContractDialog({ contract, open, onClose }: ViewContractDial
     }
   });
 
+  // Fetch user data to get email (since it's not in business_profiles)
+  const { data: userData } = useQuery({
+    queryKey: ['user-data-view'],
+    queryFn: async () => {
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (!sessionData?.session?.user?.id) return null;
+      
+      const { data, error } = await supabase
+        .from('app_users')
+        .select('email')
+        .eq('auth_id', sessionData.session.user.id)
+        .maybeSingle();
+        
+      if (error) {
+        console.error('Error fetching user data:', error);
+        return null;
+      }
+      return data;
+    }
+  });
+
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('pt-BR', {
       style: 'currency',
@@ -169,10 +190,11 @@ export function ViewContractDialog({ contract, open, onClose }: ViewContractDial
     }
     
     if (fieldKey.includes('business.email') || fieldKey.includes('empresa.email')) {
-      return businessProfileData?.email || '';
+      return userData?.email || ''; // Use userData for email
     }
     
     if (fieldKey.includes('business.phone') || fieldKey.includes('empresa.phone') || fieldKey.includes('empresa.telefone')) {
+      // Get phone from business profile or use an empty string if it doesn't exist
       return businessProfileData?.phone || '';
     }
     
