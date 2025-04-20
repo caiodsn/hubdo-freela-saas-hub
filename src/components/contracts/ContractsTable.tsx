@@ -101,8 +101,15 @@ export function ContractsTable({ contracts, onRefresh }: ContractsTableProps) {
       
       if (error) throw error;
       
+      // Validate contract status before setting state
+      // Type assertion to ensure status is of the correct type
+      const validatedData = {
+        ...data,
+        status: validateContractStatus(data.status)
+      } as DBContract;
+      
       // Open the view dialog to use its PDF export functionality
-      setViewContract(data);
+      setViewContract(validatedData);
     } catch (error) {
       console.error("Erro ao buscar dados do contrato:", error);
       toast({
@@ -111,6 +118,15 @@ export function ContractsTable({ contracts, onRefresh }: ContractsTableProps) {
         variant: "destructive",
       });
     }
+  };
+
+  // Helper function to validate the contract status
+  const validateContractStatus = (status: string): 'draft' | 'active' | 'completed' | 'canceled' => {
+    const validStatuses = ['draft', 'active', 'completed', 'canceled'] as const;
+    if (validStatuses.includes(status as any)) {
+      return status as 'draft' | 'active' | 'completed' | 'canceled';
+    }
+    return 'draft'; // Default fallback if an invalid status is received
   };
 
   return (
