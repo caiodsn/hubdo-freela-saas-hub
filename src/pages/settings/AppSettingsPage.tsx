@@ -87,17 +87,6 @@ export default function AppSettingsPage() {
       const fileName = `logo-${Date.now()}.${fileExt}`;
       const filePath = `app_logo/${fileName}`;
 
-      // Create the bucket if it doesn't exist
-      const { error: createBucketError } = await supabase.storage
-        .createBucket('app_assets', {
-          public: true,
-          fileSizeLimit: 1024 * 1024 * 2 // 2MB
-        });
-
-      if (createBucketError && !createBucketError.message.includes('already exists')) {
-        console.error('Error creating bucket:', createBucketError);
-      }
-
       const { error: uploadError } = await supabase.storage
         .from('app_assets')
         .upload(filePath, logoFile, { upsert: true });
@@ -131,43 +120,17 @@ export default function AppSettingsPage() {
         if (uploadedLogoUrl) logoUrl = uploadedLogoUrl;
       }
 
-      // Prepare the settings data
-      const settingsData = {
-        login_title: settings.login_title,
-        login_subtitle: settings.login_subtitle,
-        primary_color: settings.primary_color,
-        secondary_color: settings.secondary_color,
-        logo_url: logoUrl
-      };
+      // Use the new RPC function to update settings instead of direct table insert/update
+      const { data, error } = await supabase.rpc('update_app_settings', {
+        p_login_title: settings.login_title,
+        p_login_subtitle: settings.login_subtitle,
+        p_primary_color: settings.primary_color,
+        p_secondary_color: settings.secondary_color,
+        p_logo_url: logoUrl
+      });
 
-      // Use a more resilient approach to check and update data
-      const { data: existingData, error: fetchError } = await supabase
-        .from('app_settings')
-        .select('id')
-        .limit(1);
-      
-      if (fetchError) {
-        console.error('Error fetching app settings:', fetchError);
-        throw new Error(fetchError.message);
-      }
-
-      let result;
-      
-      if (existingData && existingData.length > 0) {
-        // Update existing record
-        result = await supabase
-          .from('app_settings')
-          .update(settingsData)
-          .eq('id', existingData[0].id);
-      } else {
-        // Insert new record
-        result = await supabase
-          .from('app_settings')
-          .insert([settingsData]);
-      }
-
-      if (result.error) {
-        throw new Error(result.error.message);
+      if (error) {
+        throw new Error(error.message);
       }
 
       toast({

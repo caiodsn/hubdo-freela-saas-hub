@@ -781,6 +781,10 @@ export type Database = {
           updated_at: string
         }[]
       }
+      get_user_role: {
+        Args: { user_id: string }
+        Returns: string
+      }
       is_admin: {
         Args: { user_auth_id: string }
         Returns: boolean
@@ -788,6 +792,25 @@ export type Database = {
       is_same_user_or_admin: {
         Args: { user_id: string }
         Returns: boolean
+      }
+      update_app_settings: {
+        Args: {
+          p_login_title: string
+          p_login_subtitle: string
+          p_primary_color: string
+          p_secondary_color: string
+          p_logo_url: string
+        }
+        Returns: {
+          created_at: string
+          id: string
+          login_subtitle: string
+          login_title: string
+          logo_url: string | null
+          primary_color: string
+          secondary_color: string
+          updated_at: string
+        }[]
       }
     }
     Enums: {
