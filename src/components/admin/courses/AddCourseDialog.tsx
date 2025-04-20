@@ -59,7 +59,8 @@ export function AddCourseDialog({
     try {
       setLoading(true);
       
-      const newCourse: Partial<Course> = {
+      // Instead of using Partial<Course>, explicitly specify the required fields
+      const newCourse = {
         title,
         description: description || undefined,
         access_type: accessType,

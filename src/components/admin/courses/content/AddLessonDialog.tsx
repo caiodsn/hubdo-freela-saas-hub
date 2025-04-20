@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import {
@@ -8,10 +7,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTabs,
-  DialogTabsContent,
-  DialogTabsList,
-  DialogTabsTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -119,58 +114,6 @@ export function AddLessonDialog({
       });
     } finally {
       setLoading(false);
-    }
-  };
-  
-  const renderContentForm = () => {
-    switch (contentType) {
-      case 'video':
-        return (
-          <div className="grid gap-2">
-            <Label htmlFor="videoUrl">URL do Vídeo *</Label>
-            <Input
-              id="videoUrl"
-              value={videoUrl}
-              onChange={(e) => setVideoUrl(e.target.value)}
-              placeholder="https://www.youtube.com/watch?v=..."
-              required
-            />
-            <p className="text-sm text-muted-foreground">
-              Cole a URL do YouTube, Vimeo ou outra plataforma de vídeo
-            </p>
-          </div>
-        );
-      case 'pdf':
-        return (
-          <div className="grid gap-2">
-            <Label htmlFor="pdfUrl">URL do PDF *</Label>
-            <Input
-              id="pdfUrl"
-              value={pdfUrl}
-              onChange={(e) => setPdfUrl(e.target.value)}
-              placeholder="https://exemplo.com/documento.pdf"
-              required
-            />
-            <p className="text-sm text-muted-foreground">
-              Cole a URL do documento PDF
-            </p>
-          </div>
-        );
-      case 'text':
-        return (
-          <div className="grid gap-2">
-            <Label htmlFor="textContent">Conteúdo da Aula</Label>
-            <div className="border rounded-md">
-              <Editor
-                initialValue=""
-                onChange={setTextContent}
-                className="min-h-[200px]"
-              />
-            </div>
-          </div>
-        );
-      default:
-        return null;
     }
   };
   
