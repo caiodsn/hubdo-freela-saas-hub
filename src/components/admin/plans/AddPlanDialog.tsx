@@ -6,7 +6,6 @@ import * as z from "zod";
 import {
   Dialog,
   DialogContent,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogDescription,
@@ -75,6 +74,17 @@ export default function AddPlanDialog({
     try {
       setIsSubmitting(true);
 
+      // Obter sessão do usuário para verificar permissões
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+      
+      if (sessionError) {
+        throw new Error("Erro ao verificar sessão do usuário");
+      }
+      
+      if (!session) {
+        throw new Error("Você precisa estar autenticado para adicionar planos");
+      }
+
       const { error } = await supabase
         .from("plans")
         .insert({
@@ -86,6 +96,7 @@ export default function AddPlanDialog({
           checkout_url: values.checkout_url || null,
           is_active: values.is_active,
           features: values.features,
+          user_id: session.user.id, // Importante: Adicione o ID do usuário aqui para satisfazer as políticas RLS
         });
 
       if (error) throw error;
@@ -95,16 +106,16 @@ export default function AddPlanDialog({
       setCurrentStep("basic");
       onOpenChange(false);
       toast.success("Plano adicionado com sucesso");
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error adding plan:", error);
-      toast.error("Falha ao adicionar plano");
+      toast.error(`Falha ao adicionar plano: ${error.message || "Erro desconhecido"}`);
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const preventFormSubmission = (e: React.FormEvent) => {
-    // Prevent form submission on intermediate steps
+  const handleFormSubmission = (e: React.FormEvent) => {
+    // Prevenir envio do formulário se não estiver na última etapa
     if (currentStep !== "features") {
       e.preventDefault();
     }
@@ -140,8 +151,8 @@ export default function AddPlanDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[600px] h-[80vh] flex flex-col p-6 rounded-xl shadow-lg">
-        <DialogHeader className="pb-4">
+      <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-hidden flex flex-col p-6 rounded-xl shadow-lg bg-white">
+        <DialogHeader className="pb-4 border-b mb-4">
           <DialogTitle className="text-xl font-bold text-gray-800">Adicionar Novo Plano</DialogTitle>
           <DialogDescription className="text-gray-600">
             Preencha as informações do plano em 3 etapas
@@ -151,7 +162,7 @@ export default function AddPlanDialog({
         <Form {...form}>
           <form 
             onSubmit={form.handleSubmit(onSubmit)}
-            className="flex-1 flex flex-col"
+            className="flex flex-col flex-1 overflow-hidden"
             onKeyDown={(e) => {
               if (e.key === 'Enter' && currentStep !== 'features') {
                 e.preventDefault();
@@ -160,86 +171,86 @@ export default function AddPlanDialog({
           >
             <Tabs 
               value={currentStep} 
-              className="flex-1 flex flex-col" 
+              className="flex flex-col flex-1 overflow-hidden" 
               onValueChange={setCurrentStep}
             >
-              <TabsList className="grid w-full grid-cols-3 p-1 rounded-lg bg-gray-100">
+              <TabsList className="grid w-full grid-cols-3 p-1 rounded-lg bg-gray-100 mb-4">
                 <TabsTrigger 
                   value="basic" 
                   disabled={isSubmitting}
-                  className="data-[state=active]:bg-white data-[state=active]:shadow-sm"
+                  className="data-[state=active]:bg-white data-[state=active]:shadow-md py-2"
                 >
                   1. Informações Básicas
                 </TabsTrigger>
                 <TabsTrigger 
                   value="price" 
                   disabled={isSubmitting}
-                  className="data-[state=active]:bg-white data-[state=active]:shadow-sm"
+                  className="data-[state=active]:bg-white data-[state=active]:shadow-md py-2"
                 >
                   2. Preço
                 </TabsTrigger>
                 <TabsTrigger 
                   value="features" 
                   disabled={isSubmitting}
-                  className="data-[state=active]:bg-white data-[state=active]:shadow-sm"
+                  className="data-[state=active]:bg-white data-[state=active]:shadow-md py-2"
                 >
                   3. Recursos
                 </TabsTrigger>
               </TabsList>
 
-              <ScrollArea className="flex-1 mt-6">
-                <div className="p-4">
-                  <TabsContent value="basic" className="mt-0 focus-visible:outline-none">
-                    <BasicInfoStep form={form} />
-                  </TabsContent>
+              <div className="flex-1 overflow-hidden">
+                <ScrollArea className="flex-1 h-[420px] pr-4">
+                  <div className="p-4">
+                    <TabsContent value="basic" className="mt-0 focus-visible:outline-none">
+                      <BasicInfoStep form={form} />
+                    </TabsContent>
 
-                  <TabsContent value="price" className="mt-0 focus-visible:outline-none">
-                    <PriceInfoStep form={form} />
-                  </TabsContent>
+                    <TabsContent value="price" className="mt-0 focus-visible:outline-none">
+                      <PriceInfoStep form={form} />
+                    </TabsContent>
 
-                  <TabsContent value="features" className="mt-0 focus-visible:outline-none">
-                    <FeaturesStep form={form} />
-                  </TabsContent>
-                </div>
-              </ScrollArea>
+                    <TabsContent value="features" className="mt-0 focus-visible:outline-none">
+                      <FeaturesStep form={form} />
+                    </TabsContent>
+                  </div>
+                </ScrollArea>
+              </div>
             </Tabs>
 
-            <DialogFooter className="mt-6 pt-4 border-t border-gray-100">
-              <div className="flex justify-between w-full">
-                {currentStep !== "basic" ? (
-                  <Button 
-                    type="button" 
-                    variant="outline" 
-                    onClick={prevStep} 
-                    disabled={isSubmitting}
-                    className="px-6"
-                  >
-                    Anterior
-                  </Button>
-                ) : (
-                  <div />
-                )}
-                
-                {currentStep !== "features" ? (
-                  <Button 
-                    type="button" 
-                    onClick={nextStep} 
-                    disabled={isSubmitting}
-                    className="px-6 bg-primary hover:bg-primary/90"
-                  >
-                    Próximo
-                  </Button>
-                ) : (
-                  <Button 
-                    type="submit" 
-                    disabled={isSubmitting}
-                    className="px-6 bg-primary hover:bg-primary/90"
-                  >
-                    {isSubmitting ? "Salvando..." : "Salvar Plano"}
-                  </Button>
-                )}
-              </div>
-            </DialogFooter>
+            <div className="pt-6 mt-auto border-t border-gray-100 flex justify-between space-x-4">
+              {currentStep !== "basic" ? (
+                <Button 
+                  type="button" 
+                  variant="outline" 
+                  onClick={prevStep} 
+                  disabled={isSubmitting}
+                  className="px-6 bg-white hover:bg-gray-50 border border-gray-200"
+                >
+                  Anterior
+                </Button>
+              ) : (
+                <div />
+              )}
+              
+              {currentStep !== "features" ? (
+                <Button 
+                  type="button" 
+                  onClick={nextStep} 
+                  disabled={isSubmitting}
+                  className="px-6 bg-primary hover:bg-primary/90 text-white"
+                >
+                  Próximo
+                </Button>
+              ) : (
+                <Button 
+                  type="submit" 
+                  disabled={isSubmitting}
+                  className="px-6 bg-primary hover:bg-primary/90 text-white"
+                >
+                  {isSubmitting ? "Salvando..." : "Salvar Plano"}
+                </Button>
+              )}
+            </div>
           </form>
         </Form>
       </DialogContent>
