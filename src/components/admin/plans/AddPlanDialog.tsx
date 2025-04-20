@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -11,28 +10,15 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
-import { Switch } from "@/components/ui/switch";
+import { Form } from "@/components/ui/form";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import PlanFeaturesEditor from "./PlanFeaturesEditor";
 import type { Plan } from "@/types";
+import { BasicInfoStep } from "./steps/BasicInfoStep";
+import { PriceInfoStep } from "./steps/PriceInfoStep";
+import { FeaturesStep } from "./steps/FeaturesStep";
 
 const planSchema = z.object({
   name: z.string().min(1, "Nome é obrigatório"),
@@ -58,22 +44,13 @@ interface AddPlanDialogProps {
   onPlanAdded: () => void;
 }
 
-// List of available features in the system
-const availableFeatures = [
-  { id: "proposals", name: "Propostas" },
-  { id: "contracts", name: "Contratos" },
-  { id: "clients", name: "Clientes" },
-  { id: "services", name: "Serviços" },
-  { id: "projects", name: "Projetos" },
-  { id: "finances", name: "Finanças" },
-];
-
 export default function AddPlanDialog({
   open,
   onOpenChange,
   onPlanAdded,
 }: AddPlanDialogProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [currentStep, setCurrentStep] = useState("basic");
 
   const form = useForm<PlanFormValues>({
     resolver: zodResolver(planSchema),
@@ -92,8 +69,6 @@ export default function AddPlanDialog({
     },
   });
 
-  const planType = form.watch("type");
-
   const onSubmit = async (values: PlanFormValues) => {
     try {
       setIsSubmitting(true);
@@ -108,12 +83,13 @@ export default function AddPlanDialog({
           trial_days: values.trial_days || null,
           checkout_url: values.checkout_url || null,
           is_active: values.is_active,
-          features: values.features as any,
+          features: values.features,
         });
 
       if (error) throw error;
       onPlanAdded();
       form.reset();
+      setCurrentStep("basic");
     } catch (error) {
       console.error("Error adding plan:", error);
       toast.error("Falha ao adicionar plano");
@@ -122,187 +98,82 @@ export default function AddPlanDialog({
     }
   };
 
+  const nextStep = () => {
+    if (currentStep === "basic") {
+      form.trigger(["name", "type"]).then((isValid) => {
+        if (isValid) setCurrentStep("price");
+      });
+    } else if (currentStep === "price") {
+      const planType = form.getValues("type");
+      if (planType === "trial") {
+        form.trigger(["trial_days"]).then((isValid) => {
+          if (isValid) setCurrentStep("features");
+        });
+      } else {
+        form.trigger(["price"]).then((isValid) => {
+          if (isValid) setCurrentStep("features");
+        });
+      }
+    }
+  };
+
+  const prevStep = () => {
+    if (currentStep === "price") setCurrentStep("basic");
+    if (currentStep === "features") setCurrentStep("price");
+  };
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[600px]">
+      <DialogContent className="sm:max-w-[600px] h-[80vh] flex flex-col">
         <DialogHeader>
           <DialogTitle>Adicionar Novo Plano</DialogTitle>
         </DialogHeader>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            <div className="grid grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="name"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Nome</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Nome do plano" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="flex-1 flex flex-col">
+            <Tabs value={currentStep} className="flex-1 flex flex-col">
+              <TabsList className="grid w-full grid-cols-3">
+                <TabsTrigger value="basic">1. Informações Básicas</TabsTrigger>
+                <TabsTrigger value="price">2. Preço</TabsTrigger>
+                <TabsTrigger value="features">3. Recursos</TabsTrigger>
+              </TabsList>
+
+              <ScrollArea className="flex-1">
+                <div className="p-4">
+                  <TabsContent value="basic" className="mt-0">
+                    <BasicInfoStep form={form} />
+                  </TabsContent>
+
+                  <TabsContent value="price" className="mt-0">
+                    <PriceInfoStep form={form} />
+                  </TabsContent>
+
+                  <TabsContent value="features" className="mt-0">
+                    <FeaturesStep form={form} />
+                  </TabsContent>
+                </div>
+              </ScrollArea>
+            </Tabs>
+
+            <DialogFooter className="mt-4">
+              <div className="flex justify-between w-full">
+                {currentStep !== "basic" && (
+                  <Button type="button" variant="outline" onClick={prevStep}>
+                    Anterior
+                  </Button>
                 )}
-              />
-
-              <FormField
-                control={form.control}
-                name="type"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Tipo</FormLabel>
-                    <Select
-                      onValueChange={field.onChange}
-                      defaultValue={field.value}
-                    >
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Selecione o tipo" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="trial">Trial</SelectItem>
-                        <SelectItem value="monthly">Mensal</SelectItem>
-                        <SelectItem value="quarterly">Trimestral</SelectItem>
-                        <SelectItem value="biannual">Semestral</SelectItem>
-                        <SelectItem value="annual">Anual</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
+                {currentStep === "basic" && <div />}
+                
+                {currentStep !== "features" ? (
+                  <Button type="button" onClick={nextStep}>
+                    Próximo
+                  </Button>
+                ) : (
+                  <Button type="submit" disabled={isSubmitting}>
+                    {isSubmitting ? "Salvando..." : "Salvar Plano"}
+                  </Button>
                 )}
-              />
-            </div>
-
-            <FormField
-              control={form.control}
-              name="description"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Descrição</FormLabel>
-                  <FormControl>
-                    <Textarea
-                      placeholder="Descrição do plano"
-                      className="resize-none"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <div className="grid grid-cols-2 gap-4">
-              {planType === "trial" ? (
-                <FormField
-                  control={form.control}
-                  name="trial_days"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Dias de Trial</FormLabel>
-                      <FormControl>
-                        <Select
-                          onValueChange={(value) => field.onChange(parseInt(value))}
-                          defaultValue={field.value?.toString() || "14"}
-                        >
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Selecione os dias" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="3">3 dias</SelectItem>
-                            <SelectItem value="7">7 dias</SelectItem>
-                            <SelectItem value="14">14 dias</SelectItem>
-                            <SelectItem value="30">30 dias</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              ) : (
-                <FormField
-                  control={form.control}
-                  name="price"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Preço</FormLabel>
-                      <FormControl>
-                        <Input
-                          type="number"
-                          placeholder="0.00"
-                          {...field}
-                          onChange={(e) => {
-                            field.onChange(parseFloat(e.target.value) || 0);
-                          }}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              )}
-
-              {planType !== "trial" && (
-                <FormField
-                  control={form.control}
-                  name="checkout_url"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>URL de Checkout</FormLabel>
-                      <FormControl>
-                        <Input placeholder="https://..." {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              )}
-            </div>
-
-            <FormField
-              control={form.control}
-              name="is_active"
-              render={({ field }) => (
-                <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
-                  <div className="space-y-0.5">
-                    <FormLabel className="text-base">Status do Plano</FormLabel>
-                    <p className="text-sm text-muted-foreground">
-                      Planos ativos ficam visíveis para novos usuários
-                    </p>
-                  </div>
-                  <FormControl>
-                    <Switch
-                      checked={field.value}
-                      onCheckedChange={field.onChange}
-                    />
-                  </FormControl>
-                </FormItem>
-              )}
-            />
-
-            <div className="border rounded-md p-4">
-              <h3 className="font-medium mb-4">Recursos do Plano</h3>
-              <PlanFeaturesEditor 
-                control={form.control}
-                features={availableFeatures}
-              />
-            </div>
-
-            <DialogFooter>
-              <Button
-                variant="outline"
-                type="button"
-                onClick={() => onOpenChange(false)}
-              >
-                Cancelar
-              </Button>
-              <Button type="submit" disabled={isSubmitting}>
-                {isSubmitting ? "Salvando..." : "Salvar Plano"}
-              </Button>
+              </div>
             </DialogFooter>
           </form>
         </Form>
