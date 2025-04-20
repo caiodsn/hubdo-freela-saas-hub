@@ -92,6 +92,7 @@ export default function AddPlanDialog({
       form.reset();
       setCurrentStep("basic");
       onOpenChange(false);
+      toast.success("Plano adicionado com sucesso");
     } catch (error) {
       console.error("Error adding plan:", error);
       toast.error("Falha ao adicionar plano");
@@ -128,10 +129,9 @@ export default function AddPlanDialog({
     if (currentStep === "features") setCurrentStep("price");
   };
 
-  const handleFormSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     if (currentStep !== "features") {
       e.preventDefault();
-      return false;
     }
   };
 
@@ -146,7 +146,11 @@ export default function AddPlanDialog({
         </DialogHeader>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="flex-1 flex flex-col" onSubmit={handleFormSubmit}>
+          <form 
+            onSubmit={form.handleSubmit(onSubmit)} 
+            className="flex-1 flex flex-col"
+            onSubmit={handleSubmit}
+          >
             <Tabs value={currentStep} className="flex-1 flex flex-col" onValueChange={setCurrentStep}>
               <TabsList className="grid w-full grid-cols-3">
                 <TabsTrigger value="basic" disabled={isSubmitting}>1. Informações Básicas</TabsTrigger>
