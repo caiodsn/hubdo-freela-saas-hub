@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState, useCallback } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -35,36 +34,65 @@ export function ContractDetailsStep({ formData, updateFormData, contractType }: 
   const [showPreview, setShowPreview] = useState(false);
   const [showCommandPalette, setShowCommandPalette] = useState(false);
   const [editorContent, setEditorContent] = useState(formData.content || '');
+  const popoverTriggerRef = React.useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!formData.content) {
-      const defaultContent = `<h2>CONTRATO DE PRESTAÇÃO DE SERVIÇOS</h2>
-<p>Pelo presente instrumento particular, de um lado:</p>
-<p><strong>CONTRATANTE:</strong> {{client.name}}, {{client.document}}, residente à {{client.address}}, e-mail: {{client.email}};</p>
-<p><strong>CONTRATADO:</strong> {{business.name}}, {{business.document}}, residente à {{business.address}}, e-mail: {{business.email}};</p>
-<p>As partes acima identificadas têm, entre si, justo e acertado o presente Contrato de Prestação de Serviços, que se regerá pelas cláusulas seguintes e pelas condições descritas no presente.</p>
-<h3>1. DO OBJETO DO CONTRATO</h3>
-<p>O presente contrato tem como OBJETO a prestação do serviço de {{service.name}} pelo CONTRATADO.</p>
-<h3>2. DESCRIÇÃO DOS SERVIÇOS</h3>
-<p>{{service.description}}</p>
-<h3>3. DO PREÇO E DAS CONDIÇÕES DE PAGAMENTO</h3>
-<p>Pela prestação dos serviços, objeto deste contrato, o CONTRATANTE pagará ao CONTRATADO a quantia de {{contract.value}}, a ser paga da seguinte forma: {{payment_terms}}.</p>
-<h3>4. DO PRAZO</h3>
-<p>O presente contrato tem início em {{contract.start_date}} e término previsto para {{contract.end_date}}.</p>
-<h3>5. DAS OBRIGAÇÕES DO CONTRATANTE</h3>
-<p>a) Fornecer ao CONTRATADO todas as informações necessárias à realização do serviço;</p>
-<p>b) Efetuar o pagamento na forma e prazo estabelecidos neste contrato.</p>
-<h3>6. DAS OBRIGAÇÕES DO CONTRATADO</h3>
-<p>a) Prestar os serviços descritos neste contrato;</p>
-<p>b) Responsabilizar-se por todos os custos para execução do serviço.</p>
-<h3>7. DA RESCISÃO</h3>
-<p>O presente contrato poderá ser rescindido por qualquer uma das partes, mediante notificação expressa com 30 dias de antecedência.</p>
-<h3>8. DO FORO</h3>
-<p>Para dirimir quaisquer controvérsias oriundas do presente contrato, as partes elegem o foro da comarca do CONTRATADO.</p>
-<p>E, por estarem assim justos e contratados, firmam o presente instrumento, em duas vias de igual teor.</p>
-<p>Local e data: ______________________, {{date.today}}</p>
-<p>____________________________<br>CONTRATANTE</p>
-<p>____________________________<br>CONTRATADO</p>`;
+      const defaultContent = `CONTRATO DE PRESTAÇÃO DE SERVIÇOS
+
+Pelo presente instrumento particular, de um lado:
+
+CONTRATANTE: {{client.name}}, {{client.document}}, residente à {{client.address}}, e-mail: {{client.email}};
+
+CONTRATADO: {{business.name}}, {{business.document}}, residente à {{business.address}}, e-mail: {{business.email}};
+
+As partes acima identificadas têm, entre si, justo e acertado o presente Contrato de Prestação de Serviços, que se regerá pelas cláusulas seguintes e pelas condições descritas no presente.
+
+1. DO OBJETO DO CONTRATO
+
+O presente contrato tem como OBJETO a prestação do serviço de {{service.name}} pelo CONTRATADO.
+
+2. DESCRIÇÃO DOS SERVIÇOS
+
+{{service.description}}
+
+3. DO PREÇO E DAS CONDIÇÕES DE PAGAMENTO
+
+Pela prestação dos serviços, objeto deste contrato, o CONTRATANTE pagará ao CONTRATADO a quantia de {{contract.value}}, a ser paga da seguinte forma: {{payment_terms}}.
+
+4. DO PRAZO
+
+O presente contrato tem início em {{contract.start_date}} e término previsto para {{contract.end_date}}.
+
+5. DAS OBRIGAÇÕES DO CONTRATANTE
+
+a) Fornecer ao CONTRATADO todas as informações necessárias à realização do serviço;
+
+b) Efetuar o pagamento na forma e prazo estabelecidos neste contrato.
+
+6. DAS OBRIGAÇÕES DO CONTRATADO
+
+a) Prestar os serviços descritos neste contrato;
+
+b) Responsabilizar-se por todos os custos para execução do serviço.
+
+7. DA RESCISÃO
+
+O presente contrato poderá ser rescindido por qualquer uma das partes, mediante notificação expressa com 30 dias de antecedência.
+
+8. DO FORO
+
+Para dirimir quaisquer controvérsias oriundas do presente contrato, as partes elegem o foro da comarca do CONTRATADO.
+
+E, por estarem assim justos e contratados, firmam o presente instrumento, em duas vias de igual teor.
+
+Local e data: ______________________, {{date.today}}
+
+____________________________
+CONTRATANTE
+
+____________________________
+CONTRATADO`;
 
       updateFormData({ content: defaultContent });
       setEditorContent(defaultContent);
@@ -82,43 +110,43 @@ export function ContractDetailsStep({ formData, updateFormData, contractType }: 
 
     switch (command) {
       case 'h1':
-        formattedText = `<h1>${selectedText}</h1>`;
+        formattedText = `# ${selectedText}`;
         break;
       case 'h2':
-        formattedText = `<h2>${selectedText}</h2>`;
+        formattedText = `## ${selectedText}`;
         break;
       case 'h3':
-        formattedText = `<h3>${selectedText}</h3>`;
+        formattedText = `### ${selectedText}`;
         break;
       case 'h4':
-        formattedText = `<h4>${selectedText}</h4>`;
+        formattedText = `#### ${selectedText}`;
         break;
       case 'h5':
-        formattedText = `<h5>${selectedText}</h5>`;
+        formattedText = `##### ${selectedText}`;
         break;
       case 'bold':
-        formattedText = `<strong>${selectedText}</strong>`;
+        formattedText = `**${selectedText}**`;
         break;
       case 'italic':
-        formattedText = `<em>${selectedText}</em>`;
+        formattedText = `*${selectedText}*`;
         break;
       case 'underline':
-        formattedText = `<u>${selectedText}</u>`;
+        formattedText = `_${selectedText}_`;
         break;
       case 'strikethrough':
-        formattedText = `<s>${selectedText}</s>`;
+        formattedText = `~~${selectedText}~~`;
         break;
       case 'uppercase':
         formattedText = selectedText.toUpperCase();
         break;
       case 'align-left':
-        formattedText = `<div style="text-align: left">${selectedText}</div>`;
+        formattedText = selectedText;
         break;
       case 'align-center':
-        formattedText = `<div style="text-align: center">${selectedText}</div>`;
+        formattedText = selectedText.split('\n').map(line => `    ${line}    `).join('\n');
         break;
       case 'align-justify':
-        formattedText = `<div style="text-align: justify">${selectedText}</div>`;
+        formattedText = selectedText;
         break;
     }
 
@@ -129,7 +157,11 @@ export function ContractDetailsStep({ formData, updateFormData, contractType }: 
 
   const handleKeyPress = useCallback((e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === '/') {
+      e.preventDefault();
       setShowCommandPalette(true);
+      if (popoverTriggerRef.current) {
+        (popoverTriggerRef.current as any).click();
+      }
     }
   }, []);
 
@@ -147,9 +179,28 @@ export function ContractDetailsStep({ formData, updateFormData, contractType }: 
     setShowCommandPalette(false);
   };
 
-  // Create a valid PopoverTrigger that's not directly connected to Popover
-  // but can still be triggered programmatically
-  const triggerRef = React.useRef(null);
+  const processTextForPreview = (text: string) => {
+    if (!text) return '';
+    
+    let htmlContent = text
+      .replace(/^# (.*$)/gm, '<h1>$1</h1>')
+      .replace(/^## (.*$)/gm, '<h2>$1</h2>')
+      .replace(/^### (.*$)/gm, '<h3>$1</h3>')
+      .replace(/^#### (.*$)/gm, '<h4>$1</h4>')
+      .replace(/^##### (.*$)/gm, '<h5>$1</h5>')
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*(.*?)\*/g, '<em>$1</em>')
+      .replace(/_(.*?)_/g, '<u>$1</u>')
+      .replace(/~~(.*?)~~/g, '<s>$1</s>');
+    
+    htmlContent = htmlContent.split('\n\n').map(paragraph => 
+      paragraph ? `<p>${paragraph}</p>` : ''
+    ).join('');
+    
+    htmlContent = htmlContent.replace(/\n/g, '<br>');
+    
+    return htmlContent;
+  };
 
   return (
     <div className="space-y-6">
@@ -296,11 +347,11 @@ export function ContractDetailsStep({ formData, updateFormData, contractType }: 
                   setEditorContent(e.target.value);
                   updateFormData({ content: e.target.value });
                 }}
-                onKeyPress={handleKeyPress}
+                onKeyDown={handleKeyPress}
               />
               <Popover open={showCommandPalette} onOpenChange={setShowCommandPalette}>
                 <PopoverTrigger asChild>
-                  <div ref={triggerRef} className="hidden" />
+                  <div ref={popoverTriggerRef} className="hidden" />
                 </PopoverTrigger>
                 <PopoverContent className="w-[520px] p-0" align="start">
                   <Command>
@@ -312,9 +363,10 @@ export function ContractDetailsStep({ formData, updateFormData, contractType }: 
                           <CommandItem
                             key={field.key}
                             onSelect={() => insertField(field.key)}
+                            className="flex justify-between"
                           >
-                            {field.label}
-                            <span className="ml-2 text-xs text-muted-foreground">
+                            <span>{field.label}</span>
+                            <span className="text-xs text-muted-foreground">
                               {field.key}
                             </span>
                           </CommandItem>
@@ -355,7 +407,7 @@ export function ContractDetailsStep({ formData, updateFormData, contractType }: 
             <TabsContent value="preview" className="border rounded-md p-4 mt-2">
               <ScrollArea className="h-[400px]">
                 <div className="prose max-w-none">
-                  <div dangerouslySetInnerHTML={{ __html: editorContent }} />
+                  <div dangerouslySetInnerHTML={{ __html: processTextForPreview(editorContent) }} />
                 </div>
               </ScrollArea>
             </TabsContent>
