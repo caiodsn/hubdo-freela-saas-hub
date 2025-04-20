@@ -1,4 +1,3 @@
-
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { User } from '@/types';
@@ -266,9 +265,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
               name: newUser.name,
               email: newUser.email,
               role: newUser.role,
+              auth_id: newUser.auth_id,
+              created_at: newUser.created_at,
+              updated_at: newUser.updated_at,
               avatar: '',
               isActive: true,
-              createdAt: newUser.created_at,
             };
             
             setUser(userProfile);

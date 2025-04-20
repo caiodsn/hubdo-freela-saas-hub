@@ -47,9 +47,11 @@ export const login = async (email: string, password: string): Promise<User> => {
       name: userData.name,
       email: userData.email,
       role: userData.role,
+      auth_id: userData.auth_id,
+      created_at: userData.created_at,
+      updated_at: userData.updated_at,
       avatar: '',
       isActive: true,
-      createdAt: userData.created_at,
     };
 
     // Store user data and session
@@ -142,9 +144,11 @@ export const register = async (
       name: userProfile.name,
       email: userProfile.email,
       role: userProfile.role,
+      auth_id: userProfile.auth_id,
+      created_at: userProfile.created_at,
+      updated_at: userProfile.updated_at,
       avatar: '',
       isActive: true,
-      createdAt: userProfile.created_at,
     };
 
     // Store user data

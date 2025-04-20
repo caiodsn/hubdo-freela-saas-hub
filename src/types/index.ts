@@ -82,7 +82,6 @@ export interface ProposalItem {
   price: number;
   total: number;
   service_id?: string;
-  created_at?: string;
 }
 
 // Service types
@@ -188,5 +187,4 @@ export interface SubscriptionPlan {
   price: number;
   features: string[];
   is_active: boolean;
-  billingCycle?: string;
 }

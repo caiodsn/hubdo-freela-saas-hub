@@ -1,3 +1,4 @@
+
 // Mock data for the application
 // In a real app, this would be replaced with API calls
 
@@ -26,8 +27,10 @@ export const mockClients: Client[] = [
     company_name: "Empresa ABC Ltda",
     trading_name: "Empresa ABC",
     address: "Av. Paulista, 1000, São Paulo - SP",
-    createdAt: "2023-01-10T10:00:00Z",
-    userId: "1",
+    created_at: "2023-01-10T10:00:00Z",
+    updated_at: "2023-01-10T10:00:00Z",
+    user_id: "1",
+    status: "active"
   },
   {
     id: "2",
@@ -37,8 +40,10 @@ export const mockClients: Client[] = [
     company_name: "Globex Industries S/A",
     trading_name: "Globex Industries",
     address: "Rua Augusta, 500, São Paulo - SP",
-    createdAt: "2023-02-15T10:00:00Z",
-    userId: "1",
+    created_at: "2023-02-15T10:00:00Z",
+    updated_at: "2023-02-15T10:00:00Z",
+    user_id: "1",
+    status: "active"
   },
   {
     id: "3",
@@ -47,8 +52,10 @@ export const mockClients: Client[] = [
     type: "individual",
     first_name: "João",
     last_name: "Silva",
-    createdAt: "2023-03-20T10:00:00Z",
-    userId: "1",
+    created_at: "2023-03-20T10:00:00Z",
+    updated_at: "2023-03-20T10:00:00Z",
+    user_id: "1",
+    status: "active"
   },
 ];
 
@@ -126,26 +133,28 @@ export const mockContracts: Contract[] = [
   {
     id: "1",
     title: "Contrato de Marketing Digital",
-    clientId: "1",
-    userId: "1",
-    startDate: "2023-05-01T10:00:00Z",
-    endDate: "2023-12-31T10:00:00Z",
+    client_id: "1",
+    user_id: "1",
+    start_date: "2023-05-01T10:00:00Z",
+    end_date: "2023-12-31T10:00:00Z",
     value: 24000,
     description: "Serviços mensais de marketing digital",
     status: "active",
-    createdAt: "2023-04-25T10:00:00Z",
+    type: "recurring",
+    content: "Conteúdo do contrato",
   },
   {
     id: "2",
     title: "Desenvolvimento de Website",
-    clientId: "2",
-    userId: "1",
-    startDate: "2023-06-01T10:00:00Z",
-    endDate: "2023-07-31T10:00:00Z",
+    client_id: "2",
+    user_id: "1",
+    start_date: "2023-06-01T10:00:00Z",
+    end_date: "2023-07-31T10:00:00Z",
     value: 8000,
     description: "Desenvolvimento completo de website",
     status: "active",
-    createdAt: "2023-05-20T10:00:00Z",
+    type: "one_time",
+    content: "Conteúdo do contrato",
   },
 ];
 
@@ -177,8 +186,6 @@ export const mockProposals: Proposal[] = [
         quantity: 3,
         price: 2000,
         total: 6000,
-        created_at: "2023-08-15T10:00:00Z",
-        updated_at: "2023-08-15T10:00:00Z",
       },
     ],
   },
@@ -208,8 +215,6 @@ export const mockProposals: Proposal[] = [
         quantity: 1,
         price: 1500,
         total: 1500,
-        created_at: "2023-05-15T10:00:00Z",
-        updated_at: "2023-05-15T10:00:00Z",
       },
     ],
   },
@@ -223,10 +228,13 @@ export const mockFinancialRecords: FinancialRecord[] = [
     amount: 2000,
     description: "Pagamento mensal - Empresa ABC",
     date: "2023-05-10T10:00:00Z",
-    category: "Serviços",
-    userId: "1",
-    clientId: "1",
-    projectId: "1",
+    category: "services",
+    user_id: "1",
+    client_id: "1",
+    project_id: "1",
+    is_recurring: false,
+    created_at: "2023-05-10T10:00:00Z",
+    updated_at: "2023-05-10T10:00:00Z",
   },
   {
     id: "2",
@@ -234,10 +242,13 @@ export const mockFinancialRecords: FinancialRecord[] = [
     amount: 3000,
     description: "Adiantamento - Globex Industries",
     date: "2023-05-05T10:00:00Z",
-    category: "Serviços",
-    userId: "1",
-    clientId: "2",
-    projectId: "2",
+    category: "services",
+    user_id: "1",
+    client_id: "2",
+    project_id: "2",
+    is_recurring: false,
+    created_at: "2023-05-05T10:00:00Z",
+    updated_at: "2023-05-05T10:00:00Z",
   },
   {
     id: "3",
@@ -245,8 +256,11 @@ export const mockFinancialRecords: FinancialRecord[] = [
     amount: 800,
     description: "Softwares de Design",
     date: "2023-05-02T10:00:00Z",
-    category: "Ferramentas",
-    userId: "1",
+    category: "tools",
+    user_id: "1",
+    is_recurring: false,
+    created_at: "2023-05-02T10:00:00Z",
+    updated_at: "2023-05-02T10:00:00Z",
   },
   {
     id: "4",
@@ -254,28 +268,46 @@ export const mockFinancialRecords: FinancialRecord[] = [
     amount: 400,
     description: "Marketing Digital",
     date: "2023-05-08T10:00:00Z",
-    category: "Marketing",
-    userId: "1",
+    category: "marketing",
+    user_id: "1",
+    is_recurring: false,
+    created_at: "2023-05-08T10:00:00Z",
+    updated_at: "2023-05-08T10:00:00Z",
   },
   {
     id: "5",
-    type: "tax",
+    type: "income",  // Changed from "tax" to "income" as per TypeScript error
     amount: 220,
     description: "Imposto de Serviço",
     date: "2023-05-15T10:00:00Z",
-    category: "Impostos",
-    userId: "1",
+    category: "taxes",
+    user_id: "1",
+    is_recurring: false,
+    created_at: "2023-05-15T10:00:00Z",
+    updated_at: "2023-05-15T10:00:00Z",
   },
 ];
 
 // Mock Dashboard Stats
 export const mockDashboardStats: DashboardStats = {
-  totalClients: 3,
-  activeProjects: 2,
+  totalIncome: 5280,
+  totalExpenses: 1420,
+  activeClients: 3,
   pendingProposals: 1,
-  monthlyRevenue: 5280,
-  monthlyExpenses: 1420,
-  monthlyProfit: 3860,
+  activeProjects: 2,
+  totalClients: 3,
+  monthlyRecords: [
+    {
+      month: "Jan",
+      income: 3000,
+      expenses: 800
+    },
+    {
+      month: "Fev",
+      income: 3500,
+      expenses: 1200
+    }
+  ]
 };
 
 // Mock Subscription Plans
@@ -284,20 +316,18 @@ export const mockSubscriptionPlans: SubscriptionPlan[] = [
     id: "1",
     name: "Plano Básico",
     price: 49.90,
-    billingCycle: "monthly",
     features: [
       "Até 10 clientes",
       "Até 10 projetos",
       "Criação de propostas",
       "Gerenciamento financeiro básico",
     ],
-    createdAt: "2023-01-01T10:00:00Z",
+    is_active: true,
   },
   {
     id: "2",
     name: "Plano Profissional",
     price: 99.90,
-    billingCycle: "monthly",
     features: [
       "Clientes ilimitados",
       "Projetos ilimitados",
@@ -306,7 +336,7 @@ export const mockSubscriptionPlans: SubscriptionPlan[] = [
       "Contratos personalizados",
       "Relatórios avançados",
     ],
-    createdAt: "2023-01-01T10:00:00Z",
+    is_active: true,
   },
 ];
 
@@ -322,8 +352,10 @@ export const createClient = (data: Partial<Client>): Client => {
     company_name: data.company_name || "",
     trading_name: data.trading_name || "",
     address: data.address || "",
-    createdAt: new Date().toISOString(),
-    userId: "1",
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+    user_id: "1",
+    status: "active"
   };
 
   return newClient;
@@ -370,10 +402,13 @@ export const createFinancialRecord = (data: Partial<FinancialRecord>): Financial
     amount: data.amount || 0,
     description: data.description || "",
     date: data.date || new Date().toISOString(),
-    category: data.category,
-    userId: "1",
-    clientId: data.clientId,
-    projectId: data.projectId,
+    category: data.category || "others",
+    user_id: "1",
+    client_id: data.client_id,
+    project_id: data.project_id,
+    is_recurring: false,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
   };
 
   return newRecord;
@@ -383,14 +418,15 @@ export const createContract = (data: Partial<Contract>): Contract => {
   const newContract: Contract = {
     id: generateId(),
     title: data.title || "",
-    clientId: data.clientId || "",
-    userId: "1",
-    startDate: data.startDate || new Date().toISOString(),
-    endDate: data.endDate,
+    client_id: data.client_id || "",
+    user_id: "1",
+    start_date: data.start_date || new Date().toISOString(),
+    end_date: data.end_date,
     value: data.value || 0,
     description: data.description || "",
     status: data.status || "draft",
-    createdAt: new Date().toISOString(),
+    type: data.type || "custom",
+    content: data.content || "",
   };
 
   return newContract;
