@@ -32,6 +32,7 @@ import { Switch } from "@/components/ui/switch";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import PlanFeaturesEditor from "./PlanFeaturesEditor";
+import type { Plan } from "@/types";
 
 const planSchema = z.object({
   name: z.string().min(1, "Nome é obrigatório"),
@@ -107,7 +108,7 @@ export default function AddPlanDialog({
           trial_days: values.trial_days || null,
           checkout_url: values.checkout_url || null,
           is_active: values.is_active,
-          features: values.features,
+          features: values.features as any,
         });
 
       if (error) throw error;

@@ -12,12 +12,13 @@ import {
 } from "@/components/ui/alert-dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import type { Plan } from "@/types";
 
 interface DeletePlanDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onPlanDeleted: () => void;
-  plan: any;
+  plan: Plan;
 }
 
 export default function DeletePlanDialog({
@@ -31,7 +32,10 @@ export default function DeletePlanDialog({
   const handleDelete = async () => {
     try {
       setIsDeleting(true);
-      const { error } = await supabase.from("plans").delete().eq("id", plan.id);
+      const { error } = await supabase
+        .from("plans")
+        .delete()
+        .eq("id", plan.id);
 
       if (error) throw error;
       onPlanDeleted();

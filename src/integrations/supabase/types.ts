@@ -425,6 +425,48 @@ export type Database = {
         }
         Relationships: []
       }
+      plans: {
+        Row: {
+          checkout_url: string | null
+          created_at: string | null
+          description: string | null
+          features: Json | null
+          id: string
+          is_active: boolean | null
+          name: string
+          price: number | null
+          trial_days: number | null
+          type: string
+          updated_at: string | null
+        }
+        Insert: {
+          checkout_url?: string | null
+          created_at?: string | null
+          description?: string | null
+          features?: Json | null
+          id?: string
+          is_active?: boolean | null
+          name: string
+          price?: number | null
+          trial_days?: number | null
+          type: string
+          updated_at?: string | null
+        }
+        Update: {
+          checkout_url?: string | null
+          created_at?: string | null
+          description?: string | null
+          features?: Json | null
+          id?: string
+          is_active?: boolean | null
+          name?: string
+          price?: number | null
+          trial_days?: number | null
+          type?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       proposal_items: {
         Row: {
           created_at: string
