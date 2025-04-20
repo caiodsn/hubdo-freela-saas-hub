@@ -9,7 +9,10 @@ import ServiceTypeSelection from "./ServiceTypeSelection";
 import OneTimeServiceForm from "./OneTimeServiceForm";
 import HourlyServiceForm from "./HourlyServiceForm";
 import RecurringServiceForm from "./RecurringServiceForm";
-import { Service, RecurrencePeriod } from "@/types/business";
+import { Service } from "@/types";
+import { Database } from "@/integrations/supabase/types";
+
+type RecurrencePeriod = Database["public"]["Enums"]["recurrence_period"];
 
 interface EditServiceDialogProps {
   service: Service;
@@ -18,7 +21,6 @@ interface EditServiceDialogProps {
 }
 
 export function EditServiceDialog({ service, open, onClose }: EditServiceDialogProps) {
-  const [step, setStep] = useState(2);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -41,7 +43,7 @@ export function EditServiceDialog({ service, open, onClose }: EditServiceDialogP
     name: service.name,
     description: service.description || "",
     price: Number(service.price),
-    recurrence: (service.recurrence || "monthly") as RecurrencePeriod,
+    recurrence: (service.recurrence || "monthly") as "daily" | "weekly" | "monthly" | "quarterly" | "yearly",
   });
 
   const handleSubmit = async () => {
@@ -121,7 +123,7 @@ export function EditServiceDialog({ service, open, onClose }: EditServiceDialogP
       return (
         <RecurringServiceForm 
           form={recurringForm} 
-          setForm={setRecurringForm} 
+          setForm={setRecurringForm as any} 
           onSubmit={handleSubmit} 
           onCancel={onClose}
           submitLabel="Atualizar Serviço" 
