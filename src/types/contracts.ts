@@ -1,4 +1,3 @@
-
 export interface Contract {
   id: string;
   title: string;
@@ -97,6 +96,96 @@ export const CONTRACT_TEMPLATES_CATEGORIES = [
   { value: "photography", label: "Fotografia" },
   { value: "general", label: "Geral" }
 ];
+
+export const DEFAULT_CONTRACT_TEMPLATES = {
+  traffic: [
+    {
+      id: 'traffic-1',
+      title: 'Contrato de Gestão de Tráfego Pago',
+      category: 'traffic',
+      content: `**CONTRATO DE PRESTAÇÃO DE SERVIÇOS DE GESTÃO DE TRÁFEGO PAGO**
+
+// ... rest of the traffic management contract content`,
+      is_system: true
+    },
+    {
+      id: 'traffic-2',
+      title: 'Contrato de Consultoria em Marketing Digital',
+      category: 'traffic',
+      content: `**CONTRATO DE CONSULTORIA EM MARKETING DIGITAL**
+
+// ... rest of the digital marketing consulting contract content`,
+      is_system: true
+    },
+    {
+      id: 'traffic-3',
+      title: 'Contrato de Otimização de Campanhas',
+      category: 'traffic',
+      content: `**CONTRATO DE OTIMIZAÇÃO DE CAMPANHAS PUBLICITÁRIAS**
+
+// ... rest of the campaign optimization contract content`,
+      is_system: true
+    }
+  ],
+  development: [
+    {
+      id: 'dev-1',
+      title: 'Contrato de Desenvolvimento Web',
+      category: 'development',
+      content: `**CONTRATO DE DESENVOLVIMENTO DE WEBSITE**
+
+// ... rest of the web development contract content`,
+      is_system: true
+    },
+    {
+      id: 'dev-2',
+      title: 'Contrato de Aplicativo Mobile',
+      category: 'development',
+      content: `**CONTRATO DE DESENVOLVIMENTO DE APLICATIVO MOBILE**
+
+// ... rest of the mobile app development contract content`,
+      is_system: true
+    },
+    {
+      id: 'dev-3',
+      title: 'Contrato de Manutenção de Software',
+      category: 'development',
+      content: `**CONTRATO DE MANUTENÇÃO DE SOFTWARE**
+
+// ... rest of the software maintenance contract content`,
+      is_system: true
+    }
+  ],
+  photography: [
+    {
+      id: 'photo-1',
+      title: 'Contrato de Ensaio Fotográfico',
+      category: 'photography',
+      content: `**CONTRATO DE PRESTAÇÃO DE SERVIÇOS FOTOGRÁFICOS - ENSAIO**
+
+// ... rest of the photo shoot contract content`,
+      is_system: true
+    },
+    {
+      id: 'photo-2',
+      title: 'Contrato de Cobertura de Eventos',
+      category: 'photography',
+      content: `**CONTRATO DE COBERTURA FOTOGRÁFICA DE EVENTOS**
+
+// ... rest of the event photography contract content`,
+      is_system: true
+    },
+    {
+      id: 'photo-3',
+      title: 'Contrato de Fotografia Comercial',
+      category: 'photography',
+      content: `**CONTRATO DE FOTOGRAFIA COMERCIAL**
+
+// ... rest of the commercial photography contract content`,
+      is_system: true
+    }
+  ]
+};
 
 export const getContractTemplatesByCategory = (
   templates: ContractTemplate[],

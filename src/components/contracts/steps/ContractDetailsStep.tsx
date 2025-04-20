@@ -38,55 +38,55 @@ export function ContractDetailsStep({ formData, updateFormData, contractType }: 
 
   useEffect(() => {
     if (!formData.content) {
-      const defaultContent = `CONTRATO DE PRESTAÇÃO DE SERVIÇOS
+      const defaultContent = `**CONTRATO DE PRESTAÇÃO DE SERVIÇOS**
 
 Pelo presente instrumento particular, de um lado:
 
-CONTRATANTE: {{client.name}}, {{client.document}}, residente à {{client.address}}, e-mail: {{client.email}};
+**CONTRATANTE:** **{{client.name}}**, **{{client.document}}**, residente à **{{client.address}}**, e-mail: **{{client.email}}**;
 
-CONTRATADO: {{business.name}}, {{business.document}}, residente à {{business.address}}, e-mail: {{business.email}};
+**CONTRATADO:** **{{business.name}}**, **{{business.document}}**, residente à **{{business.address}}**, e-mail: **{{business.email}}**;
 
 As partes acima identificadas têm, entre si, justo e acertado o presente Contrato de Prestação de Serviços, que se regerá pelas cláusulas seguintes e pelas condições descritas no presente.
 
-1. DO OBJETO DO CONTRATO
+**1. DO OBJETO DO CONTRATO**
 
-O presente contrato tem como OBJETO a prestação do serviço de {{service.name}} pelo CONTRATADO.
+O presente contrato tem como OBJETO a prestação do serviço de **{{service.name}}** pelo CONTRATADO.
 
-2. DESCRIÇÃO DOS SERVIÇOS
+**2. DESCRIÇÃO DOS SERVIÇOS**
 
-{{service.description}}
+**{{service.description}}**
 
-3. DO PREÇO E DAS CONDIÇÕES DE PAGAMENTO
+**3. DO PREÇO E DAS CONDIÇÕES DE PAGAMENTO**
 
-Pela prestação dos serviços, objeto deste contrato, o CONTRATANTE pagará ao CONTRATADO a quantia de {{contract.value}}, a ser paga da seguinte forma: {{payment_terms}}.
+Pela prestação dos serviços, objeto deste contrato, o CONTRATANTE pagará ao CONTRATADO a quantia de **{{contract.value}}**, a ser paga da seguinte forma: **{{payment_terms}}**.
 
-4. DO PRAZO
+**4. DO PRAZO**
 
-O presente contrato tem início em {{contract.start_date}} e término previsto para {{contract.end_date}}.
+O presente contrato tem início em **{{contract.start_date}}** e término previsto para **{{contract.end_date}}**.
 
-5. DAS OBRIGAÇÕES DO CONTRATANTE
+**5. DAS OBRIGAÇÕES DO CONTRATANTE**
 
 a) Fornecer ao CONTRATADO todas as informações necessárias à realização do serviço;
 
 b) Efetuar o pagamento na forma e prazo estabelecidos neste contrato.
 
-6. DAS OBRIGAÇÕES DO CONTRATADO
+**6. DAS OBRIGAÇÕES DO CONTRATADO**
 
 a) Prestar os serviços descritos neste contrato;
 
 b) Responsabilizar-se por todos os custos para execução do serviço.
 
-7. DA RESCISÃO
+**7. DA RESCISÃO**
 
 O presente contrato poderá ser rescindido por qualquer uma das partes, mediante notificação expressa com 30 dias de antecedência.
 
-8. DO FORO
+**8. DO FORO**
 
 Para dirimir quaisquer controvérsias oriundas do presente contrato, as partes elegem o foro da comarca do CONTRATADO.
 
 E, por estarem assim justos e contratados, firmam o presente instrumento, em duas vias de igual teor.
 
-Local e data: ______________________, {{date.today}}
+Local e data: ______________________, **{{date.today}}**
 
 ____________________________
 CONTRATANTE
@@ -188,16 +188,20 @@ CONTRATADO`;
       .replace(/^### (.*$)/gm, '<h3>$1</h3>')
       .replace(/^#### (.*$)/gm, '<h4>$1</h4>')
       .replace(/^##### (.*$)/gm, '<h5>$1</h5>')
-      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*\*(.*?)\*\*/g, (_, content) => {
+        // Check if content contains a dynamic field
+        if (content.includes('{{')) {
+          return `<strong class="bg-blue-100/50">${content}</strong>`;
+        }
+        return `<strong>${content}</strong>`;
+      })
       .replace(/\*(.*?)\*/g, '<em>$1</em>')
       .replace(/_(.*?)_/g, '<u>$1</u>')
       .replace(/~~(.*?)~~/g, '<s>$1</s>');
     
     htmlContent = htmlContent.split('\n\n').map(paragraph => 
-      paragraph ? `<p>${paragraph}</p>` : ''
+      paragraph ? `<p class="mb-4">${paragraph}</p>` : ''
     ).join('');
-    
-    htmlContent = htmlContent.replace(/\n/g, '<br>');
     
     return htmlContent;
   };
