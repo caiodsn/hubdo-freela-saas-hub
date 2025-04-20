@@ -3,7 +3,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 interface HourlyServiceFormProps {
   form: {
@@ -12,7 +11,6 @@ interface HourlyServiceFormProps {
     duration: string;
     hourly_rate: number;
     price: number;
-    duration_type?: "hour" | "day";
   };
   setForm: (form: any) => void;
   onSubmit: () => Promise<void>;
@@ -53,41 +51,22 @@ export default function HourlyServiceForm({
         </div>
         
         <div className="space-y-2">
-          <Label>Tipo de Duração</Label>
-          <Select
-            value={form.duration_type || "hour"}
-            onValueChange={(value: "hour" | "day") => 
-              setForm({ ...form, duration_type: value, duration: "" })}
-          >
-            <SelectTrigger>
-              <SelectValue placeholder="Selecione o tipo" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="hour">Por Hora</SelectItem>
-              <SelectItem value="day">Por Dia</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-        
-        <div className="space-y-2">
-          <Label htmlFor="duration">Duração</Label>
+          <Label htmlFor="duration">Duração (horas)</Label>
           <div className="flex space-x-2">
             <Input
               id="duration"
               type="number"
-              placeholder={form.duration_type === "hour" ? "Número de horas" : "Número de dias"}
+              placeholder="Número de horas"
               value={form.duration}
               onChange={(e) => setForm({ ...form, duration: e.target.value })}
               min="1"
             />
-            <span className="flex items-center">
-              {form.duration_type === "hour" ? "hora(s)" : "dia(s)"}
-            </span>
+            <span className="flex items-center">hora(s)</span>
           </div>
         </div>
         
         <div className="space-y-2">
-          <Label htmlFor="hourly_rate">Valor {form.duration_type === "hour" ? "hora" : "dia"} (R$)</Label>
+          <Label htmlFor="hourly_rate">Valor por hora (R$)</Label>
           <Input
             id="hourly_rate"
             type="number"

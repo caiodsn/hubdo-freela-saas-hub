@@ -9,7 +9,7 @@ import ServiceTypeSelection from "./ServiceTypeSelection";
 import OneTimeServiceForm from "./OneTimeServiceForm";
 import HourlyServiceForm from "./HourlyServiceForm";
 import RecurringServiceForm from "./RecurringServiceForm";
-import { Service } from "@/types/business";
+import { Service, RecurrencePeriod } from "@/types/business";
 
 interface EditServiceDialogProps {
   service: Service;
@@ -41,7 +41,7 @@ export function EditServiceDialog({ service, open, onClose }: EditServiceDialogP
     name: service.name,
     description: service.description || "",
     price: Number(service.price),
-    recurrence: service.recurrence || "monthly",
+    recurrence: (service.recurrence || "monthly") as RecurrencePeriod,
   });
 
   const handleSubmit = async () => {
