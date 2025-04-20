@@ -1,9 +1,9 @@
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { DateTimePicker } from "@/components/ui/date-time-picker";
 
 interface OneTimeServiceFormProps {
   form: {
@@ -11,7 +11,6 @@ interface OneTimeServiceFormProps {
     description: string;
     duration: string;
     price: number;
-    deadline: string;
     duration_type?: "days" | "weeks" | "months";
   };
   setForm: (form: any) => void;
@@ -96,17 +95,6 @@ export default function OneTimeServiceForm({
             value={form.price || ""}
             onChange={(e) => setForm({ ...form, price: parseFloat(e.target.value) || 0 })}
             required
-          />
-        </div>
-        
-        <div className="space-y-2">
-          <Label>Prazo de entrega</Label>
-          <DateTimePicker
-            value={form.deadline ? new Date(form.deadline) : undefined}
-            onChange={(date) => setForm({ 
-              ...form, 
-              deadline: date ? date.toISOString() : "" 
-            })}
           />
         </div>
       </div>

@@ -33,7 +33,7 @@ export function ServicesList({ services }: ServicesListProps) {
 
     return presetDurations[duration] || `${duration.replace('d', '')} dias`;
   };
-
+  
   const formatCurrency = (value: number) => {
     return value.toLocaleString('pt-BR', {
       style: 'currency',
@@ -91,7 +91,8 @@ export function ServicesList({ services }: ServicesListProps) {
                   )}
                 </div>
                 <Badge variant="secondary">
-                  {service.type === 'hourly' ? 'Por Hora' : 'Valor Fixo'}
+                  {service.type === 'hourly' ? 'Por Hora' : 
+                   service.type === 'one_time' ? 'Pontual' : 'Recorrente'}
                 </Badge>
               </div>
 

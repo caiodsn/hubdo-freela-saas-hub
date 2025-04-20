@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -8,7 +9,7 @@ import ServiceTypeSelection from "./ServiceTypeSelection";
 import OneTimeServiceForm from "./OneTimeServiceForm";
 import HourlyServiceForm from "./HourlyServiceForm";
 import RecurringServiceForm from "./RecurringServiceForm";
-import { Service } from "@/types";
+import { Service } from "@/types/business";
 
 interface EditServiceDialogProps {
   service: Service;

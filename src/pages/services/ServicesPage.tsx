@@ -29,13 +29,17 @@ export default function ServicesPage() {
         
         // Map the database response to match our Service type
         const mappedServices: Service[] = (data || []).map(service => {
-          // Convert any daily recurrence to weekly to match our allowed RecurrencePeriod type
+          // Handle recurrence type mapping
           let recurrence: RecurrencePeriod | undefined = undefined;
           if (service.recurrence) {
-            // Make sure recurrence matches our RecurrencePeriod type
             if (service.recurrence === 'daily') {
               recurrence = 'weekly';
-            } else {
+            } else if (
+              service.recurrence === 'weekly' || 
+              service.recurrence === 'monthly' || 
+              service.recurrence === 'quarterly' || 
+              service.recurrence === 'yearly'
+            ) {
               recurrence = service.recurrence as RecurrencePeriod;
             }
           }
