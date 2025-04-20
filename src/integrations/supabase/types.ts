@@ -302,6 +302,7 @@ export type Database = {
           id: string
           installments: number | null
           payment_method: string | null
+          payment_terms: string | null
           start_date: string
           status: string
           template_id: string | null
@@ -319,6 +320,7 @@ export type Database = {
           id?: string
           installments?: number | null
           payment_method?: string | null
+          payment_terms?: string | null
           start_date?: string
           status?: string
           template_id?: string | null
@@ -336,6 +338,7 @@ export type Database = {
           id?: string
           installments?: number | null
           payment_method?: string | null
+          payment_terms?: string | null
           start_date?: string
           status?: string
           template_id?: string | null

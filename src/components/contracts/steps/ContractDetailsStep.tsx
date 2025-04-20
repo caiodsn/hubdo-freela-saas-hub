@@ -6,7 +6,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
-import { CONTRACT_FIELDS } from '@/types/contracts';
+import { CONTRACT_FIELDS, CLIENT_FIELDS, SERVICE_FIELDS, BUSINESS_FIELDS } from '@/types/contracts';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import {
   Bold,
@@ -37,18 +37,43 @@ export function ContractDetailsStep({ formData, updateFormData, contractType }: 
   const [editorContent, setEditorContent] = useState(formData.content || '');
   const popoverTriggerRef = React.useRef<HTMLDivElement>(null);
 
+  const getAllFields = () => {
+    return [
+      ...CLIENT_FIELDS.map(field => ({ ...field, group: 'Cliente' })),
+      ...SERVICE_FIELDS.map(field => ({ ...field, group: 'Serviço' })),
+      ...BUSINESS_FIELDS.map(field => ({ ...field, group: 'Negócio' })),
+      { key: '{{date.today}}', label: 'Data Atual', group: 'Data' },
+      { key: '{{contract.value}}', label: 'Valor do Contrato', group: 'Contrato' },
+      { key: '{{contract.start_date}}', label: 'Data de Início', group: 'Contrato' },
+      { key: '{{contract.end_date}}', label: 'Data de Término', group: 'Contrato' }
+    ];
+  };
+
   const replaceFields = (text: string, data: any) => {
+    if (!text) return '';
+
     const fieldReplacementMap = {
       '{{client.name}}': data.selectedClient?.name || '',
       '{{client.email}}': data.selectedClient?.email || '',
       '{{client.phone}}': data.selectedClient?.phone || '',
       '{{client.address}}': data.selectedClient?.address || '',
-      '{{business.name}}': data.businessProfile?.company_name || '',
-      '{{business.email}}': data.businessProfile?.email || '',
+      '{{client.company}}': data.selectedClient?.company_name || '',
+      '{{client.document}}': data.selectedClient?.cpf || data.selectedClient?.cnpj || '',
+      
       '{{service.name}}': data.selectedService?.name || '',
       '{{service.description}}': data.selectedService?.description || '',
+      '{{service.price}}': data.selectedService?.price ? `R$ ${data.selectedService.price.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '',
+      
+      '{{business.name}}': data.businessProfile?.company_name || '',
+      '{{business.email}}': data.businessProfile?.email || '',
+      '{{business.phone}}': data.businessProfile?.phone || '',
+      '{{business.address}}': data.businessProfile ? `${data.businessProfile.street}, ${data.businessProfile.number}` : '',
+      '{{business.document}}': data.businessProfile?.cnpj || '',
+      
       '{{date.today}}': new Date().toLocaleDateString('pt-BR'),
       '{{contract.value}}': `R$ ${data.value?.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) || '0,00'}`,
+      '{{contract.start_date}}': data.start_date ? new Date(data.start_date).toLocaleDateString('pt-BR') : '',
+      '{{contract.end_date}}': data.end_date ? new Date(data.end_date).toLocaleDateString('pt-BR') : ''
     };
 
     return Object.entries(fieldReplacementMap).reduce((acc, [key, value]) => {
@@ -65,13 +90,7 @@ export function ContractDetailsStep({ formData, updateFormData, contractType }: 
       .replace(/^### (.*$)/gm, '<h3>$1</h3>')
       .replace(/^#### (.*$)/gm, '<h4>$1</h4>')
       .replace(/^##### (.*$)/gm, '<h5>$1</h5>')
-      .replace(/\*\*(.*?)\*\*/g, (_, content) => {
-        // Check if content contains a dynamic field
-        if (content.includes('{{')) {
-          return `<strong class="bg-blue-100/50 p-0.5 rounded">${content}</strong>`;
-        }
-        return `<strong>${content}</strong>`;
-      })
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
       .replace(/\*(.*?)\*/g, '<em>$1</em>')
       .replace(/_(.*?)_/g, '<u>$1</u>')
       .replace(/~~(.*?)~~/g, '<s>$1</s>');
@@ -84,7 +103,7 @@ export function ContractDetailsStep({ formData, updateFormData, contractType }: 
   };
 
   useEffect(() => {
-    if (!formData.content) {
+    if (contractType === 'template' && (!formData.content || formData.content.trim() === '')) {
       const defaultContent = `**CONTRATO DE PRESTAÇÃO DE SERVIÇOS**
 
 Pelo presente instrumento particular, de um lado:
@@ -99,35 +118,31 @@ As partes acima identificadas têm, entre si, justo e acertado o presente Contra
 
 O presente contrato tem como OBJETO a prestação do serviço de **{{service.name}}** pelo CONTRATADO.
 
-**2. DESCRIÇÃO DOS SERVIÇOS**
-
-**{{service.description}}**
-
-**3. DO PREÇO E DAS CONDIÇÕES DE PAGAMENTO**
+**2. DO PREÇO E DAS CONDIÇÕES DE PAGAMENTO**
 
 Pela prestação dos serviços, objeto deste contrato, o CONTRATANTE pagará ao CONTRATADO a quantia de **{{contract.value}}**, a ser paga da seguinte forma: **{{payment_terms}}**.
 
-**4. DO PRAZO**
+**3. DO PRAZO**
 
 O presente contrato tem início em **{{contract.start_date}}** e término previsto para **{{contract.end_date}}**.
 
-**5. DAS OBRIGAÇÕES DO CONTRATANTE**
+**4. DAS OBRIGAÇÕES DO CONTRATANTE**
 
 a) Fornecer ao CONTRATADO todas as informações necessárias à realização do serviço;
 
 b) Efetuar o pagamento na forma e prazo estabelecidos neste contrato.
 
-**6. DAS OBRIGAÇÕES DO CONTRATADO**
+**5. DAS OBRIGAÇÕES DO CONTRATADO**
 
 a) Prestar os serviços descritos neste contrato;
 
 b) Responsabilizar-se por todos os custos para execução do serviço.
 
-**7. DA RESCISÃO**
+**6. DA RESCISÃO**
 
 O presente contrato poderá ser rescindido por qualquer uma das partes, mediante notificação expressa com 30 dias de antecedência.
 
-**8. DO FORO**
+**7. DO FORO**
 
 Para dirimir quaisquer controvérsias oriundas do presente contrato, as partes elegem o foro da comarca do CONTRATADO.
 
@@ -144,7 +159,7 @@ CONTRATADO`;
       updateFormData({ content: defaultContent });
       setEditorContent(defaultContent);
     }
-  }, [formData.content, updateFormData]);
+  }, [formData.content, updateFormData, contractType]);
 
   const formatText = (command: string) => {
     const textarea = document.querySelector('textarea') as HTMLTextAreaElement;
@@ -383,7 +398,7 @@ CONTRATADO`;
                     <CommandList>
                       <CommandEmpty>Nenhum campo encontrado.</CommandEmpty>
                       <CommandGroup>
-                        {CONTRACT_FIELDS.map((field) => (
+                        {getAllFields().map((field) => (
                           <CommandItem
                             key={field.key}
                             onSelect={() => insertField(field.key)}
@@ -411,7 +426,7 @@ CONTRATADO`;
               
               <ScrollArea className="h-[350px]">
                 <div className="grid grid-cols-2 gap-2">
-                  {CONTRACT_FIELDS.map((field) => (
+                  {getAllFields().map((field) => (
                     <Badge
                       key={field.key}
                       variant="outline"
@@ -438,7 +453,9 @@ CONTRATADO`;
                           selectedClient: formData.client || {},
                           businessProfile: formData.businessProfile || {},
                           selectedService: formData.service || {},
-                          value: formData.value
+                          value: formData.value,
+                          start_date: formData.start_date,
+                          end_date: formData.end_date
                         })
                       ) 
                     }} 
