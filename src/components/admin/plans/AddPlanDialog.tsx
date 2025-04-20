@@ -165,15 +165,16 @@ export default function AddPlanDialog({
                 )}
                 {currentStep === "basic" && <div />}
                 
-                {currentStep !== "features" ? (
-                  <Button type="button" onClick={nextStep}>
-                    Próximo
-                  </Button>
-                ) : (
-                  <Button type="submit" disabled={isSubmitting}>
-                    {isSubmitting ? "Salvando..." : "Salvar Plano"}
-                  </Button>
-                )}
+                <Button 
+                  type={currentStep === "features" ? "submit" : "button"}
+                  onClick={currentStep !== "features" ? nextStep : undefined}
+                  disabled={isSubmitting}
+                >
+                  {currentStep === "features" 
+                    ? (isSubmitting ? "Salvando..." : "Salvar Plano")
+                    : "Próximo"
+                  }
+                </Button>
               </div>
             </DialogFooter>
           </form>
