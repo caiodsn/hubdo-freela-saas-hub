@@ -67,6 +67,11 @@ export function ViewContractDialog({ contract, open, onClose }: ViewContractDial
       paragraph ? `<p class="mb-4">${paragraph}</p>` : ''
     ).join('');
     
+    // Process any dynamic variables that might remain in the content
+    htmlContent = htmlContent.replace(/\{\{(.*?)\}\}/g, (match) => {
+      return `<span class="bg-blue-100/50 px-1 rounded">${match}</span>`;
+    });
+    
     return htmlContent;
   };
 
@@ -93,7 +98,7 @@ export function ViewContractDialog({ contract, open, onClose }: ViewContractDial
       };
 
       // Generate and download PDF
-      const pdfResult = await html2pdf().from(element).set(options).save();
+      await html2pdf().set(options).from(element).save();
       
       toast({
         title: "PDF gerado com sucesso",

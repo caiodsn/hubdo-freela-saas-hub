@@ -22,6 +22,8 @@ import { Button } from '@/components/ui/button';
 import { ViewContractDialog } from './ViewContractDialog';
 import { EditContractDialog } from './EditContractDialog';
 import { DeleteContractDialog } from './DeleteContractDialog';
+import { supabase } from '@/integrations/supabase/client';
+import { useToast } from '@/hooks/use-toast';
 
 // Define the contract interface to match database structure
 interface DBContract {
@@ -53,6 +55,7 @@ export function ContractsTable({ contracts, onRefresh }: ContractsTableProps) {
   const [viewContract, setViewContract] = useState<DBContract | null>(null);
   const [editContract, setEditContract] = useState<DBContract | null>(null);
   const [deleteContract, setDeleteContract] = useState<DBContract | null>(null);
+  const { toast } = useToast();
   
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -87,11 +90,27 @@ export function ContractsTable({ contracts, onRefresh }: ContractsTableProps) {
     );
   }
 
-  const handleExportToPdf = (contract: DBContract) => {
-    // Will be implemented later
-    console.log("Exporting to PDF:", contract);
-    // This is a placeholder for the PDF export functionality
-    alert("Exportação para PDF será implementada em breve!");
+  const handleExportToPdf = async (contract: DBContract) => {
+    try {
+      // Fetch the complete contract data first
+      const { data, error } = await supabase
+        .from('contracts')
+        .select('*')
+        .eq('id', contract.id)
+        .single();
+      
+      if (error) throw error;
+      
+      // Open the view dialog to use its PDF export functionality
+      setViewContract(data);
+    } catch (error) {
+      console.error("Erro ao buscar dados do contrato:", error);
+      toast({
+        title: "Erro ao exportar PDF",
+        description: "Não foi possível buscar os dados do contrato. Tente novamente.",
+        variant: "destructive",
+      });
+    }
   };
 
   return (
@@ -179,8 +198,12 @@ export function ContractsTable({ contracts, onRefresh }: ContractsTableProps) {
           open={!!editContract}
           onClose={() => setEditContract(null)}
           onSuccess={() => {
-            setEditContract(null);
             onRefresh();
+            setEditContract(null);
+            toast({
+              title: "Contrato atualizado",
+              description: "O contrato foi atualizado com sucesso."
+            });
           }}
         />
       )}
@@ -191,8 +214,12 @@ export function ContractsTable({ contracts, onRefresh }: ContractsTableProps) {
           open={!!deleteContract}
           onClose={() => setDeleteContract(null)}
           onSuccess={() => {
-            setDeleteContract(null);
             onRefresh();
+            setDeleteContract(null);
+            toast({
+              title: "Contrato excluído",
+              description: "O contrato foi excluído com sucesso."
+            });
           }}
         />
       )}

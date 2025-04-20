@@ -62,7 +62,13 @@ export default function ContractsPage() {
         console.error("Error loading contracts:", error);
         throw error;
       }
-    }
+    },
+    // Increase staleTime to avoid unnecessary refetches
+    staleTime: 1000 * 60 * 5, // 5 minutes
+    // Use refetchOnWindowFocus to refresh data when user comes back to the app
+    refetchOnWindowFocus: true,
+    // Use refetchOnMount to ensure we have fresh data when navigating to this page
+    refetchOnMount: true
   });
 
   const handleSuccess = () => {
@@ -84,7 +90,7 @@ export default function ContractsPage() {
   }
 
   const filteredContracts = contracts?.filter((contract: DBContract) => 
-    contract.title.toLowerCase().includes(searchTerm.toLowerCase())
+    contract.title?.toLowerCase().includes(searchTerm.toLowerCase()) || ''
   ) || [];
 
   const draftContracts = filteredContracts.filter(contract => contract.status === 'draft');

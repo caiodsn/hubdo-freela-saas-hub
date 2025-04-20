@@ -164,7 +164,15 @@ export const ClientsTable: React.FC<ClientsTableProps> = ({
           client={editClient}
           open={!!editClient}
           onClose={handleEditClose}
-          onSuccess={onRefresh}
+          onSuccess={() => {
+            onRefresh();
+            handleEditClose();
+            toast({
+              title: "Cliente atualizado",
+              description: "O cliente foi atualizado com sucesso",
+              duration: 3000,
+            });
+          }}
         />
       )}
 
