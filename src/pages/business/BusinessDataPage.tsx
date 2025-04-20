@@ -21,20 +21,20 @@ export default function BusinessDataPage() {
           <Tabs defaultValue="business" className="w-full">
             <TabsList className="grid w-full grid-cols-4">
               <TabsTrigger value="business">Dados do Negócio</TabsTrigger>
-              <TabsTrigger value="visual">Identidade Visual</TabsTrigger>
+              <TabsTrigger value="visual">ID Visual</TabsTrigger>
               <TabsTrigger value="social">Redes</TabsTrigger>
               <TabsTrigger value="access">Dados de Acesso</TabsTrigger>
             </TabsList>
-            <TabsContent value="business">
+            <TabsContent value="business" className="pt-12">
               <BusinessProfileForm />
             </TabsContent>
-            <TabsContent value="visual">
+            <TabsContent value="visual" className="pt-12">
               <VisualIdentityForm />
             </TabsContent>
-            <TabsContent value="social">
+            <TabsContent value="social" className="pt-12">
               <SocialAndIdForm />
             </TabsContent>
-            <TabsContent value="access">
+            <TabsContent value="access" className="pt-12">
               <AccessDataForm />
             </TabsContent>
           </Tabs>

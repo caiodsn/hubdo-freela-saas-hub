@@ -8,8 +8,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Palette, Upload } from "lucide-react";
+import { Upload, Palette } from "lucide-react";
 
 const visualIdentitySchema = z.object({
   logo_url: z.string().optional(),
@@ -129,30 +128,42 @@ export default function VisualIdentityForm() {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-        <div className="flex items-center space-x-4">
-          <Avatar className="h-24 w-24">
-            <AvatarImage src={logoUrl || ''} alt="Business Logo" />
-            <AvatarFallback>Logo</AvatarFallback>
-          </Avatar>
-          <FormItem>
-            <FormLabel htmlFor="logo" className="cursor-pointer">
-              <div className="flex items-center space-x-2 text-sm">
-                <Upload className="h-4 w-4" />
-                <span>Upload Logo</span>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+        <div className="border-2 border-dashed border-gray-300 rounded-lg p-8">
+          <div className="flex flex-col items-center justify-center gap-4">
+            {logoUrl ? (
+              <div className="relative w-full max-w-md aspect-video">
+                <img 
+                  src={logoUrl} 
+                  alt="Business Logo" 
+                  className="w-full h-full object-contain"
+                />
               </div>
-            </FormLabel>
-            <Input
-              id="logo"
-              type="file"
-              className="hidden"
-              accept="image/*"
-              onChange={handleLogoUpload}
-            />
-          </FormItem>
+            ) : (
+              <div className="w-full max-w-md aspect-video bg-gray-50 flex flex-col items-center justify-center rounded-lg">
+                <Upload className="h-12 w-12 text-gray-400 mb-4" />
+                <p className="text-sm text-gray-500">Arraste sua logo ou</p>
+              </div>
+            )}
+            <FormItem>
+              <FormLabel htmlFor="logo" className="cursor-pointer">
+                <Button type="button" variant="outline" className="mt-2">
+                  <Upload className="h-4 w-4 mr-2" />
+                  {logoUrl ? 'Trocar Logo' : 'Upload Logo'}
+                </Button>
+              </FormLabel>
+              <Input
+                id="logo"
+                type="file"
+                className="hidden"
+                accept="image/*"
+                onChange={handleLogoUpload}
+              />
+            </FormItem>
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <FormField
             control={form.control}
             name="primary_color"
