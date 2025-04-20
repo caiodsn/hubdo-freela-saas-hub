@@ -300,6 +300,8 @@ export type Database = {
           created_at: string
           end_date: string | null
           id: string
+          installments: number | null
+          payment_method: string | null
           start_date: string
           status: string
           template_id: string | null
@@ -315,6 +317,8 @@ export type Database = {
           created_at?: string
           end_date?: string | null
           id?: string
+          installments?: number | null
+          payment_method?: string | null
           start_date?: string
           status?: string
           template_id?: string | null
@@ -330,6 +334,8 @@ export type Database = {
           created_at?: string
           end_date?: string | null
           id?: string
+          installments?: number | null
+          payment_method?: string | null
           start_date?: string
           status?: string
           template_id?: string | null

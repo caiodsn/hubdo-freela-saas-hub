@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
+import { useForm } from 'react-hook-form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -35,6 +36,52 @@ export function ContractDetailsStep({ formData, updateFormData, contractType }: 
   const [showCommandPalette, setShowCommandPalette] = useState(false);
   const [editorContent, setEditorContent] = useState(formData.content || '');
   const popoverTriggerRef = React.useRef<HTMLDivElement>(null);
+
+  const replaceFields = (text: string, data: any) => {
+    const fieldReplacementMap = {
+      '{{client.name}}': data.selectedClient?.name || '',
+      '{{client.email}}': data.selectedClient?.email || '',
+      '{{client.phone}}': data.selectedClient?.phone || '',
+      '{{client.address}}': data.selectedClient?.address || '',
+      '{{business.name}}': data.businessProfile?.company_name || '',
+      '{{business.email}}': data.businessProfile?.email || '',
+      '{{service.name}}': data.selectedService?.name || '',
+      '{{service.description}}': data.selectedService?.description || '',
+      '{{date.today}}': new Date().toLocaleDateString('pt-BR'),
+      '{{contract.value}}': `R$ ${data.value?.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) || '0,00'}`,
+    };
+
+    return Object.entries(fieldReplacementMap).reduce((acc, [key, value]) => {
+      return acc.replace(new RegExp(key, 'g'), value);
+    }, text);
+  };
+
+  const processTextForPreview = (text: string) => {
+    if (!text) return '';
+    
+    let htmlContent = text
+      .replace(/^# (.*$)/gm, '<h1>$1</h1>')
+      .replace(/^## (.*$)/gm, '<h2>$1</h2>')
+      .replace(/^### (.*$)/gm, '<h3>$1</h3>')
+      .replace(/^#### (.*$)/gm, '<h4>$1</h4>')
+      .replace(/^##### (.*$)/gm, '<h5>$1</h5>')
+      .replace(/\*\*(.*?)\*\*/g, (_, content) => {
+        // Check if content contains a dynamic field
+        if (content.includes('{{')) {
+          return `<strong class="bg-blue-100/50 p-0.5 rounded">${content}</strong>`;
+        }
+        return `<strong>${content}</strong>`;
+      })
+      .replace(/\*(.*?)\*/g, '<em>$1</em>')
+      .replace(/_(.*?)_/g, '<u>$1</u>')
+      .replace(/~~(.*?)~~/g, '<s>$1</s>');
+    
+    htmlContent = htmlContent.split('\n\n').map(paragraph => 
+      paragraph ? `<p class="mb-4">${paragraph}</p>` : ''
+    ).join('');
+    
+    return htmlContent;
+  };
 
   useEffect(() => {
     if (!formData.content) {
@@ -177,33 +224,6 @@ CONTRATADO`;
     setEditorContent(newContent);
     updateFormData({ content: newContent });
     setShowCommandPalette(false);
-  };
-
-  const processTextForPreview = (text: string) => {
-    if (!text) return '';
-    
-    let htmlContent = text
-      .replace(/^# (.*$)/gm, '<h1>$1</h1>')
-      .replace(/^## (.*$)/gm, '<h2>$1</h2>')
-      .replace(/^### (.*$)/gm, '<h3>$1</h3>')
-      .replace(/^#### (.*$)/gm, '<h4>$1</h4>')
-      .replace(/^##### (.*$)/gm, '<h5>$1</h5>')
-      .replace(/\*\*(.*?)\*\*/g, (_, content) => {
-        // Check if content contains a dynamic field
-        if (content.includes('{{')) {
-          return `<strong class="bg-blue-100/50">${content}</strong>`;
-        }
-        return `<strong>${content}</strong>`;
-      })
-      .replace(/\*(.*?)\*/g, '<em>$1</em>')
-      .replace(/_(.*?)_/g, '<u>$1</u>')
-      .replace(/~~(.*?)~~/g, '<s>$1</s>');
-    
-    htmlContent = htmlContent.split('\n\n').map(paragraph => 
-      paragraph ? `<p class="mb-4">${paragraph}</p>` : ''
-    ).join('');
-    
-    return htmlContent;
   };
 
   return (
@@ -411,7 +431,18 @@ CONTRATADO`;
             <TabsContent value="preview" className="border rounded-md p-4 mt-2">
               <ScrollArea className="h-[400px]">
                 <div className="prose max-w-none">
-                  <div dangerouslySetInnerHTML={{ __html: processTextForPreview(editorContent) }} />
+                  <div 
+                    dangerouslySetInnerHTML={{ 
+                      __html: processTextForPreview(
+                        replaceFields(editorContent, {
+                          selectedClient: formData.client || {},
+                          businessProfile: formData.businessProfile || {},
+                          selectedService: formData.service || {},
+                          value: formData.value
+                        })
+                      ) 
+                    }} 
+                  />
                 </div>
               </ScrollArea>
             </TabsContent>
