@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -9,6 +8,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
@@ -91,6 +91,7 @@ export default function AddPlanDialog({
       onPlanAdded();
       form.reset();
       setCurrentStep("basic");
+      onOpenChange(false);
     } catch (error) {
       console.error("Error adding plan:", error);
       toast.error("Falha ao adicionar plano");
@@ -99,7 +100,9 @@ export default function AddPlanDialog({
     }
   };
 
-  const nextStep = () => {
+  const nextStep = (e: React.MouseEvent) => {
+    e.preventDefault();
+    
     if (currentStep === "basic") {
       form.trigger(["name", "type"]).then((isValid) => {
         if (isValid) setCurrentStep("price");
@@ -118,9 +121,18 @@ export default function AddPlanDialog({
     }
   };
 
-  const prevStep = () => {
+  const prevStep = (e: React.MouseEvent) => {
+    e.preventDefault();
+    
     if (currentStep === "price") setCurrentStep("basic");
     if (currentStep === "features") setCurrentStep("price");
+  };
+
+  const handleFormSubmit = (e: React.FormEvent) => {
+    if (currentStep !== "features") {
+      e.preventDefault();
+      return false;
+    }
   };
 
   return (
@@ -128,15 +140,18 @@ export default function AddPlanDialog({
       <DialogContent className="sm:max-w-[600px] h-[80vh] flex flex-col">
         <DialogHeader>
           <DialogTitle>Adicionar Novo Plano</DialogTitle>
+          <DialogDescription>
+            Preencha as informações do plano em 3 etapas
+          </DialogDescription>
         </DialogHeader>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="flex-1 flex flex-col">
-            <Tabs value={currentStep} className="flex-1 flex flex-col">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="flex-1 flex flex-col" onSubmit={handleFormSubmit}>
+            <Tabs value={currentStep} className="flex-1 flex flex-col" onValueChange={setCurrentStep}>
               <TabsList className="grid w-full grid-cols-3">
-                <TabsTrigger value="basic">1. Informações Básicas</TabsTrigger>
-                <TabsTrigger value="price">2. Preço</TabsTrigger>
-                <TabsTrigger value="features">3. Recursos</TabsTrigger>
+                <TabsTrigger value="basic" disabled={isSubmitting}>1. Informações Básicas</TabsTrigger>
+                <TabsTrigger value="price" disabled={isSubmitting}>2. Preço</TabsTrigger>
+                <TabsTrigger value="features" disabled={isSubmitting}>3. Recursos</TabsTrigger>
               </TabsList>
 
               <ScrollArea className="flex-1">
@@ -158,23 +173,23 @@ export default function AddPlanDialog({
 
             <DialogFooter className="mt-4">
               <div className="flex justify-between w-full">
-                {currentStep !== "basic" && (
-                  <Button type="button" variant="outline" onClick={prevStep}>
+                {currentStep !== "basic" ? (
+                  <Button type="button" variant="outline" onClick={prevStep} disabled={isSubmitting}>
                     Anterior
                   </Button>
+                ) : (
+                  <div />
                 )}
-                {currentStep === "basic" && <div />}
                 
-                <Button 
-                  type={currentStep === "features" ? "submit" : "button"}
-                  onClick={currentStep !== "features" ? nextStep : undefined}
-                  disabled={isSubmitting}
-                >
-                  {currentStep === "features" 
-                    ? (isSubmitting ? "Salvando..." : "Salvar Plano")
-                    : "Próximo"
-                  }
-                </Button>
+                {currentStep !== "features" ? (
+                  <Button type="button" onClick={nextStep} disabled={isSubmitting}>
+                    Próximo
+                  </Button>
+                ) : (
+                  <Button type="submit" disabled={isSubmitting}>
+                    {isSubmitting ? "Salvando..." : "Salvar Plano"}
+                  </Button>
+                )}
               </div>
             </DialogFooter>
           </form>
