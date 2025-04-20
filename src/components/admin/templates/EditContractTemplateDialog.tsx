@@ -517,7 +517,7 @@ export function EditContractTemplateDialog({
                       >
                         <span className="truncate">Data Atual</span>
                         <span className="text-xs ml-1 text-muted-foreground truncate">
-                          {{date.today}}
+                          {"{{{date.today}}"} {/* Fixed: Escaped curly braces */}
                         </span>
                       </Badge>
                       <Badge
@@ -527,7 +527,7 @@ export function EditContractTemplateDialog({
                       >
                         <span className="truncate">Valor do Contrato</span>
                         <span className="text-xs ml-1 text-muted-foreground truncate">
-                          {{contract.value}}
+                          {"{{{contract.value}}"} {/* Fixed: Escaped curly braces */}
                         </span>
                       </Badge>
                       <Badge
@@ -537,7 +537,7 @@ export function EditContractTemplateDialog({
                       >
                         <span className="truncate">Data de Início</span>
                         <span className="text-xs ml-1 text-muted-foreground truncate">
-                          {{contract.start_date}}
+                          {"{{{contract.start_date}}"} {/* Fixed: Escaped curly braces */}
                         </span>
                       </Badge>
                       <Badge
@@ -547,7 +547,7 @@ export function EditContractTemplateDialog({
                       >
                         <span className="truncate">Data de Término</span>
                         <span className="text-xs ml-1 text-muted-foreground truncate">
-                          {{contract.end_date}}
+                          {"{{{contract.end_date}}"} {/* Fixed: Escaped curly braces */}
                         </span>
                       </Badge>
                       <Badge
@@ -557,7 +557,7 @@ export function EditContractTemplateDialog({
                       >
                         <span className="truncate">Condições de Pagamento</span>
                         <span className="text-xs ml-1 text-muted-foreground truncate">
-                          {{payment_terms}}
+                          {"{{{payment_terms}}"} {/* Fixed: Escaped curly braces */}
                         </span>
                       </Badge>
                     </div>
