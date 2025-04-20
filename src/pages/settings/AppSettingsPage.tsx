@@ -20,6 +20,7 @@ export default function AppSettingsPage() {
     logo_url: null
   });
   const [logoFile, setLogoFile] = useState<File | null>(null);
+  const [logoPreview, setLogoPreview] = useState<string | null>(null);
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -27,6 +28,17 @@ export default function AppSettingsPage() {
   useEffect(() => {
     fetchSettings();
   }, []);
+
+  // When a new logo file is selected, create a preview
+  useEffect(() => {
+    if (logoFile) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setLogoPreview(reader.result as string);
+      };
+      reader.readAsDataURL(logoFile);
+    }
+  }, [logoFile]);
 
   const fetchSettings = async () => {
     try {
@@ -37,16 +49,31 @@ export default function AppSettingsPage() {
         .limit(1)
         .single();
 
-      if (error && error.code !== 'PGRST116') { // Not found error
-        console.error('Error fetching settings:', error);
+      if (error) {
+        if (error.code !== 'PGRST116') { // Not found error
+          console.error('Error fetching settings:', error);
+          toast({
+            title: "Erro",
+            description: "Não foi possível carregar as configurações.",
+            variant: "destructive"
+          });
+        }
         return;
       }
 
       if (data) {
         setSettings(data as AppSettings);
+        if (data.logo_url) {
+          setLogoPreview(data.logo_url);
+        }
       }
     } catch (error) {
       console.error('Error in fetchSettings:', error);
+      toast({
+        title: "Erro",
+        description: "Ocorreu um erro ao carregar as configurações.",
+        variant: "destructive"
+      });
     } finally {
       setIsLoading(false);
     }
@@ -57,8 +84,19 @@ export default function AppSettingsPage() {
 
     try {
       const fileExt = logoFile.name.split('.').pop();
-      const fileName = `logo.${fileExt}`;
+      const fileName = `logo-${Date.now()}.${fileExt}`;
       const filePath = `app_logo/${fileName}`;
+
+      // Create the bucket if it doesn't exist
+      const { error: createBucketError } = await supabase.storage
+        .createBucket('app_assets', {
+          public: true,
+          fileSizeLimit: 1024 * 1024 * 2 // 2MB
+        });
+
+      if (createBucketError && !createBucketError.message.includes('already exists')) {
+        console.error('Error creating bucket:', createBucketError);
+      }
 
       const { error: uploadError } = await supabase.storage
         .from('app_assets')
@@ -71,11 +109,11 @@ export default function AppSettingsPage() {
         .getPublicUrl(filePath);
 
       return publicUrl;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error uploading logo:', error);
       toast({
         title: "Erro ao fazer upload do logo",
-        description: "Não foi possível fazer upload do logo.",
+        description: error.message || "Não foi possível fazer upload do logo.",
         variant: "destructive"
       });
       return null;
@@ -102,30 +140,34 @@ export default function AppSettingsPage() {
         logo_url: logoUrl
       };
 
-      // Buscar as configurações atuais para verificar se já existe um registro
-      const { data, error: fetchError } = await supabase
+      // Use a more resilient approach to check and update data
+      const { data: existingData, error: fetchError } = await supabase
         .from('app_settings')
         .select('id')
         .limit(1);
       
-      if (fetchError) throw fetchError;
+      if (fetchError) {
+        console.error('Error fetching app settings:', fetchError);
+        throw new Error(fetchError.message);
+      }
 
       let result;
-      if (data && data.length > 0) {
-        // Atualizar o registro existente
+      
+      if (existingData && existingData.length > 0) {
+        // Update existing record
         result = await supabase
           .from('app_settings')
           .update(settingsData)
-          .eq('id', data[0].id);
+          .eq('id', existingData[0].id);
       } else {
-        // Criar um novo registro se não existir
+        // Insert new record
         result = await supabase
           .from('app_settings')
-          .insert(settingsData);
+          .insert([settingsData]);
       }
 
       if (result.error) {
-        throw result.error;
+        throw new Error(result.error.message);
       }
 
       toast({
@@ -135,9 +177,10 @@ export default function AppSettingsPage() {
     } catch (error: any) {
       console.error('Error saving settings:', error);
       setError(error?.message || 'Erro ao salvar configurações');
+      
       toast({
         title: "Erro",
-        description: "Não foi possível salvar as configurações.",
+        description: `Não foi possível salvar as configurações. ${error?.message || ''}`,
         variant: "destructive"
       });
     } finally {
@@ -166,9 +209,9 @@ export default function AppSettingsPage() {
         </TabsList>
         
         <TabsContent value="appearance" className="space-y-4">
-          <div>
+          <div className="space-y-4">
             <Label>Logo do Aplicativo</Label>
-            <div className="flex items-center space-x-4 mt-2">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-4">
               <Input 
                 type="file" 
                 accept="image/*" 
@@ -178,37 +221,70 @@ export default function AppSettingsPage() {
                 }}
                 className="max-w-xs" 
               />
-              <Image className="h-10 w-10" />
+              <div className="flex items-center gap-4">
+                {(logoPreview || settings.logo_url) && (
+                  <div className="relative w-16 h-16 bg-gray-100 rounded-md overflow-hidden">
+                    <img 
+                      src={logoPreview || settings.logo_url || ''} 
+                      alt="Logo preview" 
+                      className="w-full h-full object-contain"
+                    />
+                  </div>
+                )}
+                {!logoPreview && !settings.logo_url && <Image className="h-10 w-10 text-gray-400" />}
+              </div>
             </div>
           </div>
           
-          <div>
+          <div className="space-y-2">
             <Label>Cor Primária</Label>
-            <div className="flex items-center space-x-4 mt-2">
+            <div className="flex items-center space-x-4">
               <Input 
                 type="color" 
                 value={settings.primary_color}
                 onChange={(e) => setSettings({...settings, primary_color: e.target.value})}
+                className="w-16 h-10"
               />
               <div 
                 className="w-10 h-10 rounded-full border" 
                 style={{ backgroundColor: settings.primary_color }}
               />
+              <div className="text-sm text-gray-600">{settings.primary_color}</div>
             </div>
           </div>
           
-          <div>
+          <div className="space-y-2">
             <Label>Cor Secundária</Label>
-            <div className="flex items-center space-x-4 mt-2">
+            <div className="flex items-center space-x-4">
               <Input 
                 type="color" 
                 value={settings.secondary_color}
                 onChange={(e) => setSettings({...settings, secondary_color: e.target.value})}
+                className="w-16 h-10"
               />
               <div 
                 className="w-10 h-10 rounded-full border" 
                 style={{ backgroundColor: settings.secondary_color }}
               />
+              <div className="text-sm text-gray-600">{settings.secondary_color}</div>
+            </div>
+          </div>
+          
+          <div className="mt-4">
+            <h3 className="text-lg font-medium mb-2">Visualização das cores</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div 
+                className="p-4 rounded-lg text-white flex items-center justify-center h-20" 
+                style={{ backgroundColor: settings.primary_color }}
+              >
+                Cor Primária
+              </div>
+              <div 
+                className="p-4 rounded-lg text-white flex items-center justify-center h-20" 
+                style={{ backgroundColor: settings.secondary_color }}
+              >
+                Cor Secundária
+              </div>
             </div>
           </div>
         </TabsContent>
@@ -220,6 +296,7 @@ export default function AppSettingsPage() {
               value={settings.login_title}
               onChange={(e) => setSettings({...settings, login_title: e.target.value})}
               placeholder="Título da tela de login"
+              className="mt-1"
             />
           </div>
           
@@ -229,7 +306,31 @@ export default function AppSettingsPage() {
               value={settings.login_subtitle}
               onChange={(e) => setSettings({...settings, login_subtitle: e.target.value})}
               placeholder="Subtítulo da tela de login"
+              className="mt-1"
             />
+          </div>
+
+          <div className="p-4 border rounded-md mt-4">
+            <h3 className="text-lg font-medium mb-4">Visualização</h3>
+            <div className="bg-white p-6 rounded-lg shadow-sm border">
+              <div className="text-center">
+                {logoPreview || settings.logo_url ? (
+                  <img 
+                    src={logoPreview || settings.logo_url || ''} 
+                    alt="Logo" 
+                    className="mx-auto h-16 mb-4"
+                  />
+                ) : (
+                  <div className="mx-auto h-16 mb-4 flex items-center justify-center">
+                    <Image className="h-12 w-12 text-gray-400" />
+                  </div>
+                )}
+                <h2 className="text-xl font-bold" style={{ color: settings.primary_color }}>
+                  {settings.login_title}
+                </h2>
+                <p className="text-gray-600 mt-2">{settings.login_subtitle}</p>
+              </div>
+            </div>
           </div>
         </TabsContent>
         
@@ -242,6 +343,7 @@ export default function AppSettingsPage() {
         <Button 
           onClick={handleSaveSettings} 
           disabled={isLoading}
+          className="w-full sm:w-auto"
         >
           {isLoading ? 'Salvando...' : 'Salvar Configurações'}
         </Button>
