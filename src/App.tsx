@@ -1,4 +1,3 @@
-
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -25,6 +24,7 @@ import ProjectsPage from "./pages/projects/ProjectsPage";
 import { ProjectDetailPage } from "./components/projects/ProjectDetailPage";
 import ContractsPage from "./pages/contracts/ContractsPage";
 import { AuthProvider } from "./contexts/AuthContext";
+import AppSettingsPage from "./pages/settings/AppSettingsPage";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -68,6 +68,7 @@ const AppRoutes = () => {
         <Route path="/admin" element={<AdminDashboard />} />
         <Route path="/admin/users" element={<UsersManagementPage />} />
         <Route path="/admin/plans" element={<PlansPage />} />
+        <Route path="/admin/settings" element={<AppSettingsPage />} />
       </Route>
 
       {/* Catch-all Route */}

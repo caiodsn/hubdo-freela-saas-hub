@@ -1,4 +1,3 @@
-
 import { BarChart3, Users, Settings, CreditCard, LogOut, Menu } from "lucide-react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
