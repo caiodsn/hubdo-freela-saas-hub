@@ -303,6 +303,7 @@ export type Database = {
           installments: number | null
           payment_method: string | null
           payment_terms: string | null
+          service_id: string | null
           start_date: string
           status: string
           template_id: string | null
@@ -321,6 +322,7 @@ export type Database = {
           installments?: number | null
           payment_method?: string | null
           payment_terms?: string | null
+          service_id?: string | null
           start_date?: string
           status?: string
           template_id?: string | null
@@ -339,6 +341,7 @@ export type Database = {
           installments?: number | null
           payment_method?: string | null
           payment_terms?: string | null
+          service_id?: string | null
           start_date?: string
           status?: string
           template_id?: string | null
@@ -354,6 +357,13 @@ export type Database = {
             columns: ["client_id"]
             isOneToOne: false
             referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contracts_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "services"
             referencedColumns: ["id"]
           },
         ]

@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState, useCallback } from 'react';
 import { useForm } from 'react-hook-form';
 import { Input } from '@/components/ui/input';
@@ -53,16 +54,20 @@ export function ContractDetailsStep({ formData, updateFormData, contractType }: 
     if (!text) return '';
 
     const fieldReplacementMap = {
-      '{{client.name}}': data.selectedClient?.name || '',
-      '{{client.email}}': data.selectedClient?.email || '',
-      '{{client.phone}}': data.selectedClient?.phone || '',
-      '{{client.address}}': data.selectedClient?.address || '',
-      '{{client.company}}': data.selectedClient?.company_name || '',
-      '{{client.document}}': data.selectedClient?.cpf || data.selectedClient?.cnpj || '',
+      '{{client.name}}': data.selectedClient?.name || data.client?.name || '',
+      '{{client.email}}': data.selectedClient?.email || data.client?.email || '',
+      '{{client.phone}}': data.selectedClient?.phone || data.client?.phone || '',
+      '{{client.address}}': data.selectedClient?.address || data.client?.address || '',
+      '{{client.company}}': data.selectedClient?.company_name || data.client?.company_name || '',
+      '{{client.document}}': data.selectedClient?.cpf || data.selectedClient?.cnpj || 
+                              data.client?.cpf || data.client?.cnpj || '',
       
-      '{{service.name}}': data.selectedService?.name || '',
-      '{{service.description}}': data.selectedService?.description || '',
-      '{{service.price}}': data.selectedService?.price ? `R$ ${data.selectedService.price.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '',
+      '{{service.name}}': data.selectedService?.name || data.service?.name || '',
+      '{{service.description}}': data.selectedService?.description || data.service?.description || '',
+      '{{service.price}}': data.selectedService?.price ? 
+        `R$ ${data.selectedService.price.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` :
+        data.service?.price ? 
+        `R$ ${data.service.price.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '',
       
       '{{business.name}}': data.businessProfile?.company_name || '',
       '{{business.email}}': data.businessProfile?.email || '',
@@ -73,18 +78,21 @@ export function ContractDetailsStep({ formData, updateFormData, contractType }: 
       '{{date.today}}': new Date().toLocaleDateString('pt-BR'),
       '{{contract.value}}': `R$ ${data.value?.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) || '0,00'}`,
       '{{contract.start_date}}': data.start_date ? new Date(data.start_date).toLocaleDateString('pt-BR') : '',
-      '{{contract.end_date}}': data.end_date ? new Date(data.end_date).toLocaleDateString('pt-BR') : ''
+      '{{contract.end_date}}': data.end_date ? new Date(data.end_date).toLocaleDateString('pt-BR') : '',
+      '{{payment_terms}}': data.payment_terms || ''
     };
 
     return Object.entries(fieldReplacementMap).reduce((acc, [key, value]) => {
-      return acc.replace(new RegExp(key, 'g'), value);
+      return acc.replace(new RegExp(key, 'g'), value || '');
     }, text);
   };
 
   const processTextForPreview = (text: string) => {
     if (!text) return '';
     
-    let htmlContent = text
+    let processedText = replaceFields(text, formData);
+
+    let htmlContent = processedText
       .replace(/^# (.*$)/gm, '<h1>$1</h1>')
       .replace(/^## (.*$)/gm, '<h2>$1</h2>')
       .replace(/^### (.*$)/gm, '<h3>$1</h3>')
