@@ -6,7 +6,7 @@ import { AddServiceDialog } from "@/components/services/AddServiceDialog";
 import { ServicesList } from "@/components/services/ServicesList";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { Service } from "@/types/business";
+import { Service, RecurrencePeriod } from "@/types/business";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
@@ -28,18 +28,32 @@ export default function ServicesPage() {
         }
         
         // Map the database response to match our Service type
-        const mappedServices: Service[] = (data || []).map(service => ({
-          id: service.id,
-          name: service.name,
-          description: service.description || undefined,
-          type: service.type,
-          price: service.price,
-          hourly_rate: service.hourly_rate || undefined,
-          recurrence: service.recurrence || undefined,
-          user_id: service.user_id,
-          created_at: service.created_at,
-          updated_at: service.updated_at
-        }));
+        const mappedServices: Service[] = (data || []).map(service => {
+          // Convert any daily recurrence to weekly to match our allowed RecurrencePeriod type
+          let recurrence: RecurrencePeriod | undefined = undefined;
+          if (service.recurrence) {
+            // Make sure recurrence matches our RecurrencePeriod type
+            if (service.recurrence === 'daily') {
+              recurrence = 'weekly';
+            } else {
+              recurrence = service.recurrence as RecurrencePeriod;
+            }
+          }
+
+          return {
+            id: service.id,
+            name: service.name,
+            description: service.description || undefined,
+            type: service.type,
+            price: service.price,
+            hourly_rate: service.hourly_rate || undefined,
+            recurrence: recurrence,
+            duration: service.duration || undefined,
+            user_id: service.user_id,
+            created_at: service.created_at,
+            updated_at: service.updated_at
+          };
+        });
 
         return mappedServices;
       } catch (error) {

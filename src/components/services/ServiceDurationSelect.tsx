@@ -43,7 +43,7 @@ export function ServiceDurationSelect({ value, onChange }: ServiceDurationSelect
           type="number"
           min="1"
           placeholder="Digite o número de dias"
-          value={value === 'custom' ? '' : value.replace('d', '')}
+          value={value.endsWith('d') ? value.replace('d', '') : ''}
           onChange={(e) => handleCustomDuration(e.target.value)}
         />
       </div>

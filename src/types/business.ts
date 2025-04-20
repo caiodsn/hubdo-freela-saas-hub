@@ -30,6 +30,7 @@ export interface BusinessSocialMedia {
 
 export type ServiceType = 'hourly' | 'one_time' | 'recurring';
 export type RecurrencePeriod = 'weekly' | 'biweekly' | 'monthly' | 'quarterly' | 'semiannual' | 'yearly';
+export type DurationType = '24h' | '7d' | '15d' | '30d' | string;
 
 export interface Service {
   id: string;
@@ -39,8 +40,8 @@ export interface Service {
   price: number;
   hourly_rate?: number;
   recurrence?: RecurrencePeriod;
+  duration?: string;
   user_id: string;
   created_at: string;
   updated_at: string;
 }
-

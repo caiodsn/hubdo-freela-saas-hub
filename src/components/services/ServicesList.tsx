@@ -101,9 +101,11 @@ export function ServicesList({ services }: ServicesListProps) {
                     ? `${formatCurrency(service.hourly_rate || 0)}/hora`
                     : formatCurrency(service.price)}
                 </p>
-                <p className="text-sm text-muted-foreground">
-                  Duração: {formatDuration(service.duration)}
-                </p>
+                {service.duration && (
+                  <p className="text-sm text-muted-foreground">
+                    Duração: {formatDuration(service.duration)}
+                  </p>
+                )}
               </div>
             </CardContent>
 
