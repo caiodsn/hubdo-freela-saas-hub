@@ -3,7 +3,7 @@ export interface Plan {
   id?: string;
   name: string;
   description?: string;
-  type: string;
+  type: "trial" | "monthly" | "quarterly" | "biannual" | "annual";
   price?: number;
   features?: any[];
   is_active?: boolean;
@@ -15,31 +15,43 @@ export interface Plan {
 
 export interface Project {
   id?: string;
-  name: string;
+  title: string;
   description?: string;
-  status?: string;
+  status: string;
+  startDate: string;
+  endDate?: string;
+  clientId?: string;
+  userId?: string;
+  user_id?: string;
+  client_id?: string;
   start_date?: string;
   end_date?: string;
-  client_id?: string;
-  user_id?: string;
+  createdAt?: string;
+  created_at?: string;
+  updated_at?: string;
 }
 
 export interface ProjectTask {
   id?: string;
   project_id?: string;
-  name: string;
+  projectId?: string;
+  title: string;
+  name?: string;
   description?: string;
   status?: string;
   assigned_to?: string;
   due_date?: string;
+  completed?: boolean;
 }
 
 export interface ProjectFile {
   id?: string;
   project_id?: string;
+  projectId?: string;
   name: string;
   url: string;
   type?: string;
+  uploadedAt?: string;
 }
 
 export interface Proposal {
@@ -51,6 +63,19 @@ export interface Proposal {
   user_id: string;
   created_at?: string;
   updated_at?: string;
+  client?: any;
+  url_token?: string;
+  is_public?: boolean;
+  valid_until?: string;
+  payment_terms?: string;
+  installment_period?: string;
+  interest_rate?: number;
+  fifty_fifty?: boolean;
+  notes?: string;
+  requires_password?: boolean;
+  access_password?: string;
+  enable_accept_button?: boolean;
+  items?: ProposalItem[];
 }
 
 export interface ProposalItem {

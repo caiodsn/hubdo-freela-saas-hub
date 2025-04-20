@@ -82,7 +82,7 @@ export default function EditPlanDialog({
     defaultValues: {
       name: "",
       description: "",
-      type: "monthly",
+      type: "monthly" as const,
       price: 0,
       trial_days: 0,
       checkout_url: "",
@@ -108,7 +108,7 @@ export default function EditPlanDialog({
       form.reset({
         name: plan.name,
         description: plan.description || "",
-        type: plan.type,
+        type: plan.type as "monthly" | "quarterly" | "trial" | "biannual" | "annual",
         price: plan.price || 0,
         trial_days: plan.trial_days || 0,
         checkout_url: plan.checkout_url || "",
