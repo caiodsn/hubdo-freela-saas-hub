@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { Lock, Image, ColorPicker } from "lucide-react";
+import { Lock, Image, Palette } from "lucide-react";
 import AccessDataForm from "@/pages/business/AccessDataForm";
 import { AppSettings } from "@/types";
 
@@ -38,7 +38,7 @@ export default function AppSettingsPage() {
     }
 
     if (data) {
-      setSettings(data);
+      setSettings(data as AppSettings);
     }
   };
 
@@ -145,7 +145,7 @@ export default function AppSettingsPage() {
                 value={settings.primary_color}
                 onChange={(e) => setSettings({...settings, primary_color: e.target.value})}
               />
-              <ColorPicker className="h-6 w-6" />
+              <Palette className="h-6 w-6" />
             </div>
           </div>
           
@@ -157,7 +157,7 @@ export default function AppSettingsPage() {
                 value={settings.secondary_color}
                 onChange={(e) => setSettings({...settings, secondary_color: e.target.value})}
               />
-              <ColorPicker className="h-6 w-6" />
+              <Palette className="h-6 w-6" />
             </div>
           </div>
         </TabsContent>
