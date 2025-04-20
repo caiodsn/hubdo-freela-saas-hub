@@ -73,7 +73,7 @@ export function EnrollmentsDialog({
         
         const { data: users, error: usersError } = await supabase
           .from("app_users")
-          .select("id, name, email, role")
+          .select("id, name, email, role, auth_id")
           .in("auth_id", userIds);
         
         if (usersError) throw usersError;

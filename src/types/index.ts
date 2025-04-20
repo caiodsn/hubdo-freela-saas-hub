@@ -114,7 +114,7 @@ export interface User {
   role: 'subscriber' | 'admin' | 'limited_access' | 'admin_staff';
   created_at?: string;
   updated_at?: string;
-  auth_id?: string;
+  auth_id?: string;  // Making sure this is explicitly defined
   avatar?: string;
   isActive?: boolean;
 }
