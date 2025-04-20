@@ -6,7 +6,7 @@ import { AddServiceDialog } from "@/components/services/AddServiceDialog";
 import { ServicesList } from "@/components/services/ServicesList";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { Service, RecurrencePeriod } from "@/types/business";
+import { Service } from "@/types";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
@@ -28,36 +28,19 @@ export default function ServicesPage() {
         }
         
         // Map the database response to match our Service type
-        const mappedServices: Service[] = (data || []).map(service => {
-          // Handle recurrence type mapping
-          let recurrence: RecurrencePeriod | undefined = undefined;
-          if (service.recurrence) {
-            if (service.recurrence === 'daily') {
-              recurrence = 'weekly';
-            } else if (
-              service.recurrence === 'weekly' || 
-              service.recurrence === 'monthly' || 
-              service.recurrence === 'quarterly' || 
-              service.recurrence === 'yearly'
-            ) {
-              recurrence = service.recurrence as RecurrencePeriod;
-            }
-          }
-
-          return {
-            id: service.id,
-            name: service.name,
-            description: service.description || undefined,
-            type: service.type,
-            price: service.price,
-            hourly_rate: service.hourly_rate || undefined,
-            recurrence: recurrence,
-            duration: service.duration || undefined,
-            user_id: service.user_id,
-            created_at: service.created_at,
-            updated_at: service.updated_at
-          };
-        });
+        const mappedServices: Service[] = (data || []).map(service => ({
+          id: service.id,
+          name: service.name,
+          description: service.description || undefined,
+          type: service.type,
+          price: service.price,
+          hourly_rate: service.hourly_rate || undefined,
+          recurrence: service.recurrence || undefined,
+          duration: service.duration || undefined,
+          deadline: service.deadline || undefined,
+          userId: service.user_id,
+          createdAt: service.created_at,
+        }));
 
         return mappedServices;
       } catch (error) {

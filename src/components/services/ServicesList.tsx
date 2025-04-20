@@ -8,7 +8,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
-import { Service } from "@/types/business";
+import { Service } from "@/types";
 import { EditServiceDialog } from "./EditServiceDialog";
 
 interface ServicesListProps {
