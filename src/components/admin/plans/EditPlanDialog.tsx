@@ -124,6 +124,9 @@ export default function EditPlanDialog({
     try {
       setIsSubmitting(true);
 
+      // Filter features to only include activated ones
+      const activeFeatures = values.features.filter(feature => feature.enabled);
+
       const { error } = await supabase
         .from("plans")
         .update({
@@ -134,12 +137,14 @@ export default function EditPlanDialog({
           trial_days: values.trial_days || null,
           checkout_url: values.checkout_url || null,
           is_active: values.is_active,
-          features: values.features as any,
+          features: activeFeatures,
         })
         .eq("id", plan.id);
 
       if (error) throw error;
       onPlanUpdated();
+      toast.success("Plano atualizado com sucesso");
+      onOpenChange(false);
     } catch (error) {
       console.error("Error updating plan:", error);
       toast.error("Falha ao atualizar plano");

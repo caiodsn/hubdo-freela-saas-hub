@@ -48,6 +48,12 @@ export default function PlansTable({ plans, loading, onEdit, onDelete }: PlansTa
     return formatCurrency(plan.price);
   };
 
+  // Count only enabled features in a plan
+  const getEnabledFeaturesCount = (plan: any) => {
+    if (!plan.features || !Array.isArray(plan.features)) return 0;
+    return plan.features.filter((feature: any) => feature.enabled).length;
+  };
+
   if (loading) {
     return <div className="flex justify-center py-8">Carregando planos...</div>;
   }
@@ -84,7 +90,7 @@ export default function PlansTable({ plans, loading, onEdit, onDelete }: PlansTa
                   <Badge variant="outline" className="bg-gray-50 text-gray-700 border-gray-200">Inativo</Badge>
                 )}
               </TableCell>
-              <TableCell>{plan.features?.length || 0} recursos</TableCell>
+              <TableCell>{getEnabledFeaturesCount(plan)} recursos</TableCell>
               <TableCell className="text-right space-x-2">
                 <Button variant="ghost" size="sm" onClick={() => onEdit(plan)}>
                   <Edit className="h-4 w-4" />
