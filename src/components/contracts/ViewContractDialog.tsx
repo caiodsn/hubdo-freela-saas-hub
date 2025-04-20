@@ -2,9 +2,12 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
-import { FileText } from 'lucide-react';
+import { FileText, Loader2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { useState } from 'react';
+import { useToast } from '@/hooks/use-toast';
+import html2pdf from 'html2pdf.js';
 
 // Define the contract interface to match database structure
 interface DBContract {
@@ -34,6 +37,9 @@ interface ViewContractDialogProps {
 }
 
 export function ViewContractDialog({ contract, open, onClose }: ViewContractDialogProps) {
+  const [isExporting, setIsExporting] = useState(false);
+  const { toast } = useToast();
+
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('pt-BR', {
       style: 'currency',
@@ -41,17 +47,75 @@ export function ViewContractDialog({ contract, open, onClose }: ViewContractDial
     }).format(value);
   };
 
-  const handleExportPdf = () => {
-    // PDF export functionality would be implemented here
-    console.log("Export to PDF:", contract);
-    alert("Exportação para PDF será implementada em breve!");
+  const processContractContent = (content: string) => {
+    if (!content) return '';
+
+    // Apply markdown-style formatting to HTML
+    let htmlContent = content
+      .replace(/^# (.*$)/gm, '<h1>$1</h1>')
+      .replace(/^## (.*$)/gm, '<h2>$1</h2>')
+      .replace(/^### (.*$)/gm, '<h3>$1</h3>')
+      .replace(/^#### (.*$)/gm, '<h4>$1</h4>')
+      .replace(/^##### (.*$)/gm, '<h5>$1</h5>')
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*(.*?)\*/g, '<em>$1</em>')
+      .replace(/_(.*?)_/g, '<u>$1</u>')
+      .replace(/~~(.*?)~~/g, '<s>$1</s>');
+    
+    // Break into paragraphs
+    htmlContent = htmlContent.split('\n\n').map(paragraph => 
+      paragraph ? `<p class="mb-4">${paragraph}</p>` : ''
+    ).join('');
+    
+    return htmlContent;
+  };
+
+  const handleExportPdf = async () => {
+    try {
+      setIsExporting(true);
+      
+      // Create element to export
+      const element = document.createElement('div');
+      element.innerHTML = `
+        <div style="padding: 40px; font-family: Arial, sans-serif;">
+          <h1 style="text-align: center; margin-bottom: 20px;">${contract.title || 'Contrato'}</h1>
+          <div>${processContractContent(contract.content)}</div>
+        </div>
+      `;
+      
+      // PDF options
+      const options = {
+        margin: 10,
+        filename: `${contract.title || 'contrato'}_${format(new Date(), 'dd-MM-yyyy')}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+
+      // Generate and download PDF
+      const pdfResult = await html2pdf().from(element).set(options).save();
+      
+      toast({
+        title: "PDF gerado com sucesso",
+        description: "O contrato foi exportado para PDF.",
+      });
+    } catch (error) {
+      console.error('Erro ao exportar PDF:', error);
+      toast({
+        title: "Erro na exportação",
+        description: "Não foi possível exportar o PDF. Tente novamente.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsExporting(false);
+    }
   };
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[800px] max-h-[90vh] overflow-hidden">
         <DialogHeader>
-          <DialogTitle>{contract.title}</DialogTitle>
+          <DialogTitle>{contract.title || 'Contrato'}</DialogTitle>
         </DialogHeader>
         
         <div className="flex flex-col space-y-4">
@@ -84,14 +148,27 @@ export function ViewContractDialog({ contract, open, onClose }: ViewContractDial
           <div className="border-t pt-4">
             <h3 className="font-medium mb-2">Conteúdo do Contrato:</h3>
             <ScrollArea className="h-[400px] border rounded-md p-4">
-              <div className="prose max-w-none" dangerouslySetInnerHTML={{ __html: contract.content }} />
+              <div className="prose max-w-none" dangerouslySetInnerHTML={{ __html: processContractContent(contract.content) }} />
             </ScrollArea>
           </div>
           
           <div className="flex justify-end">
-            <Button variant="outline" onClick={handleExportPdf}>
-              <FileText className="mr-2 h-4 w-4" />
-              Exportar PDF
+            <Button 
+              variant="outline" 
+              onClick={handleExportPdf}
+              disabled={isExporting}
+            >
+              {isExporting ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Exportando...
+                </>
+              ) : (
+                <>
+                  <FileText className="mr-2 h-4 w-4" />
+                  Exportar PDF
+                </>
+              )}
             </Button>
           </div>
         </div>

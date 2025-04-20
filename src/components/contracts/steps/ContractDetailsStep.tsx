@@ -46,53 +46,69 @@ export function ContractDetailsStep({ formData, updateFormData, contractType }: 
       { key: '{{date.today}}', label: 'Data Atual', group: 'Data' },
       { key: '{{contract.value}}', label: 'Valor do Contrato', group: 'Contrato' },
       { key: '{{contract.start_date}}', label: 'Data de Início', group: 'Contrato' },
-      { key: '{{contract.end_date}}', label: 'Data de Término', group: 'Contrato' }
+      { key: '{{contract.end_date}}', label: 'Data de Término', group: 'Contrato' },
+      { key: '{{payment_terms}}', label: 'Condições de Pagamento', group: 'Contrato' }
     ];
+  };
+
+  const getFieldValue = (fieldKey: string, data: any): string => {
+    switch (fieldKey) {
+      // Client fields
+      case '{{client.name}}': return data.client?.name || '';
+      case '{{client.email}}': return data.client?.email || '';
+      case '{{client.phone}}': return data.client?.phone || '';
+      case '{{client.address}}': return data.client?.address || '';
+      case '{{client.company}}': return data.client?.company_name || '';
+      case '{{client.document}}': return data.client?.cpf || data.client?.cnpj || '';
+      
+      // Service fields
+      case '{{service.name}}': return data.service?.name || '';
+      case '{{service.description}}': return data.service?.description || '';
+      case '{{service.price}}': 
+        return data.service?.price 
+          ? `R$ ${Number(data.service.price).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+          : '';
+      case '{{service.duration}}': return data.service?.duration || '';
+      
+      // Business fields
+      case '{{business.name}}': return data.businessProfile?.company_name || '';
+      case '{{business.email}}': return data.businessProfile?.email || '';
+      case '{{business.phone}}': return data.businessProfile?.phone || '';
+      case '{{business.address}}': 
+        return data.businessProfile ? 
+          `${data.businessProfile.street || ''}, ${data.businessProfile.number || ''}` : '';
+      case '{{business.document}}': return data.businessProfile?.cnpj || data.businessProfile?.cpf || '';
+      
+      // Date fields
+      case '{{date.today}}': return new Date().toLocaleDateString('pt-BR');
+      
+      // Contract fields
+      case '{{contract.value}}': 
+        return `R$ ${Number(data.value || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      case '{{contract.start_date}}': 
+        return data.start_date ? new Date(data.start_date).toLocaleDateString('pt-BR') : '';
+      case '{{contract.end_date}}': 
+        return data.end_date ? new Date(data.end_date).toLocaleDateString('pt-BR') : '';
+      case '{{payment_terms}}': return data.payment_terms || '';
+      default: return '';
+    }
   };
 
   const replaceFields = (text: string, data: any) => {
     if (!text) return '';
 
-    const fieldReplacementMap = {
-      '{{client.name}}': data.selectedClient?.name || data.client?.name || '',
-      '{{client.email}}': data.selectedClient?.email || data.client?.email || '',
-      '{{client.phone}}': data.selectedClient?.phone || data.client?.phone || '',
-      '{{client.address}}': data.selectedClient?.address || data.client?.address || '',
-      '{{client.company}}': data.selectedClient?.company_name || data.client?.company_name || '',
-      '{{client.document}}': data.selectedClient?.cpf || data.selectedClient?.cnpj || 
-                              data.client?.cpf || data.client?.cnpj || '',
-      
-      '{{service.name}}': data.selectedService?.name || data.service?.name || '',
-      '{{service.description}}': data.selectedService?.description || data.service?.description || '',
-      '{{service.price}}': data.selectedService?.price ? 
-        `R$ ${data.selectedService.price.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` :
-        data.service?.price ? 
-        `R$ ${data.service.price.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '',
-      
-      '{{business.name}}': data.businessProfile?.company_name || '',
-      '{{business.email}}': data.businessProfile?.email || '',
-      '{{business.phone}}': data.businessProfile?.phone || '',
-      '{{business.address}}': data.businessProfile ? `${data.businessProfile.street}, ${data.businessProfile.number}` : '',
-      '{{business.document}}': data.businessProfile?.cnpj || '',
-      
-      '{{date.today}}': new Date().toLocaleDateString('pt-BR'),
-      '{{contract.value}}': `R$ ${data.value?.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) || '0,00'}`,
-      '{{contract.start_date}}': data.start_date ? new Date(data.start_date).toLocaleDateString('pt-BR') : '',
-      '{{contract.end_date}}': data.end_date ? new Date(data.end_date).toLocaleDateString('pt-BR') : '',
-      '{{payment_terms}}': data.payment_terms || ''
-    };
-
-    return Object.entries(fieldReplacementMap).reduce((acc, [key, value]) => {
-      return acc.replace(new RegExp(key, 'g'), value || '');
-    }, text);
+    const regex = /({{[^{}]+}})/g;
+    return text.replace(regex, (match) => {
+      return getFieldValue(match, data) || match;
+    });
   };
 
   const processTextForPreview = (text: string) => {
     if (!text) return '';
     
-    let processedText = replaceFields(text, formData);
-
-    let htmlContent = processedText
+    // Instead of replacing dynamic fields, we'll wrap them with highlighted spans
+    const regex = /({{[^{}]+}})/g;
+    let htmlContent = text
       .replace(/^# (.*$)/gm, '<h1>$1</h1>')
       .replace(/^## (.*$)/gm, '<h2>$1</h2>')
       .replace(/^### (.*$)/gm, '<h3>$1</h3>')
@@ -103,6 +119,18 @@ export function ContractDetailsStep({ formData, updateFormData, contractType }: 
       .replace(/_(.*?)_/g, '<u>$1</u>')
       .replace(/~~(.*?)~~/g, '<s>$1</s>');
     
+    // Replace dynamic fields with highlighted spans
+    htmlContent = htmlContent.replace(regex, (match) => {
+      const value = getFieldValue(match, formData);
+      // If we have a value for this field, show the value with a special background
+      if (value) {
+        return `<span class="bg-blue-100 bg-opacity-50 px-1 rounded" title="${match}">${value}</span>`;
+      } 
+      // If no value, just show the field tag itself with styling
+      return `<span class="bg-red-100 bg-opacity-50 px-1 rounded">${match}</span>`;
+    });
+    
+    // Break into paragraphs
     htmlContent = htmlContent.split('\n\n').map(paragraph => 
       paragraph ? `<p class="mb-4">${paragraph}</p>` : ''
     ).join('');
@@ -456,16 +484,7 @@ CONTRATADO`;
                 <div className="prose max-w-none">
                   <div 
                     dangerouslySetInnerHTML={{ 
-                      __html: processTextForPreview(
-                        replaceFields(editorContent, {
-                          selectedClient: formData.client || {},
-                          businessProfile: formData.businessProfile || {},
-                          selectedService: formData.service || {},
-                          value: formData.value,
-                          start_date: formData.start_date,
-                          end_date: formData.end_date
-                        })
-                      ) 
+                      __html: processTextForPreview(editorContent) 
                     }} 
                   />
                 </div>
