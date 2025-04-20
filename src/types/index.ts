@@ -18,7 +18,7 @@ export interface Project {
   title: string;
   description?: string;
   status: string;
-  startDate: string;
+  startDate?: string;
   endDate?: string;
   clientId?: string;
   userId?: string;
@@ -35,7 +35,7 @@ export interface ProjectTask {
   id?: string;
   project_id?: string;
   projectId?: string;
-  title: string;
+  title?: string;
   name?: string;
   description?: string;
   status?: string;

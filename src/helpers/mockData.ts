@@ -66,7 +66,9 @@ export const mockServices: Service[] = [
     name: "Design de Logo",
     description: "Criação de logomarca profissional",
     price: 1500,
+    user_id: "1",
     userId: "1",
+    created_at: "2023-01-05T10:00:00Z",
     createdAt: "2023-01-05T10:00:00Z",
     type: "one_time"
   },
@@ -75,7 +77,9 @@ export const mockServices: Service[] = [
     name: "Website Institucional",
     description: "Desenvolvimento de website responsivo",
     price: 5000,
+    user_id: "1",
     userId: "1",
+    created_at: "2023-01-10T10:00:00Z",
     createdAt: "2023-01-10T10:00:00Z",
     type: "one_time"
   },
@@ -84,7 +88,9 @@ export const mockServices: Service[] = [
     name: "Gestão de Redes Sociais",
     description: "Criação de conteúdo e gerenciamento (mensal)",
     price: 2000,
+    user_id: "1",
     userId: "1",
+    created_at: "2023-02-01T10:00:00Z",
     createdAt: "2023-02-01T10:00:00Z",
     type: "recurring",
     recurrence: "monthly"
@@ -97,34 +103,49 @@ export const mockProjects: Project[] = [
     id: "1",
     title: "Campanha Redes Sociais Q3",
     clientId: "1",
+    client_id: "1",
     userId: "1",
+    user_id: "1",
     startDate: "2023-05-01T10:00:00Z",
+    start_date: "2023-05-01T10:00:00Z",
     endDate: "2023-06-30T10:00:00Z",
+    end_date: "2023-06-30T10:00:00Z",
     status: "in_progress",
     description: "Campanha para lançamento de produto X",
     createdAt: "2023-04-20T10:00:00Z",
+    created_at: "2023-04-20T10:00:00Z",
   },
   {
     id: "2",
     title: "Website Institucional",
     clientId: "2",
+    client_id: "2",
     userId: "1",
+    user_id: "1",
     startDate: "2023-06-01T10:00:00Z",
+    start_date: "2023-06-01T10:00:00Z",
     endDate: "2023-07-15T10:00:00Z",
+    end_date: "2023-07-15T10:00:00Z",
     status: "in_progress",
     description: "Redesign completo do website",
     createdAt: "2023-05-15T10:00:00Z",
+    created_at: "2023-05-15T10:00:00Z",
   },
   {
     id: "3",
     title: "Identidade Visual",
     clientId: "3",
+    client_id: "3",
     userId: "1",
+    user_id: "1",
     startDate: "2023-05-20T10:00:00Z",
+    start_date: "2023-05-20T10:00:00Z",
     endDate: "2023-06-10T10:00:00Z",
+    end_date: "2023-06-10T10:00:00Z",
     status: "pending",
     description: "Logo, cartões e papelaria",
     createdAt: "2023-05-10T10:00:00Z",
+    created_at: "2023-05-10T10:00:00Z",
   },
 ];
 
@@ -203,7 +224,7 @@ export const mockProposals: Proposal[] = [
     requires_password: false,
     payment_terms: "à vista",
     viewed_by_client: true,
-    viewed_at: "2023-05-16T10:00:00Z",
+    // Removing viewed_at as it's not in the Proposal type
     enable_accept_button: true,
     url_token: "def456",
     items: [
@@ -276,7 +297,7 @@ export const mockFinancialRecords: FinancialRecord[] = [
   },
   {
     id: "5",
-    type: "income",  // Changed from "tax" to "income" as per TypeScript error
+    type: "income",
     amount: 220,
     description: "Imposto de Serviço",
     date: "2023-05-15T10:00:00Z",
@@ -290,11 +311,13 @@ export const mockFinancialRecords: FinancialRecord[] = [
 
 // Mock Dashboard Stats
 export const mockDashboardStats: DashboardStats = {
+  total_revenue: 5280,
+  total_expenses: 1420,
+  active_projects: 2,
+  pending_proposals: 1,
   totalIncome: 5280,
   totalExpenses: 1420,
   activeClients: 3,
-  pendingProposals: 1,
-  activeProjects: 2,
   totalClients: 3,
   monthlyRecords: [
     {
@@ -367,8 +390,11 @@ export const createService = (data: Partial<Service>): Service => {
     name: data.name || "",
     description: data.description || "",
     price: data.price || 0,
+    user_id: "1",
     userId: "1",
+    created_at: new Date().toISOString(),
     createdAt: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
     type: data.type || "one_time",
     hourly_rate: data.hourly_rate,
     duration: data.duration,
@@ -384,12 +410,17 @@ export const createProject = (data: Partial<Project>): Project => {
     id: generateId(),
     title: data.title || "",
     clientId: data.clientId || "",
+    client_id: data.clientId || data.client_id || "",
     userId: "1",
+    user_id: "1",
     startDate: data.startDate || new Date().toISOString(),
+    start_date: data.startDate || data.start_date || new Date().toISOString(),
     endDate: data.endDate,
+    end_date: data.endDate || data.end_date,
     status: data.status || "pending",
     description: data.description || "",
     createdAt: new Date().toISOString(),
+    created_at: new Date().toISOString(),
   };
 
   return newProject;
@@ -406,7 +437,7 @@ export const createFinancialRecord = (data: Partial<FinancialRecord>): Financial
     user_id: "1",
     client_id: data.client_id,
     project_id: data.project_id,
-    is_recurring: false,
+    is_recurring: data.is_recurring || false,
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
   };
