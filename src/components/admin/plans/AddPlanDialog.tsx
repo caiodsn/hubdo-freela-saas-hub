@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -88,6 +89,7 @@ export default function AddPlanDialog({
         });
 
       if (error) throw error;
+      
       onPlanAdded();
       form.reset();
       setCurrentStep("basic");
@@ -98,6 +100,13 @@ export default function AddPlanDialog({
       toast.error("Falha ao adicionar plano");
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleFormSubmit = (e: React.FormEvent) => {
+    // Prevent form submission on intermediate steps
+    if (currentStep !== "features") {
+      e.preventDefault();
     }
   };
 
@@ -129,12 +138,6 @@ export default function AddPlanDialog({
     if (currentStep === "features") setCurrentStep("price");
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    if (currentStep !== "features") {
-      e.preventDefault();
-    }
-  };
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[600px] h-[80vh] flex flex-col">
@@ -149,7 +152,7 @@ export default function AddPlanDialog({
           <form 
             onSubmit={form.handleSubmit(onSubmit)} 
             className="flex-1 flex flex-col"
-            onSubmit={handleSubmit}
+            onSubmit={handleFormSubmit}
           >
             <Tabs value={currentStep} className="flex-1 flex flex-col" onValueChange={setCurrentStep}>
               <TabsList className="grid w-full grid-cols-3">
@@ -202,3 +205,4 @@ export default function AddPlanDialog({
     </Dialog>
   );
 }
+
