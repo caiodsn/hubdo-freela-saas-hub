@@ -5,9 +5,11 @@ import { Button } from '@/components/ui/button';
 import { FileText, Loader2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import html2pdf from 'html2pdf.js';
+import { supabase } from '@/integrations/supabase/client';
+import { useQuery } from '@tanstack/react-query';
 
 // Define the contract interface to match database structure
 interface DBContract {
@@ -28,30 +30,6 @@ interface DBContract {
   updated_at: string;
   type: 'custom' | 'template';
   template_id?: string;
-  client?: {
-    name: string;
-    email: string;
-    phone: string;
-    address: string;
-    company_name?: string;
-    cpf?: string;
-    cnpj?: string;
-  };
-  service?: {
-    name: string;
-    description: string;
-    price: number;
-    duration: string;
-  };
-  businessProfile?: {
-    company_name: string;
-    email: string;
-    phone: string;
-    street: string;
-    number: string;
-    cnpj?: string;
-    cpf?: string;
-  };
 }
 
 interface ViewContractDialogProps {
@@ -64,6 +42,69 @@ export function ViewContractDialog({ contract, open, onClose }: ViewContractDial
   const [isExporting, setIsExporting] = useState(false);
   const { toast } = useToast();
 
+  // Fetch client data
+  const { data: clientData } = useQuery({
+    queryKey: ['client-view', contract.client_id],
+    queryFn: async () => {
+      if (!contract.client_id) return null;
+      
+      const { data, error } = await supabase
+        .from('clients')
+        .select('*')
+        .eq('id', contract.client_id)
+        .single();
+        
+      if (error) {
+        console.error('Error fetching client data:', error);
+        return null;
+      }
+      return data;
+    },
+    enabled: !!contract.client_id
+  });
+
+  // Fetch service data
+  const { data: serviceData } = useQuery({
+    queryKey: ['service-view', contract.service_id],
+    queryFn: async () => {
+      if (!contract.service_id) return null;
+      
+      const { data, error } = await supabase
+        .from('services')
+        .select('*')
+        .eq('id', contract.service_id)
+        .single();
+        
+      if (error) {
+        console.error('Error fetching service data:', error);
+        return null;
+      }
+      return data;
+    },
+    enabled: !!contract.service_id
+  });
+
+  // Fetch business profile data
+  const { data: businessProfileData } = useQuery({
+    queryKey: ['business-profile-view'],
+    queryFn: async () => {
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (!sessionData?.session?.user?.id) return null;
+      
+      const { data, error } = await supabase
+        .from('business_profiles')
+        .select('*')
+        .eq('user_id', sessionData.session.user.id)
+        .maybeSingle();
+        
+      if (error) {
+        console.error('Error fetching business profile data:', error);
+        return null;
+      }
+      return data;
+    }
+  });
+
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('pt-BR', {
       style: 'currency',
@@ -71,95 +112,102 @@ export function ViewContractDialog({ contract, open, onClose }: ViewContractDial
     }).format(value);
   };
 
-  const getFieldValue = (fieldKey: string, data: DBContract): string => {
+  const getFieldValue = (fieldKey: string): string => {
     // Check for both camel case and Portuguese versions of keys
-    switch (fieldKey) {
-      // Client fields - handle both English and Portuguese versions
-      case '{{client.name}}': 
-      case '{{cliente.name}}': 
-        return data.client?.name || '';
-      case '{{client.email}}': 
-      case '{{cliente.email}}': 
-        return data.client?.email || '';
-      case '{{client.phone}}': 
-      case '{{cliente.phone}}':
-      case '{{cliente.telefone}}':  
-        return data.client?.phone || '';
-      case '{{client.address}}': 
-      case '{{cliente.address}}':
-      case '{{cliente.endereco}}': 
-        return data.client?.address || '';
-      case '{{client.company}}': 
-      case '{{cliente.company}}':
-      case '{{cliente.empresa}}': 
-        return data.client?.company_name || '';
-      case '{{client.document}}': 
-      case '{{cliente.document}}':
-      case '{{cliente.documento}}': 
-        return data.client?.cpf || data.client?.cnpj || '';
-      
-      // Service fields - handle both English and Portuguese versions
-      case '{{service.name}}':
-      case '{{servico.name}}':
-      case '{{servico.nome}}': 
-        return data.service?.name || '';
-      case '{{service.description}}': 
-      case '{{servico.description}}':
-      case '{{servico.descricao}}': 
-        return data.service?.description || '';
-      case '{{service.price}}': 
-      case '{{servico.price}}':
-      case '{{servico.preco}}': 
-        return data.service?.price 
-          ? `R$ ${Number(data.service.price).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-          : '';
-      case '{{service.duration}}': 
-      case '{{servico.duration}}':
-      case '{{servico.duracao}}': 
-        return data.service?.duration || '';
-      
-      // Business fields - handle both English and Portuguese versions
-      case '{{business.name}}': 
-      case '{{empresa.name}}':
-      case '{{empresa.nome}}': 
-        return data.businessProfile?.company_name || '';
-      case '{{business.email}}': 
-      case '{{empresa.email}}': 
-        return data.businessProfile?.email || '';
-      case '{{business.phone}}': 
-      case '{{empresa.phone}}':
-      case '{{empresa.telefone}}': 
-        return data.businessProfile?.phone || '';
-      case '{{business.address}}': 
-      case '{{empresa.address}}':
-      case '{{empresa.endereco}}': 
-        return data.businessProfile ? 
-          `${data.businessProfile.street || ''}, ${data.businessProfile.number || ''}` : '';
-      case '{{business.document}}': 
-      case '{{empresa.document}}':
-      case '{{empresa.documento}}': 
-        return data.businessProfile?.cnpj || data.businessProfile?.cpf || '';
-      
-      // Date fields
-      case '{{date.today}}':
-      case '{{data.hoje}}': 
-        return new Date().toLocaleDateString('pt-BR');
-      
-      // Contract fields
-      case '{{contract.value}}':
-      case '{{contrato.valor}}': 
-        return formatCurrency(data.value || 0);
-      case '{{contract.start_date}}':
-      case '{{contrato.data_inicio}}': 
-        return data.start_date ? format(new Date(data.start_date), 'dd/MM/yyyy', { locale: ptBR }) : '';
-      case '{{contract.end_date}}':
-      case '{{contrato.data_fim}}': 
-        return data.end_date ? format(new Date(data.end_date), 'dd/MM/yyyy', { locale: ptBR }) : '';
-      case '{{payment_terms}}':
-      case '{{termos_pagamento}}': 
-        return data.payment_terms || '';
-      default: return fieldKey; // Return the field key when no match is found
+    
+    // Client fields - handle both English and Portuguese versions
+    if (fieldKey.includes('client.name') || fieldKey.includes('cliente.name') || fieldKey.includes('cliente.nome')) {
+      if (clientData?.type === 'individual') {
+        return `${clientData?.first_name || ''} ${clientData?.last_name || ''}`.trim();
+      } else {
+        return clientData?.trading_name || clientData?.company_name || '';
+      }
     }
+    
+    if (fieldKey.includes('client.email') || fieldKey.includes('cliente.email')) {
+      return clientData?.email || '';
+    }
+    
+    if (fieldKey.includes('client.phone') || fieldKey.includes('cliente.phone') || fieldKey.includes('cliente.telefone')) {
+      return clientData?.phone || '';
+    }
+    
+    if (fieldKey.includes('client.address') || fieldKey.includes('cliente.address') || fieldKey.includes('cliente.endereco')) {
+      return clientData?.address || '';
+    }
+    
+    if (fieldKey.includes('client.company') || fieldKey.includes('cliente.company') || fieldKey.includes('cliente.empresa')) {
+      return clientData?.company_name || '';
+    }
+    
+    if (fieldKey.includes('client.document') || fieldKey.includes('cliente.document') || fieldKey.includes('cliente.documento')) {
+      return clientData?.cpf || clientData?.cnpj || '';
+    }
+    
+    // Service fields - handle both English and Portuguese versions
+    if (fieldKey.includes('service.name') || fieldKey.includes('servico.name') || fieldKey.includes('servico.nome')) {
+      return serviceData?.name || '';
+    }
+    
+    if (fieldKey.includes('service.description') || fieldKey.includes('servico.description') || fieldKey.includes('servico.descricao')) {
+      return serviceData?.description || '';
+    }
+    
+    if (fieldKey.includes('service.price') || fieldKey.includes('servico.price') || fieldKey.includes('servico.preco')) {
+      return serviceData?.price 
+        ? `R$ ${Number(serviceData.price).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+        : '';
+    }
+    
+    if (fieldKey.includes('service.duration') || fieldKey.includes('servico.duration') || fieldKey.includes('servico.duracao')) {
+      return serviceData?.duration || '';
+    }
+    
+    // Business fields - handle both English and Portuguese versions
+    if (fieldKey.includes('business.name') || fieldKey.includes('empresa.name') || fieldKey.includes('empresa.nome')) {
+      return businessProfileData?.company_name || '';
+    }
+    
+    if (fieldKey.includes('business.email') || fieldKey.includes('empresa.email')) {
+      return businessProfileData?.email || '';
+    }
+    
+    if (fieldKey.includes('business.phone') || fieldKey.includes('empresa.phone') || fieldKey.includes('empresa.telefone')) {
+      return businessProfileData?.phone || '';
+    }
+    
+    if (fieldKey.includes('business.address') || fieldKey.includes('empresa.address') || fieldKey.includes('empresa.endereco')) {
+      return businessProfileData ? 
+        `${businessProfileData.street || ''}, ${businessProfileData.number || ''}` : '';
+    }
+    
+    if (fieldKey.includes('business.document') || fieldKey.includes('empresa.document') || fieldKey.includes('empresa.documento')) {
+      return businessProfileData?.cnpj || businessProfileData?.cpf || '';
+    }
+    
+    // Date fields
+    if (fieldKey.includes('date.today') || fieldKey.includes('data.hoje')) {
+      return new Date().toLocaleDateString('pt-BR');
+    }
+    
+    // Contract fields
+    if (fieldKey.includes('contract.value') || fieldKey.includes('contrato.valor')) {
+      return formatCurrency(contract.value || 0);
+    }
+    
+    if (fieldKey.includes('contract.start_date') || fieldKey.includes('contrato.data_inicio')) {
+      return contract.start_date ? format(new Date(contract.start_date), 'dd/MM/yyyy', { locale: ptBR }) : '';
+    }
+    
+    if (fieldKey.includes('contract.end_date') || fieldKey.includes('contrato.data_fim')) {
+      return contract.end_date ? format(new Date(contract.end_date), 'dd/MM/yyyy', { locale: ptBR }) : '';
+    }
+    
+    if (fieldKey.includes('payment_terms') || fieldKey.includes('termos_pagamento')) {
+      return contract.payment_terms || '';
+    }
+    
+    return fieldKey; // Return the field key when no match is found
   };
 
   const processContractContent = (content: string) => {
@@ -185,7 +233,7 @@ export function ViewContractDialog({ contract, open, onClose }: ViewContractDial
     // Replace dynamic fields with their values, highlighted with styling
     const regex = /({{[^{}]+}})/g;
     htmlContent = htmlContent.replace(regex, (match) => {
-      const value = getFieldValue(match, contract);
+      const value = getFieldValue(match);
       return `<span class="bg-blue-100 bg-opacity-50 px-1 rounded" title="${match}">${value}</span>`;
     });
     
