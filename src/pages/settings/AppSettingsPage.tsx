@@ -27,18 +27,22 @@ export default function AppSettingsPage() {
   }, []);
 
   const fetchSettings = async () => {
-    const { data, error } = await supabase
-      .from('app_settings')
-      .select('*')
-      .single();
+    try {
+      const { data, error } = await supabase
+        .from('app_settings')
+        .select('*')
+        .single();
 
-    if (error) {
-      console.error('Error fetching settings:', error);
-      return;
-    }
+      if (error) {
+        console.error('Error fetching settings:', error);
+        return;
+      }
 
-    if (data) {
-      setSettings(data as AppSettings);
+      if (data) {
+        setSettings(data as AppSettings);
+      }
+    } catch (error) {
+      console.error('Error in fetchSettings:', error);
     }
   };
 
@@ -81,18 +85,39 @@ export default function AppSettingsPage() {
         if (uploadedLogoUrl) logoUrl = uploadedLogoUrl;
       }
 
-      const { error } = await supabase
+      // Buscar as configurações atuais para verificar se já existe um registro
+      const { data } = await supabase
         .from('app_settings')
-        .update({
-          login_title: settings.login_title,
-          login_subtitle: settings.login_subtitle,
-          primary_color: settings.primary_color,
-          secondary_color: settings.secondary_color,
-          logo_url: logoUrl
-        })
-        .eq('id', settings.id);
+        .select('id')
+        .limit(1);
+      
+      let result;
+      if (data && data.length > 0) {
+        // Atualizar o registro existente
+        result = await supabase
+          .from('app_settings')
+          .update({
+            login_title: settings.login_title,
+            login_subtitle: settings.login_subtitle,
+            primary_color: settings.primary_color,
+            secondary_color: settings.secondary_color,
+            logo_url: logoUrl
+          })
+          .eq('id', data[0].id);
+      } else {
+        // Criar um novo registro se não existir
+        result = await supabase
+          .from('app_settings')
+          .insert({
+            login_title: settings.login_title,
+            login_subtitle: settings.login_subtitle,
+            primary_color: settings.primary_color,
+            secondary_color: settings.secondary_color,
+            logo_url: logoUrl
+          });
+      }
 
-      if (error) throw error;
+      if (result.error) throw result.error;
 
       toast({
         title: "Configurações atualizadas",

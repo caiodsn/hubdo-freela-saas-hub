@@ -1,3 +1,4 @@
+
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -10,6 +11,7 @@ import Welcome from "./pages/auth/Welcome";
 import Dashboard from "./pages/Dashboard";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import PlansPage from "./pages/admin/PlansPage";
+import ContractTemplatesPage from "./pages/admin/ContractTemplatesPage";
 import ClientsPage from "./pages/clients/ClientsPage";
 import ServicesPage from "./pages/services/ServicesPage";
 import ProposalsPage from "./pages/proposals/ProposalsPage";
@@ -69,6 +71,7 @@ const AppRoutes = () => {
         <Route path="/admin/users" element={<UsersManagementPage />} />
         <Route path="/admin/plans" element={<PlansPage />} />
         <Route path="/admin/settings" element={<AppSettingsPage />} />
+        <Route path="/admin/contract-templates" element={<ContractTemplatesPage />} />
       </Route>
 
       {/* Catch-all Route */}

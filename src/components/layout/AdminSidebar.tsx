@@ -1,4 +1,5 @@
-import { BarChart3, Users, Settings, CreditCard, LogOut, Menu } from "lucide-react";
+
+import { BarChart3, Users, Settings, CreditCard, LogOut, Menu, FileText } from "lucide-react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useState } from "react";
@@ -19,6 +20,11 @@ const navItems = [
     name: "Planos", 
     path: "/admin/plans", 
     icon: CreditCard 
+  },
+  { 
+    name: "Modelos de Contrato", 
+    path: "/admin/contract-templates", 
+    icon: FileText 
   },
   { 
     name: "Configurações", 
