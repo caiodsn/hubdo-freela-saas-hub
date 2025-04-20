@@ -52,44 +52,86 @@ export function ContractDetailsStep({ formData, updateFormData, contractType }: 
 
   const getFieldValue = (fieldKey: string, data: any): string => {
     switch (fieldKey) {
-      // Client fields
-      case '{{client.name}}': return data.client?.name || 'Nome do Cliente';
-      case '{{client.email}}': return data.client?.email || 'Email do Cliente';
-      case '{{client.phone}}': return data.client?.phone || 'Telefone do Cliente';
-      case '{{client.address}}': return data.client?.address || 'Endereço do Cliente';
-      case '{{client.company}}': return data.client?.company_name || 'Empresa do Cliente';
-      case '{{client.document}}': return data.client?.cpf || data.client?.cnpj || 'Documento do Cliente';
+      case '{{client.name}}': 
+      case '{{cliente.name}}': 
+        return data.client?.name || '';
+      case '{{client.email}}': 
+      case '{{cliente.email}}': 
+        return data.client?.email || '';
+      case '{{client.phone}}': 
+      case '{{cliente.phone}}':
+      case '{{cliente.telefone}}':  
+        return data.client?.phone || '';
+      case '{{client.address}}': 
+      case '{{cliente.address}}':
+      case '{{cliente.endereco}}': 
+        return data.client?.address || '';
+      case '{{client.company}}': 
+      case '{{cliente.company}}':
+      case '{{cliente.empresa}}': 
+        return data.client?.company_name || '';
+      case '{{client.document}}': 
+      case '{{cliente.document}}':
+      case '{{cliente.documento}}': 
+        return data.client?.cpf || data.client?.cnpj || '';
       
-      // Service fields
-      case '{{service.name}}': return data.service?.name || 'Nome do Serviço';
-      case '{{service.description}}': return data.service?.description || 'Descrição do Serviço';
+      case '{{service.name}}':
+      case '{{servico.name}}':
+      case '{{servico.nome}}': 
+        return data.service?.name || '';
+      case '{{service.description}}': 
+      case '{{servico.description}}':
+      case '{{servico.descricao}}': 
+        return data.service?.description || '';
       case '{{service.price}}': 
+      case '{{servico.price}}':
+      case '{{servico.preco}}': 
         return data.service?.price 
           ? `R$ ${Number(data.service.price).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-          : 'Preço do Serviço';
-      case '{{service.duration}}': return data.service?.duration || 'Duração do Serviço';
+          : '';
+      case '{{service.duration}}': 
+      case '{{servico.duration}}':
+      case '{{servico.duracao}}': 
+        return data.service?.duration || '';
       
-      // Business fields
-      case '{{business.name}}': return data.businessProfile?.company_name || 'Nome do Negócio';
-      case '{{business.email}}': return data.businessProfile?.email || 'Email do Negócio';
-      case '{{business.phone}}': return data.businessProfile?.phone || 'Telefone do Negócio';
+      case '{{business.name}}': 
+      case '{{empresa.name}}':
+      case '{{empresa.nome}}': 
+        return data.businessProfile?.company_name || '';
+      case '{{business.email}}': 
+      case '{{empresa.email}}': 
+        return data.businessProfile?.email || '';
+      case '{{business.phone}}': 
+      case '{{empresa.phone}}':
+      case '{{empresa.telefone}}': 
+        return data.businessProfile?.phone || '';
       case '{{business.address}}': 
+      case '{{empresa.address}}':
+      case '{{empresa.endereco}}': 
         return data.businessProfile ? 
-          `${data.businessProfile.street || ''}, ${data.businessProfile.number || ''}` : 'Endereço do Negócio';
-      case '{{business.document}}': return data.businessProfile?.cnpj || data.businessProfile?.cpf || 'Documento do Negócio';
+          `${data.businessProfile.street || ''}, ${data.businessProfile.number || ''}` : '';
+      case '{{business.document}}': 
+      case '{{empresa.document}}':
+      case '{{empresa.documento}}': 
+        return data.businessProfile?.cnpj || data.businessProfile?.cpf || '';
       
-      // Date fields
-      case '{{date.today}}': return new Date().toLocaleDateString('pt-BR');
+      case '{{date.today}}':
+      case '{{data.hoje}}': 
+        return new Date().toLocaleDateString('pt-BR');
       
-      // Contract fields
-      case '{{contract.value}}': 
+      case '{{contract.value}}':
+      case '{{contrato.valor}}': 
         return `R$ ${Number(data.value || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-      case '{{contract.start_date}}': 
-        return data.start_date ? new Date(data.start_date).toLocaleDateString('pt-BR') : 'Data de Início';
-      case '{{contract.end_date}}': 
-        return data.end_date ? new Date(data.end_date).toLocaleDateString('pt-BR') : 'Indeterminado';
-      case '{{payment_terms}}': return data.payment_terms || 'Condições de Pagamento';
-      default: return fieldKey; // Retorna o próprio fieldKey quando não encontrar correspondência
+      case '{{contract.start_date}}':
+      case '{{contrato.data_inicio}}': 
+        return data.start_date ? new Date(data.start_date).toLocaleDateString('pt-BR') : '';
+      case '{{contract.end_date}}':
+      case '{{contrato.data_fim}}': 
+        return data.end_date ? new Date(data.end_date).toLocaleDateString('pt-BR') : '';
+      case '{{payment_terms}}':
+      case '{{termos_pagamento}}': 
+        return data.payment_terms || '';
+      default: return fieldKey;
     }
   };
 
@@ -105,7 +147,6 @@ export function ContractDetailsStep({ formData, updateFormData, contractType }: 
   const processTextForPreview = (text: string) => {
     if (!text) return '';
     
-    // Apply markdown-style formatting first
     let htmlContent = text
       .replace(/^# (.*$)/gm, '<h1>$1</h1>')
       .replace(/^## (.*$)/gm, '<h2>$1</h2>')
@@ -117,14 +158,12 @@ export function ContractDetailsStep({ formData, updateFormData, contractType }: 
       .replace(/_(.*?)_/g, '<u>$1</u>')
       .replace(/~~(.*?)~~/g, '<s>$1</s>');
     
-    // Replace dynamic fields with their values, highlighted with styling
     const regex = /({{[^{}]+}})/g;
     htmlContent = htmlContent.replace(regex, (match) => {
       const value = getFieldValue(match, formData);
       return `<span class="bg-blue-100 bg-opacity-50 px-1 rounded" title="${match}">${value}</span>`;
     });
     
-    // Break into paragraphs
     htmlContent = htmlContent.split('\n\n').map(paragraph => 
       paragraph ? `<p class="mb-4">${paragraph}</p>` : ''
     ).join('');
