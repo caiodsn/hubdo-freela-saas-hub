@@ -110,7 +110,7 @@ export const ClientsTable: React.FC<ClientsTableProps> = ({
                     </Badge>
                   </TableCell>
                   <TableCell>
-                    <Badge variant={client.status === 'active' ? "success" : "secondary"} className="font-normal">
+                    <Badge variant={client.status === 'active' ? "secondary" : "outline"} className={`font-normal ${client.status === 'active' ? 'bg-green-100 text-green-800' : ''}`}>
                       {client.status === 'active' ? 'Ativo' : 'Pausado'}
                     </Badge>
                   </TableCell>
