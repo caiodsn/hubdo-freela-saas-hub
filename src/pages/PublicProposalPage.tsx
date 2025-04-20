@@ -87,7 +87,7 @@ export default function PublicProposalPage() {
         if (fullProposal.requires_password && !fullProposal.viewed_by_client) {
           setNeedsPassword(true);
         } else {
-          setProposal(fullProposal as Proposal);
+          setProposal(fullProposal as unknown as Proposal);
           
           // Update the proposal as viewed if not already viewed
           if (!fullProposal.viewed_by_client) {
@@ -148,7 +148,7 @@ export default function PublicProposalPage() {
         return;
       }
 
-      setProposal(data as Proposal);
+      setProposal(data as unknown as Proposal);
       setNeedsPassword(false);
       
       // Update the proposal as viewed

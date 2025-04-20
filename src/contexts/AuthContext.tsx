@@ -1,3 +1,4 @@
+
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { User } from '@/types';
@@ -53,9 +54,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
           name: userData.name,
           email: userData.email,
           role: userData.role,
-          avatar: '',
+          auth_id: authUserId,
+          created_at: userData.created_at,
+          updated_at: userData.updated_at || userData.created_at,
+          avatar: '', // Providing default values for the additional properties
           isActive: true,
-          createdAt: userData.created_at,
         };
       }
       
@@ -178,9 +181,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
         name: userData.name,
         email: userData.email,
         role: userData.role,
-        avatar: '',
-        isActive: true,
-        createdAt: userData.created_at,
+        auth_id: userData.auth_id,
+        created_at: userData.created_at,
+        updated_at: userData.updated_at,
+        avatar: '',  // Default value
+        isActive: true, // Default value
       };
 
       setSession(data.session);

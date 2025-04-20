@@ -27,7 +27,7 @@ export default function EditProposalPage() {
         .single();
 
       if (error) throw error;
-      return data as Proposal;
+      return data as unknown as Proposal;
     },
   });
 

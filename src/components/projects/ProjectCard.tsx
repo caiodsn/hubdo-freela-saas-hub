@@ -16,10 +16,10 @@ interface ProjectCardProps {
 export function ProjectCard({ project, onEdit, onDelete }: ProjectCardProps) {
   // Sample tasks for the project (would come from the backend in a real app)
   const tasks: ProjectTask[] = [
-    { id: '1', title: 'Setup inicial', completed: true },
-    { id: '2', title: 'Design de UI', completed: true },
-    { id: '3', title: 'Desenvolvimento frontend', completed: false },
-    { id: '4', title: 'Testes', completed: false }
+    { id: '1', projectId: project.id, title: 'Setup inicial', description: 'Configurar ambiente de trabalho', completed: true },
+    { id: '2', projectId: project.id, title: 'Design de UI', description: 'Criar wireframes e protótipos', completed: true },
+    { id: '3', projectId: project.id, title: 'Desenvolvimento frontend', description: 'Implementar componentes React', completed: false },
+    { id: '4', projectId: project.id, title: 'Testes', description: 'Realizar testes de usabilidade', completed: false }
   ];
   
   const completedTasks = tasks.filter(task => task.completed).length;

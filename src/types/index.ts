@@ -64,7 +64,7 @@ export interface Proposal {
   enable_accept_button: boolean;
   status: 'draft' | 'sent' | 'accepted' | 'rejected';
   total_value: number;
-  custom_attributes?: Array<{ key: string, value: string }>;
+  custom_attributes?: any;
   created_at: string;
   updated_at: string;
   url_token: string;
@@ -82,6 +82,7 @@ export interface ProposalItem {
   price: number;
   total: number;
   service_id?: string;
+  created_at?: string;
 }
 
 // Service types
@@ -108,6 +109,31 @@ export interface User {
   role: string;
   created_at: string;
   updated_at: string;
+  avatar?: string;
+  isActive?: boolean;
+}
+
+// Client type
+export interface Client {
+  id: string;
+  type: 'individual' | 'business';
+  email: string;
+  phone?: string;
+  status: 'active' | 'paused';
+  first_name?: string;
+  last_name?: string;
+  company_name?: string;
+  trading_name?: string;
+  cnpj?: string;
+  cpf?: string;
+  address?: string;
+  website?: string;
+  instagram?: string;
+  facebook?: string;
+  tiktok?: string;
+  user_id: string;
+  created_at: string;
+  updated_at: string;
 }
 
 // Other types
@@ -123,6 +149,8 @@ export interface FinancialRecord {
   recurrence_type?: string;
   created_at: string;
   updated_at: string;
+  client_id?: string;
+  project_id?: string;
 }
 
 export interface Contract {
@@ -137,6 +165,7 @@ export interface Contract {
   content: string;
   status: string;
   type: string;
+  description?: string;
 }
 
 export interface DashboardStats {
@@ -145,6 +174,7 @@ export interface DashboardStats {
   activeClients: number;
   pendingProposals: number;
   activeProjects: number;
+  totalClients?: number;
   monthlyRecords: {
     month: string;
     income: number;
@@ -158,4 +188,5 @@ export interface SubscriptionPlan {
   price: number;
   features: string[];
   is_active: boolean;
+  billingCycle?: string;
 }
