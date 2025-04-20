@@ -28,6 +28,30 @@ interface DBContract {
   updated_at: string;
   type: 'custom' | 'template';
   template_id?: string;
+  client?: {
+    name: string;
+    email: string;
+    phone: string;
+    address: string;
+    company_name?: string;
+    cpf?: string;
+    cnpj?: string;
+  };
+  service?: {
+    name: string;
+    description: string;
+    price: number;
+    duration: string;
+  };
+  businessProfile?: {
+    company_name: string;
+    email: string;
+    phone: string;
+    street: string;
+    number: string;
+    cnpj?: string;
+    cpf?: string;
+  };
 }
 
 interface ViewContractDialogProps {
@@ -45,6 +69,49 @@ export function ViewContractDialog({ contract, open, onClose }: ViewContractDial
       style: 'currency',
       currency: 'BRL'
     }).format(value);
+  };
+
+  const getFieldValue = (fieldKey: string, data: DBContract): string => {
+    switch (fieldKey) {
+      // Client fields
+      case '{{client.name}}': return data.client?.name || 'Nome do Cliente';
+      case '{{client.email}}': return data.client?.email || 'Email do Cliente';
+      case '{{client.phone}}': return data.client?.phone || 'Telefone do Cliente';
+      case '{{client.address}}': return data.client?.address || 'Endereço do Cliente';
+      case '{{client.company}}': return data.client?.company_name || 'Empresa do Cliente';
+      case '{{client.document}}': return data.client?.cpf || data.client?.cnpj || 'Documento do Cliente';
+      
+      // Service fields
+      case '{{service.name}}': return data.service?.name || 'Nome do Serviço';
+      case '{{service.description}}': return data.service?.description || 'Descrição do Serviço';
+      case '{{service.price}}': 
+        return data.service?.price 
+          ? `R$ ${Number(data.service.price).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+          : 'Preço do Serviço';
+      case '{{service.duration}}': return data.service?.duration || 'Duração do Serviço';
+      
+      // Business fields
+      case '{{business.name}}': return data.businessProfile?.company_name || 'Nome do Negócio';
+      case '{{business.email}}': return data.businessProfile?.email || 'Email do Negócio';
+      case '{{business.phone}}': return data.businessProfile?.phone || 'Telefone do Negócio';
+      case '{{business.address}}': 
+        return data.businessProfile ? 
+          `${data.businessProfile.street || ''}, ${data.businessProfile.number || ''}` : 'Endereço do Negócio';
+      case '{{business.document}}': return data.businessProfile?.cnpj || data.businessProfile?.cpf || 'Documento do Negócio';
+      
+      // Date fields
+      case '{{date.today}}': return new Date().toLocaleDateString('pt-BR');
+      
+      // Contract fields
+      case '{{contract.value}}': 
+        return formatCurrency(data.value || 0);
+      case '{{contract.start_date}}': 
+        return data.start_date ? format(new Date(data.start_date), 'dd/MM/yyyy', { locale: ptBR }) : 'Data de Início';
+      case '{{contract.end_date}}': 
+        return data.end_date ? format(new Date(data.end_date), 'dd/MM/yyyy', { locale: ptBR }) : 'Indeterminado';
+      case '{{payment_terms}}': return data.payment_terms || 'Condições de Pagamento';
+      default: return fieldKey; // Retorna o próprio fieldKey quando não encontrar correspondência
+    }
   };
 
   const processContractContent = (content: string) => {
@@ -67,9 +134,11 @@ export function ViewContractDialog({ contract, open, onClose }: ViewContractDial
       paragraph ? `<p class="mb-4">${paragraph}</p>` : ''
     ).join('');
     
-    // Process any dynamic variables that might remain in the content
-    htmlContent = htmlContent.replace(/\{\{(.*?)\}\}/g, (match) => {
-      return `<span class="bg-blue-100/50 px-1 rounded">${match}</span>`;
+    // Replace dynamic fields with their values, highlighted with styling
+    const regex = /({{[^{}]+}})/g;
+    htmlContent = htmlContent.replace(regex, (match) => {
+      const value = getFieldValue(match, contract);
+      return `<span class="bg-blue-100 bg-opacity-50 px-1 rounded" title="${match}">${value}</span>`;
     });
     
     return htmlContent;
@@ -79,7 +148,7 @@ export function ViewContractDialog({ contract, open, onClose }: ViewContractDial
     try {
       setIsExporting(true);
       
-      // Create element to export
+      // Create element to export with proper content replacement
       const element = document.createElement('div');
       element.innerHTML = `
         <div style="padding: 40px; font-family: Arial, sans-serif;">
