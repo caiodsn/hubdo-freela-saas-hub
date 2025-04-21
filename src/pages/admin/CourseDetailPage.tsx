@@ -13,7 +13,7 @@ import ModuleList from '@/components/admin/courses/content/ModuleList';
 import { Badge } from '@/components/ui/badge';
 
 // Define props interface for AddModuleDialog
-interface AddModuleDialogProps {
+export interface AddModuleDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   courseId: string;

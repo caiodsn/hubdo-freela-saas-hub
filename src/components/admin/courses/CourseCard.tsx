@@ -5,12 +5,12 @@ import { Edit, Trash2, Users, BookOpen } from 'lucide-react';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Course } from '@/types/courses';
+import { Course } from '@/types';
 import EditCourseDialog from './EditCourseDialog';
 import DeleteCourseDialog from './DeleteCourseDialog';
 import { EnrollmentsDialog } from './EnrollmentsDialog';
 
-interface CourseCardProps {
+export interface CourseCardProps {
   course: Course;
   onUpdate: () => void;
 }

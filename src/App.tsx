@@ -18,7 +18,7 @@ import ViewProposalPage from '@/pages/proposals/ViewProposalPage';
 import ProjectsPage from '@/pages/projects/ProjectsPage';
 import FinancesPage from '@/pages/finances/FinancesPage';
 import BusinessDataPage from '@/pages/business/BusinessDataPage';
-import AppSettingsPage from '@/pages/settings/AppSettingsPage';
+import AppSettingsPage from '@/pages/admin/AppSettingsPage';
 import AdminDashboard from '@/pages/admin/AdminDashboard';
 import UsersManagementPage from '@/pages/users/UsersManagementPage';
 import PlansPage from '@/pages/admin/PlansPage';
@@ -69,6 +69,7 @@ function App() {
                   <Route path="/admin/templates" element={<ContractTemplatesPage />} />
                   <Route path="/admin/courses" element={<CoursesPage />} />
                   <Route path="/admin/courses/:id" element={<CourseDetailPage />} />
+                  <Route path="/admin/settings" element={<AppSettingsPage />} />
                 </Route>
                 
                 <Route path="*" element={<NotFound />} />

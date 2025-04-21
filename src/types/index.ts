@@ -1,7 +1,7 @@
-
 export * from './business';
 export * from './clients';
 export * from './contracts';
+export * from './courses';
 
 export interface User {
   id: string;
@@ -13,45 +13,6 @@ export interface User {
   updated_at: string;
   avatar?: string;
   isActive?: boolean;
-}
-
-// Course-related types
-export interface Course {
-  id: string;
-  title: string;
-  description: string;
-  cover_image?: string;
-  status?: 'draft' | 'published' | 'archived';
-  user_id: string;
-  created_at: string;
-  updated_at: string;
-  access_type?: 'free' | 'paid' | 'locked';
-  checkout_url?: string | null;
-}
-
-export interface CourseModule {
-  id: string;
-  title: string;
-  description?: string;
-  position: number;
-  course_id: string;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface CourseLesson {
-  id: string;
-  title: string;
-  content?: string;
-  video_url?: string;
-  duration?: number;
-  position: number;
-  module_id: string;
-  created_at: string;
-  updated_at: string;
-  content_type?: 'video' | 'pdf' | 'text'; 
-  pdf_url?: string;
-  release_days?: number;
 }
 
 export interface EnrolledUser extends User {

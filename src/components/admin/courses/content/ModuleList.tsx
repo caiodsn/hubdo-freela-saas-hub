@@ -1,17 +1,17 @@
 
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { ChevronDown, ChevronUp, Edit, PlusCircle, Trash2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { CourseModule, CourseLesson } from '@/types';
-import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { AddLessonDialog } from './AddLessonDialog';
 import { EditModuleDialog } from './EditModuleDialog';
 import LessonItem from './LessonItem';
 
 // Define props interfaces for the imported components
-interface AddLessonDialogProps {
+export interface AddLessonDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   moduleId: string;
@@ -20,7 +20,7 @@ interface AddLessonDialogProps {
   position: number;
 }
 
-interface EditModuleDialogProps {
+export interface EditModuleDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   module: CourseModule;

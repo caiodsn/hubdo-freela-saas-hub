@@ -15,18 +15,23 @@ export default function CoursesPage() {
   const { data: courses = [], isLoading, refetch } = useQuery({
     queryKey: ['admin-courses'],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('courses')
-        .select('*')
-        .order('created_at', { ascending: false });
+      try {
+        const { data, error } = await supabase
+          .from('courses')
+          .select('*')
+          .order('created_at', { ascending: false });
 
-      if (error) {
-        console.error('Error fetching courses:', error);
+        if (error) {
+          console.error('Error fetching courses:', error);
+          throw error;
+        }
+        
+        console.log('Fetched courses:', data); // Debugging log
+        return data as Course[];
+      } catch (error) {
+        console.error('Exception while fetching courses:', error);
         throw error;
       }
-      
-      console.log('Fetched courses:', data); // Debugging log
-      return data as Course[];
     },
   });
 
@@ -52,7 +57,7 @@ export default function CoursesPage() {
             </Card>
           ))}
         </div>
-      ) : courses.length > 0 ? (
+      ) : courses && courses.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {courses.map((course) => (
             <CourseCard key={course.id} course={course} onUpdate={refetch} />
