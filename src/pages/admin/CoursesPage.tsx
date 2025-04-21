@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from '@/components/ui/button';
@@ -13,6 +13,7 @@ import { AddCourseDialog } from '@/components/admin/courses/AddCourseDialog';
 import { EditCourseDialog } from '@/components/admin/courses/EditCourseDialog';
 import { DeleteCourseDialog } from '@/components/admin/courses/DeleteCourseDialog';
 import { EnrollmentsDialog } from '@/components/admin/courses/EnrollmentsDialog';
+import { useAuth } from "@/contexts/AuthContext";
 
 export default function CoursesPage() {
   const [addDialogOpen, setAddDialogOpen] = useState(false);
@@ -20,21 +21,34 @@ export default function CoursesPage() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [enrollmentsDialogOpen, setEnrollmentsDialogOpen] = useState(false);
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
-  
+  const { user } = useAuth();
   const { toast } = useToast();
   
   const { data: courses, isLoading, error, refetch } = useQuery({
     queryKey: ['courses'],
     queryFn: async () => {
+      console.log("Buscando cursos com usuário:", user?.auth_id);
       const { data, error } = await supabase
         .from('courses')
         .select('*')
         .order('created_at', { ascending: false });
       
-      if (error) throw error;
+      if (error) {
+        console.error("Erro ao buscar cursos:", error);
+        throw error;
+      }
+      
+      console.log("Cursos retornados:", data);
       return data as Course[];
-    }
+    },
+    enabled: !!user
   });
+
+  useEffect(() => {
+    if (user) {
+      refetch();
+    }
+  }, [user, refetch]);
 
   const handleAddSuccess = () => {
     refetch();
@@ -59,7 +73,6 @@ export default function CoursesPage() {
     console.error("Error loading courses:", error);
   }
 
-  // Filter courses based on access type for the tabs
   const freeCourses = courses?.filter(course => course.access_type === 'free') || [];
   const lockedCourses = courses?.filter(course => course.access_type === 'locked') || [];
 

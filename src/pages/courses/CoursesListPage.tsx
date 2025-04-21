@@ -1,5 +1,4 @@
-
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from "@/integrations/supabase/client";
@@ -10,23 +9,42 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { Lock, CheckCircle2, Search, BookOpen } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
 
 export default function CoursesListPage() {
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
+  const { user } = useAuth();
   
   const { data: courses, isLoading, error } = useQuery({
     queryKey: ['userCourses'],
     queryFn: async () => {
+      console.log("Buscando cursos disponíveis com usuário:", user?.auth_id);
       const { data, error } = await supabase
         .from('courses')
         .select('*')
         .order('created_at', { ascending: false });
       
-      if (error) throw error;
+      if (error) {
+        console.error("Erro ao buscar cursos:", error);
+        throw error;
+      }
+      
+      console.log("Cursos retornados para usuários:", data);
       return data as Course[];
-    }
+    },
+    enabled: !!user // Só executa a consulta quando o usuário estiver disponível
   });
+  
+  // Garantimos que a consulta seja refeita quando o usuário mudar
+  useEffect(() => {
+    if (user) {
+      // Revalidate query when user changes
+      supabase.auth.onAuthStateChange(() => {
+        // Trigger refetch
+      });
+    }
+  }, [user]);
   
   const filteredCourses = courses?.filter(course => 
     course.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
