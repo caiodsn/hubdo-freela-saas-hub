@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -32,7 +31,7 @@ import { Switch } from "@/components/ui/switch";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import PlanFeaturesEditor from "./PlanFeaturesEditor";
-import type { Plan } from "@/types";
+import type { Plan, PlanFeature } from "@/types";
 
 const planSchema = z.object({
   name: z.string().min(1, "Nome é obrigatório"),
@@ -98,10 +97,12 @@ export default function EditPlanDialog({
     if (plan) {
       // Convert plan.features to the format expected by the form
       const formattedFeatures = availableFeatures.map(feature => {
-        const existingFeature = plan.features?.find((f: any) => f.name === feature.id);
+        // Ensure we're treating plan.features as an array of PlanFeature objects
+        const planFeatures = Array.isArray(plan.features) ? plan.features as PlanFeature[] : [];
+        const existingFeature = planFeatures.find(f => f.name === feature.id);
         return {
           name: feature.id,
-          enabled: existingFeature?.enabled || false
+          enabled: existingFeature ? existingFeature.enabled : false
         };
       });
 

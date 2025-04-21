@@ -39,13 +39,13 @@ export function ProjectTaskDialog({ isOpen, onClose, onSave, task, projectId }: 
     const updatedTask: ProjectTask = {
       id: task?.id || `task-${Date.now()}`,
       project_id: projectId,
+      projectId: projectId,
       title,
       description,
       completed,
       status: completed ? 'completed' : 'pending',
       created_at: task?.created_at || new Date().toISOString(),
       updated_at: new Date().toISOString(),
-      projectId
     };
     
     onSave(updatedTask);

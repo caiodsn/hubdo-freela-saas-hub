@@ -1,11 +1,10 @@
-
 import { useParams, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Copy, ExternalLink } from "lucide-react";
-import { Proposal } from "@/types";
+import { Proposal, ProposalItem } from "@/types";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/use-toast";
 
@@ -39,6 +38,24 @@ export default function ViewProposalPage() {
       }
       
       console.log("Proposal data:", data);
+      
+      if (data.items && Array.isArray(data.items)) {
+        data.items = data.items.map((item: any): ProposalItem => ({
+          id: item.id,
+          proposal_id: item.proposal_id,
+          name: item.name,
+          description: item.description || "",
+          quantity: item.quantity,
+          price: item.price,
+          total: item.total,
+          unit_price: item.price || 0,
+          total_price: item.total || 0,
+          created_at: item.created_at,
+          updated_at: item.updated_at,
+          service_id: item.service_id
+        }));
+      }
+      
       return data as Proposal;
     },
   });

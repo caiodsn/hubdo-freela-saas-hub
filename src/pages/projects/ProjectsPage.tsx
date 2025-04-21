@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { ProjectSummary } from '@/components/projects/ProjectSummary';
@@ -14,35 +13,50 @@ const initialProjects: Project[] = [
   {
     id: "1",
     title: "Campanha Redes Sociais Q3",
+    client_id: "client-1",
     clientId: "client-1",
+    user_id: "user-1",
     userId: "user-1",
     startDate: new Date().toISOString(),
     endDate: new Date(new Date().setMonth(new Date().getMonth() + 2)).toISOString(),
+    deadline: new Date(new Date().setMonth(new Date().getMonth() + 2)).toISOString(),
     status: "in_progress",
     description: "Campanha para o terceiro trimestre",
     createdAt: new Date().toISOString(),
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString()
   },
   {
     id: "2",
     title: "Website Institucional",
+    client_id: "client-2",
     clientId: "client-2",
+    user_id: "user-1",
     userId: "user-1",
     startDate: new Date().toISOString(),
     endDate: new Date(new Date().setMonth(new Date().getMonth() + 3)).toISOString(),
+    deadline: new Date(new Date().setMonth(new Date().getMonth() + 3)).toISOString(),
     status: "pending",
     description: "Desenvolvimento de website institucional",
     createdAt: new Date().toISOString(),
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString()
   },
   {
     id: "3",
     title: "Identidade Visual",
+    client_id: "client-3",
     clientId: "client-3",
+    user_id: "user-1",
     userId: "user-1",
     startDate: new Date(new Date().setMonth(new Date().getMonth() - 1)).toISOString(),
     endDate: new Date(new Date().setDate(new Date().getDate() + 10)).toISOString(),
+    deadline: new Date(new Date().setDate(new Date().getDate() + 10)).toISOString(),
     status: "completed",
     description: "Desenvolvimento de identidade visual",
     createdAt: new Date().toISOString(),
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString()
   }
 ];
 
@@ -62,6 +76,8 @@ export default function ProjectsPage() {
       const newProject = {
         ...project,
         id: `project-${Date.now()}`,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
         createdAt: new Date().toISOString(),
       };
       setProjects([...projects, newProject]);

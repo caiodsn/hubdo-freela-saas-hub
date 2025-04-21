@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,7 +10,7 @@ import {
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { Course, User } from "@/types";
+import { Course, User, EnrolledUser } from "@/types";
 import { Loader2, Plus, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -27,10 +26,6 @@ interface EnrollmentsDialogProps {
   course: Course;
   onClose: () => void;
   onSuccess: () => void;
-}
-
-interface EnrolledUser extends User {
-  enrollmentId?: string;
 }
 
 export function EnrollmentsDialog({
@@ -73,7 +68,7 @@ export function EnrollmentsDialog({
         
         const { data: users, error: usersError } = await supabase
           .from("app_users")
-          .select("id, name, email, role, auth_id")
+          .select("id, name, email, role, auth_id, created_at, updated_at")
           .in("auth_id", userIds);
         
         if (usersError) throw usersError;
@@ -89,7 +84,7 @@ export function EnrollmentsDialog({
       // Get available users that are not enrolled
       const { data: allUsers, error: allUsersError } = await supabase
         .from("app_users")
-        .select("id, auth_id, name, email, role");
+        .select("id, auth_id, name, email, role, created_at, updated_at");
       
       if (allUsersError) throw allUsersError;
       
@@ -113,7 +108,7 @@ export function EnrollmentsDialog({
     }
   };
 
-  const handleAddUser = async () => {
+  async function handleAddUser() {
     if (!selectedUserId) return;
     
     try {
@@ -154,9 +149,9 @@ export function EnrollmentsDialog({
     } finally {
       setAddingUser(false);
     }
-  };
+  }
 
-  const handleRemoveUser = async (userId: string, enrollmentId?: string) => {
+  async function handleRemoveUser(userId: string, enrollmentId?: string) {
     if (!enrollmentId) return;
     
     try {
@@ -185,7 +180,7 @@ export function EnrollmentsDialog({
     } finally {
       setRemovingUser(null);
     }
-  };
+  }
 
   return (
     <Dialog open={open} onOpenChange={onClose}>

@@ -1,4 +1,3 @@
-
 // Mock data for the application
 // In a real app, this would be replaced with API calls
 
@@ -69,6 +68,7 @@ export const mockServices: Service[] = [
     user_id: "1",
     userId: "1",
     created_at: "2023-01-05T10:00:00Z",
+    updated_at: "2023-01-05T10:00:00Z",
     createdAt: "2023-01-05T10:00:00Z",
     type: "one_time"
   },
@@ -80,6 +80,7 @@ export const mockServices: Service[] = [
     user_id: "1",
     userId: "1",
     created_at: "2023-01-10T10:00:00Z",
+    updated_at: "2023-01-10T10:00:00Z",
     createdAt: "2023-01-10T10:00:00Z",
     type: "one_time"
   },
@@ -91,6 +92,7 @@ export const mockServices: Service[] = [
     user_id: "1",
     userId: "1",
     created_at: "2023-02-01T10:00:00Z",
+    updated_at: "2023-02-01T10:00:00Z",
     createdAt: "2023-02-01T10:00:00Z",
     type: "recurring",
     recurrence: "monthly"
@@ -107,13 +109,13 @@ export const mockProjects: Project[] = [
     userId: "1",
     user_id: "1",
     startDate: "2023-05-01T10:00:00Z",
-    start_date: "2023-05-01T10:00:00Z",
     endDate: "2023-06-30T10:00:00Z",
-    end_date: "2023-06-30T10:00:00Z",
+    deadline: "2023-06-30T10:00:00Z",
     status: "in_progress",
     description: "Campanha para lançamento de produto X",
     createdAt: "2023-04-20T10:00:00Z",
     created_at: "2023-04-20T10:00:00Z",
+    updated_at: "2023-04-20T10:00:00Z"
   },
   {
     id: "2",
@@ -123,13 +125,13 @@ export const mockProjects: Project[] = [
     userId: "1",
     user_id: "1",
     startDate: "2023-06-01T10:00:00Z",
-    start_date: "2023-06-01T10:00:00Z",
     endDate: "2023-07-15T10:00:00Z",
-    end_date: "2023-07-15T10:00:00Z",
+    deadline: "2023-07-15T10:00:00Z",
     status: "in_progress",
     description: "Redesign completo do website",
     createdAt: "2023-05-15T10:00:00Z",
     created_at: "2023-05-15T10:00:00Z",
+    updated_at: "2023-05-15T10:00:00Z"
   },
   {
     id: "3",
@@ -139,13 +141,13 @@ export const mockProjects: Project[] = [
     userId: "1",
     user_id: "1",
     startDate: "2023-05-20T10:00:00Z",
-    start_date: "2023-05-20T10:00:00Z",
     endDate: "2023-06-10T10:00:00Z",
-    end_date: "2023-06-10T10:00:00Z",
+    deadline: "2023-06-10T10:00:00Z",
     status: "pending",
     description: "Logo, cartões e papelaria",
     createdAt: "2023-05-10T10:00:00Z",
     created_at: "2023-05-10T10:00:00Z",
+    updated_at: "2023-05-10T10:00:00Z"
   },
 ];
 
@@ -158,11 +160,14 @@ export const mockContracts: Contract[] = [
     user_id: "1",
     start_date: "2023-05-01T10:00:00Z",
     end_date: "2023-12-31T10:00:00Z",
+    total_value: 24000,
     value: 24000,
     description: "Serviços mensais de marketing digital",
     status: "active",
     type: "recurring",
     content: "Conteúdo do contrato",
+    created_at: "2023-05-01T10:00:00Z",
+    updated_at: "2023-05-01T10:00:00Z",
   },
   {
     id: "2",
@@ -171,11 +176,14 @@ export const mockContracts: Contract[] = [
     user_id: "1",
     start_date: "2023-06-01T10:00:00Z",
     end_date: "2023-07-31T10:00:00Z",
+    total_value: 8000,
     value: 8000,
     description: "Desenvolvimento completo de website",
     status: "active",
     type: "one_time",
     content: "Conteúdo do contrato",
+    created_at: "2023-06-01T10:00:00Z",
+    updated_at: "2023-06-01T10:00:00Z",
   },
 ];
 
@@ -207,6 +215,10 @@ export const mockProposals: Proposal[] = [
         quantity: 3,
         price: 2000,
         total: 6000,
+        unit_price: 2000,
+        total_price: 6000,
+        created_at: "2023-08-15T10:00:00Z",
+        updated_at: "2023-08-15T10:00:00Z",
       },
     ],
   },
@@ -224,7 +236,6 @@ export const mockProposals: Proposal[] = [
     requires_password: false,
     payment_terms: "à vista",
     viewed_by_client: true,
-    // Removing viewed_at as it's not in the Proposal type
     enable_accept_button: true,
     url_token: "def456",
     items: [
@@ -233,9 +244,14 @@ export const mockProposals: Proposal[] = [
         proposal_id: "2",
         service_id: "1",
         name: "Design de Logo",
+        description: "Design de logomarca",
         quantity: 1,
         price: 1500,
         total: 1500,
+        unit_price: 1500,
+        total_price: 1500,
+        created_at: "2023-05-15T10:00:00Z",
+        updated_at: "2023-05-15T10:00:00Z",
       },
     ],
   },
@@ -256,6 +272,7 @@ export const mockFinancialRecords: FinancialRecord[] = [
     is_recurring: false,
     created_at: "2023-05-10T10:00:00Z",
     updated_at: "2023-05-10T10:00:00Z",
+    status: "completed"
   },
   {
     id: "2",
@@ -270,6 +287,7 @@ export const mockFinancialRecords: FinancialRecord[] = [
     is_recurring: false,
     created_at: "2023-05-05T10:00:00Z",
     updated_at: "2023-05-05T10:00:00Z",
+    status: "completed"
   },
   {
     id: "3",
@@ -282,6 +300,7 @@ export const mockFinancialRecords: FinancialRecord[] = [
     is_recurring: false,
     created_at: "2023-05-02T10:00:00Z",
     updated_at: "2023-05-02T10:00:00Z",
+    status: "completed"
   },
   {
     id: "4",
@@ -294,6 +313,7 @@ export const mockFinancialRecords: FinancialRecord[] = [
     is_recurring: false,
     created_at: "2023-05-08T10:00:00Z",
     updated_at: "2023-05-08T10:00:00Z",
+    status: "completed"
   },
   {
     id: "5",
@@ -306,15 +326,18 @@ export const mockFinancialRecords: FinancialRecord[] = [
     is_recurring: false,
     created_at: "2023-05-15T10:00:00Z",
     updated_at: "2023-05-15T10:00:00Z",
+    status: "completed"
   },
 ];
 
 // Mock Dashboard Stats
 export const mockDashboardStats: DashboardStats = {
+  total_clients: 3,
+  active_projects: 2,
+  pending_invoices: 1,
+  monthly_revenue: 5280,
   total_revenue: 5280,
   total_expenses: 1420,
-  active_projects: 2,
-  pending_proposals: 1,
   totalIncome: 5280,
   totalExpenses: 1420,
   activeClients: 3,
@@ -345,7 +368,9 @@ export const mockSubscriptionPlans: SubscriptionPlan[] = [
       "Criação de propostas",
       "Gerenciamento financeiro básico",
     ],
-    is_active: true,
+    is_popular: true,
+    interval: "monthly",
+    is_active: true
   },
   {
     id: "2",
@@ -359,7 +384,9 @@ export const mockSubscriptionPlans: SubscriptionPlan[] = [
       "Contratos personalizados",
       "Relatórios avançados",
     ],
-    is_active: true,
+    is_popular: true,
+    interval: "monthly",
+    is_active: true
   },
 ];
 
@@ -393,8 +420,8 @@ export const createService = (data: Partial<Service>): Service => {
     user_id: "1",
     userId: "1",
     created_at: new Date().toISOString(),
-    createdAt: new Date().toISOString(),
     updated_at: new Date().toISOString(),
+    createdAt: new Date().toISOString(),
     type: data.type || "one_time",
     hourly_rate: data.hourly_rate,
     duration: data.duration,
@@ -414,13 +441,13 @@ export const createProject = (data: Partial<Project>): Project => {
     userId: "1",
     user_id: "1",
     startDate: data.startDate || new Date().toISOString(),
-    start_date: data.startDate || data.start_date || new Date().toISOString(),
-    endDate: data.endDate,
-    end_date: data.endDate || data.end_date,
+    endDate: data.endDate || undefined,
+    deadline: data.endDate || data.deadline || new Date().toISOString(),
     status: data.status || "pending",
     description: data.description || "",
     createdAt: new Date().toISOString(),
     created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString()
   };
 
   return newProject;
@@ -440,6 +467,7 @@ export const createFinancialRecord = (data: Partial<FinancialRecord>): Financial
     is_recurring: data.is_recurring || false,
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
+    status: "pending"
   };
 
   return newRecord;
@@ -453,11 +481,14 @@ export const createContract = (data: Partial<Contract>): Contract => {
     user_id: "1",
     start_date: data.start_date || new Date().toISOString(),
     end_date: data.end_date,
+    total_value: data.total_value || 0,
     value: data.value || 0,
     description: data.description || "",
     status: data.status || "draft",
     type: data.type || "custom",
     content: data.content || "",
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString()
   };
 
   return newContract;
