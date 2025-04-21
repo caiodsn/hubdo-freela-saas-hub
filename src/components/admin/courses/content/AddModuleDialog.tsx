@@ -68,6 +68,10 @@ export function AddModuleDialog({
       
       onModuleAdded();
       onOpenChange(false);
+      
+      // Reset form
+      setTitle("");
+      setDescription("");
     } catch (error: any) {
       console.error("Error adding module:", error);
       toast({
