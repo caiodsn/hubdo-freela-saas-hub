@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronDown, ChevronUp, Edit, PlusCircle, Trash2 } from 'lucide-react';
@@ -10,7 +9,6 @@ import { AddLessonDialog } from './AddLessonDialog';
 import { EditModuleDialog } from './EditModuleDialog';
 import LessonItem from './LessonItem';
 
-// Define props interfaces for the imported components
 export interface AddLessonDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -41,7 +39,6 @@ export default function ModuleList({ modules, courseId, onModulesChange }: Modul
   const [isAddLessonOpen, setIsAddLessonOpen] = useState(false);
   const [isEditModuleOpen, setIsEditModuleOpen] = useState(false);
   
-  // Get lessons for all modules
   const { data: lessonsMap = {}, refetch: refetchLessons } = useQuery({
     queryKey: ['admin-course-lessons', courseId],
     queryFn: async () => {
@@ -53,7 +50,6 @@ export default function ModuleList({ modules, courseId, onModulesChange }: Modul
         
       if (error) throw error;
       
-      // Group lessons by module_id
       return (data as CourseLesson[]).reduce<Record<string, CourseLesson[]>>((acc, lesson) => {
         if (!acc[lesson.module_id]) {
           acc[lesson.module_id] = [];
