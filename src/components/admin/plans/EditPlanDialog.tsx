@@ -1,27 +1,12 @@
+
 import React from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../ui/dialog';
 import { Button } from '../../ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../ui/tabs';
-import BasicInfoStep from './steps/BasicInfoStep';
-import PriceInfoStep from './steps/PriceInfoStep';
-import FeaturesStep from './steps/FeaturesStep';
-
-// Update the PlanFeature interface to include the 'included' property
-interface PlanFeature {
-  id: string;
-  name: string;
-  included: boolean;
-}
-
-interface Plan {
-  id: string;
-  name: string;
-  description: string;
-  price: number;
-  interval: 'month' | 'year';
-  is_popular: boolean;
-  features: PlanFeature[];
-}
+import { BasicInfoStep } from './steps/BasicInfoStep';
+import { PriceInfoStep } from './steps/PriceInfoStep';
+import { FeaturesStep } from './steps/FeaturesStep';
+import { PlanFeature, Plan } from '@/types';
 
 interface EditPlanDialogProps {
   open: boolean;

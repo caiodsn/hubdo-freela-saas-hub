@@ -72,7 +72,7 @@ export function AppearanceTab({
           <Input 
             type="color" 
             value={settings.secondary_color}
-            onChange={(e) => setSettings({...settings, secondary_color: e.target.value})}
+            onChange={(e) => setSettings(prev => ({...prev, secondary_color: e.target.value}))}
             className="w-16 h-10"
           />
           <div 

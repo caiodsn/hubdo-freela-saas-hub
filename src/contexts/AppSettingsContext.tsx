@@ -9,11 +9,19 @@ type AppSettingsContextType = {
 };
 
 const defaultSettings: AppSettings = {
-  login_title: 'HubdoFreela',
-  login_subtitle: 'Gerencie seu negócio freelancer de forma simples',
+  id: '',
+  business_name: 'HubdoFreela',
+  business_logo: '',
   primary_color: '#4767ED',
+  accent_color: '#7E69AB',
+  login_background: '',
+  user_id: '',
+  created_at: '',
+  updated_at: '',
+  logo_url: null,
   secondary_color: '#7E69AB',
-  logo_url: null
+  login_title: 'HubdoFreela',
+  login_subtitle: 'Gerencie seu negócio freelancer de forma simples'
 };
 
 const AppSettingsContext = createContext<AppSettingsContextType>({

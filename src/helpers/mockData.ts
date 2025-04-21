@@ -1,3 +1,4 @@
+
 // Mock data for the application
 // In a real app, this would be replaced with API calls
 
@@ -160,11 +161,11 @@ export const mockContracts: Contract[] = [
     user_id: "1",
     start_date: "2023-05-01T10:00:00Z",
     end_date: "2023-12-31T10:00:00Z",
-    total_value: 24000,
     value: 24000,
+    totalValue: 24000,
     description: "Serviços mensais de marketing digital",
     status: "active",
-    type: "recurring",
+    type: "custom",
     content: "Conteúdo do contrato",
     created_at: "2023-05-01T10:00:00Z",
     updated_at: "2023-05-01T10:00:00Z",
@@ -176,11 +177,11 @@ export const mockContracts: Contract[] = [
     user_id: "1",
     start_date: "2023-06-01T10:00:00Z",
     end_date: "2023-07-31T10:00:00Z",
-    total_value: 8000,
     value: 8000,
+    totalValue: 8000,
     description: "Desenvolvimento completo de website",
     status: "active",
-    type: "one_time",
+    type: "custom",
     content: "Conteúdo do contrato",
     created_at: "2023-06-01T10:00:00Z",
     updated_at: "2023-06-01T10:00:00Z",
@@ -496,8 +497,8 @@ export const createContract = (data: Partial<Contract>): Contract => {
     user_id: "1",
     start_date: data.start_date || new Date().toISOString(),
     end_date: data.end_date,
-    total_value: data.total_value || 0,
     value: data.value || 0,
+    totalValue: data.totalValue || 0,
     description: data.description || "",
     status: data.status || "draft",
     type: data.type || "custom",
