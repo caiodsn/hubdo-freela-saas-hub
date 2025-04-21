@@ -18,11 +18,7 @@ const ProtectedRoute = () => {
   }
   
   // Render outlet inside the main layout
-  return (
-    <MainLayout>
-      <Outlet />
-    </MainLayout>
-  );
+  return <MainLayout><Outlet /></MainLayout>;
 };
 
 export default ProtectedRoute;

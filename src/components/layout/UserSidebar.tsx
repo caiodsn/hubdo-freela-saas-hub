@@ -54,7 +54,7 @@ const navItems = [
   },
   { 
     name: "Dados do Negócio", 
-    path: "/business-data", 
+    path: "/business", 
     icon: Building2,
     requiredRole: ['subscriber', 'limited_access', 'admin']
   }

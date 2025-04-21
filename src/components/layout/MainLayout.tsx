@@ -5,7 +5,7 @@ import { AdminSidebar } from "./AdminSidebar";
 import { UserSidebar } from "./UserSidebar";
 import { Header } from "./Header";
 
-export function MainLayout() {
+export function MainLayout({ children }) {
   const location = useLocation();
   const isAdminRoute = location.pathname.startsWith('/admin');
 
@@ -18,7 +18,7 @@ export function MainLayout() {
         <Header />
         <main className="flex-1 p-6 md:p-8 lg:p-10 overflow-auto">
           <div className="mx-auto max-w-7xl">
-            <Outlet />
+            {children || <Outlet />}
           </div>
         </main>
       </div>
