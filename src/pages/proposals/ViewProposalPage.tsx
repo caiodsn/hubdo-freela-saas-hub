@@ -58,7 +58,12 @@ export default function ViewProposalPage() {
         }));
       }
       
-      return data as Proposal;
+      // Convert the installment_period to number if needed
+      if (data.installment_period) {
+        data.installment_period = Number(data.installment_period);
+      }
+      
+      return data as unknown as Proposal;
     },
   });
 

@@ -1,4 +1,3 @@
-
 // Add any missing type definitions here
 export interface User {
   id: string;
@@ -50,6 +49,7 @@ export interface SubscriptionPlan {
   interval: "month" | "year";
   features: PlanFeature[];
   is_popular: boolean;
+  type?: string;
 }
 
 // Adding Plan type for the components that use it
@@ -147,7 +147,7 @@ export interface Service {
   createdAt: string;
   type: "one_time" | "recurring" | "hourly";
   hourly_rate?: number;
-  duration?: number;
+  duration?: string;
   deadline?: string;
   recurrence?: string;
 }
@@ -174,6 +174,15 @@ export interface Proposal {
   enable_accept_button: boolean;
   url_token: string;
   items: ProposalItem[];
+  client?: {
+    id: string;
+    first_name?: string;
+    last_name?: string;
+    company_name?: string;
+    trading_name?: string;
+    type: "business" | "individual";
+  };
+  access_password?: string;
 }
 
 export interface ProposalItem {

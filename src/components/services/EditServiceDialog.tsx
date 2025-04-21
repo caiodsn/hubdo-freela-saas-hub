@@ -54,7 +54,7 @@ export function EditServiceDialog({ service, open, onClose }: EditServiceDialogP
         updateData = {
           name: hourlyForm.name,
           description: hourlyForm.description || null,
-          duration: hourlyForm.duration || null,
+          duration: String(hourlyForm.duration) || null,
           price: hourlyForm.price,
           hourly_rate: hourlyForm.hourly_rate,
         };
@@ -62,7 +62,7 @@ export function EditServiceDialog({ service, open, onClose }: EditServiceDialogP
         updateData = {
           name: oneTimeForm.name,
           description: oneTimeForm.description || null,
-          duration: oneTimeForm.duration || null,
+          duration: String(oneTimeForm.duration) || null,
           price: oneTimeForm.price,
         };
       } else if (service.type === 'recurring') {

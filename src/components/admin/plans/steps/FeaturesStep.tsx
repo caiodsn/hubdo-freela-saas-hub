@@ -1,10 +1,14 @@
 
 import { UseFormReturn } from "react-hook-form";
 import PlanFeaturesEditor from "../PlanFeaturesEditor";
+import { Plan } from "@/types";
 
-type FeaturesStepProps = {
+export interface FeaturesStepProps {
   form: UseFormReturn<any>;
-};
+  plan?: Plan;
+  onPlanUpdate?: (updatedPlan: Partial<Plan>) => void;
+  onFeatureChange?: (featureId: string, included: boolean) => void;
+}
 
 export const availableFeatures = [
   { id: "proposals", name: "Propostas" },
