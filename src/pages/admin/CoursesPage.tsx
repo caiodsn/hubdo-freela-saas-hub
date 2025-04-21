@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { PlusCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { supabase } from '@/integrations/supabase/client';
+import { extendedSupabase as supabase } from '@/integrations/supabase/extended-client';
 import { Course } from '@/types';
 import CourseCard from '@/components/admin/courses/CourseCard';
 import NewCourseDialog from '@/components/admin/courses/NewCourseDialog';

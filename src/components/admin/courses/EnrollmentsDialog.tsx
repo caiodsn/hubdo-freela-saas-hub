@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -10,7 +9,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
+import { extendedSupabase as supabase } from "@/integrations/supabase/extended-client";
 import { Loader2, Plus, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -20,6 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { User, EnrolledUser } from "@/types";
 
 interface User {
   id: string;
@@ -56,7 +56,6 @@ export function EnrollmentsDialog({
   const [addingUser, setAddingUser] = useState(false);
   const [removingUser, setRemovingUser] = useState<string | null>(null);
 
-  // Load enrolled users and available users
   useEffect(() => {
     if (open && courseId) {
       loadData();
@@ -67,7 +66,6 @@ export function EnrollmentsDialog({
     try {
       setLoading(true);
       
-      // Get enrolled users
       const { data: enrollments, error: enrollmentsError } = await supabase
         .from('course_enrollments')
         .select('id, user_id')
@@ -75,12 +73,10 @@ export function EnrollmentsDialog({
       
       if (enrollmentsError) throw enrollmentsError;
       
-      // Get user details for enrolled users
       let enrolledUsersData: EnrolledUser[] = [];
       if (enrollments && enrollments.length > 0) {
         const userIds = enrollments.map(e => e.user_id);
         
-        // Fetch from app_users table
         const { data: users, error: usersError } = await supabase
           .from('app_users')
           .select('*')
@@ -96,14 +92,12 @@ export function EnrollmentsDialog({
         }
       }
       
-      // Get available users that are not enrolled
       const { data: allUsers, error: allUsersError } = await supabase
         .from('app_users')
         .select('*');
       
       if (allUsersError) throw allUsersError;
       
-      // Filter out already enrolled users
       const enrolledIds = enrollments?.map(e => e.user_id) || [];
       const availableUsersData = allUsers?.filter(user => 
         !enrolledIds.includes(user.auth_id || '')
@@ -129,14 +123,11 @@ export function EnrollmentsDialog({
     try {
       setAddingUser(true);
       
-      // Find the selected user
       const selectedUser = availableUsers.find(user => user.id === selectedUserId);
       if (!selectedUser) throw new Error("Usuário não encontrado");
       
-      // Use auth_id from the selected user or fall back to the id if auth_id is not available
       const userId = selectedUser.auth_id || selectedUser.id;
       
-      // Add enrollment
       const { error } = await supabase
         .from('course_enrollments')
         .insert({
@@ -151,7 +142,6 @@ export function EnrollmentsDialog({
         description: `${selectedUser.name} foi matriculado no curso com sucesso.`,
       });
       
-      // Reset and reload
       setSelectedUserId("");
       await loadData();
     } catch (error: any) {
@@ -208,7 +198,6 @@ export function EnrollmentsDialog({
         </DialogHeader>
 
         <div className="py-4 space-y-6">
-          {/* Add user section */}
           <div className="space-y-2">
             <h3 className="text-sm font-medium">Adicionar Usuário</h3>
             <div className="flex space-x-2">
@@ -243,7 +232,6 @@ export function EnrollmentsDialog({
             </div>
           </div>
 
-          {/* Enrolled users list */}
           <div className="space-y-2">
             <h3 className="text-sm font-medium">Usuários Matriculados</h3>
             {loading ? (
