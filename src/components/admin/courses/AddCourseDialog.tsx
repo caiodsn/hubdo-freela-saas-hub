@@ -56,7 +56,7 @@ export function AddCourseDialog({
     }
     
     // Verificar se o usuário está autenticado
-    if (!user || !user.id) {
+    if (!user || !user.auth_id) {
       toast({
         title: "Erro de autenticação",
         description: "Você precisa estar autenticado para adicionar um curso",
@@ -68,14 +68,14 @@ export function AddCourseDialog({
     try {
       setLoading(true);
       
-      // Criar o objeto de curso com apenas os campos necessários
+      // Criar o objeto de curso usando auth_id como user_id para corresponder às nossas políticas RLS
       const newCourse = {
         title,
         description: description || null,
         access_type: accessType,
         checkout_url: checkoutUrl || null,
         cover_image: coverImageUrl || null,
-        user_id: user.id
+        user_id: user.auth_id // Usando auth_id em vez de id para cumprir com a política RLS
       };
       
       console.log("Adicionando curso com dados:", newCourse);
