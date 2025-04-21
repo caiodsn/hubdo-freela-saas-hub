@@ -25,32 +25,39 @@ export default function CoursesPage() {
   const { toast } = useToast();
   
   const { data: courses, isLoading, error, refetch } = useQuery({
-    queryKey: ['courses'],
+    queryKey: ['adminCourses'],
     queryFn: async () => {
-      console.log("Buscando cursos com usuário:", user?.auth_id);
-      const { data, error } = await supabase
-        .from('courses')
-        .select('*')
-        .order('created_at', { ascending: false });
-      
-      if (error) {
-        console.error("Erro ao buscar cursos:", error);
+      console.log("Buscando cursos na página admin com usuário:", user?.auth_id);
+      try {
+        const { data, error } = await supabase
+          .from('courses')
+          .select('*')
+          .order('created_at', { ascending: false });
+        
+        if (error) {
+          console.error("Erro ao buscar cursos no painel admin:", error);
+          throw error;
+        }
+        
+        console.log("Cursos retornados para admin:", data);
+        return data as Course[];
+      } catch (error) {
+        console.error("Exceção ao buscar cursos no admin:", error);
         throw error;
       }
-      
-      console.log("Cursos retornados:", data);
-      return data as Course[];
     },
     enabled: !!user
   });
 
   useEffect(() => {
     if (user) {
+      console.log("Recarregando cursos com usuário:", user.auth_id);
       refetch();
     }
   }, [user, refetch]);
 
   const handleAddSuccess = () => {
+    console.log("Curso adicionado com sucesso, recarregando lista");
     refetch();
     setAddDialogOpen(false);
   };

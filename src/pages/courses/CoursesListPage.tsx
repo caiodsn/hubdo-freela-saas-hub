@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
@@ -16,35 +17,49 @@ export default function CoursesListPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const { user } = useAuth();
   
-  const { data: courses, isLoading, error } = useQuery({
+  const { data: courses, isLoading, error, refetch } = useQuery({
     queryKey: ['userCourses'],
     queryFn: async () => {
-      console.log("Buscando cursos disponíveis com usuário:", user?.auth_id);
-      const { data, error } = await supabase
-        .from('courses')
-        .select('*')
-        .order('created_at', { ascending: false });
+      console.log("Buscando cursos disponíveis para usuário:", user?.auth_id);
       
-      if (error) {
-        console.error("Erro ao buscar cursos:", error);
-        throw error;
+      try {
+        const { data, error } = await supabase
+          .from('courses')
+          .select('*')
+          .order('created_at', { ascending: false });
+        
+        if (error) {
+          console.error("Erro ao buscar cursos disponíveis:", error);
+          throw error;
+        }
+        
+        console.log("Cursos retornados para usuários:", data?.length || 0, "cursos");
+        return data as Course[];
+      } catch (err) {
+        console.error("Exceção ao buscar cursos:", err);
+        throw err;
       }
-      
-      console.log("Cursos retornados para usuários:", data);
-      return data as Course[];
     },
     enabled: !!user // Só executa a consulta quando o usuário estiver disponível
   });
   
-  // Garantimos que a consulta seja refeita quando o usuário mudar
+  // Recarregar os cursos quando o usuário mudar
   useEffect(() => {
     if (user) {
-      // Revalidate query when user changes
-      supabase.auth.onAuthStateChange(() => {
-        // Trigger refetch
+      console.log("Usuário autenticado, recarregando cursos", user.auth_id);
+      refetch();
+      
+      // Configurar listener para mudanças de autenticação
+      const subscription = supabase.auth.onAuthStateChange(() => {
+        console.log("Estado de autenticação mudou, recarregando cursos");
+        refetch();
       });
+      
+      return () => {
+        subscription.data.subscription.unsubscribe();
+      };
     }
-  }, [user]);
+  }, [user, refetch]);
   
   const filteredCourses = courses?.filter(course => 
     course.title.toLowerCase().includes(searchQuery.toLowerCase()) ||

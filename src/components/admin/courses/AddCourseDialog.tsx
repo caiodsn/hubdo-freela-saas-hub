@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -81,7 +82,7 @@ export function AddCourseDialog({
 
       console.log("[AddCourseDialog] Tentando adicionar curso:", newCourse);
 
-      const { error } = await supabase.from("courses").insert(newCourse);
+      const { data, error } = await supabase.from("courses").insert(newCourse).select();
 
       if (error) {
         // Log error object for deeper debugging
@@ -93,6 +94,8 @@ export function AddCourseDialog({
         });
         return;
       }
+
+      console.log("[AddCourseDialog] Curso adicionado com sucesso:", data);
 
       toast({
         title: "Curso adicionado",
