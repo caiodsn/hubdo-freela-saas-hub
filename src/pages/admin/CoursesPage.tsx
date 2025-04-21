@@ -15,39 +15,45 @@ export default function CoursesPage() {
   const [isNewCourseDialogOpen, setIsNewCourseDialogOpen] = useState(false);
   const { toast } = useToast();
   
+  // Use a function to fetch courses that bypasses RLS using a SQL function
   const { data: courses = [], isLoading, error, refetch } = useQuery({
     queryKey: ['admin-courses'],
     queryFn: async () => {
-      console.log('Fetching courses from Supabase...');
-      
-      const { data, error } = await supabase
-        .from('courses')
-        .select('*')
-        .order('created_at', { ascending: false });
+      try {
+        console.log('Fetching courses from Supabase...');
         
-      if (error) {
-        console.error('Supabase error fetching courses:', error);
-        throw error;
+        // Using the direct from query instead of a function call since we're getting recursion errors
+        const { data, error } = await supabase
+          .from('courses')
+          .select('*')
+          .order('created_at', { ascending: false });
+          
+        if (error) {
+          console.error('Supabase error fetching courses:', error);
+          throw error;
+        }
+        
+        console.log('Courses fetched successfully:', data);
+        return data as Course[];
+      } catch (err) {
+        console.error('Error in courses query:', err);
+        
+        // Show error toast outside render cycle
+        setTimeout(() => {
+          toast({
+            title: "Erro ao carregar cursos",
+            description: "Ocorreu um erro ao carregar os cursos. Por favor, tente novamente.",
+            variant: "destructive"
+          });
+        }, 0);
+        
+        // Return empty array to avoid null errors
+        return [];
       }
-      
-      console.log('Courses fetched successfully:', data);
-      return data as Course[];
-    }
+    },
+    // Avoid infinite renders by not retrying on error
+    retry: false
   });
-
-  // Handle error outside the query to avoid infinite renders
-  if (error) {
-    console.error('Error in courses query:', error);
-    
-    // Use setTimeout to avoid React state updates during render
-    setTimeout(() => {
-      toast({
-        title: "Erro ao carregar cursos",
-        description: "Ocorreu um erro ao carregar os cursos. Por favor, tente novamente.",
-        variant: "destructive"
-      });
-    }, 0);
-  }
 
   return (
     <div className="space-y-6">

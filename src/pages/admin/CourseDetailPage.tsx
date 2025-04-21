@@ -11,46 +11,59 @@ import { Course, CourseModule } from '@/types';
 import { AddModuleDialog } from '@/components/admin/courses/content/AddModuleDialog';
 import ModuleList from '@/components/admin/courses/content/ModuleList';
 import { Badge } from '@/components/ui/badge';
-
-// Add the missing prop type for AddModuleDialog
-interface AddModuleDialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  courseId: string;
-  onModuleAdded: () => void;
-  position: number;
-}
+import { useToast } from '@/hooks/use-toast';
 
 export default function CourseDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { toast } = useToast();
   const [isAddModuleOpen, setIsAddModuleOpen] = useState(false);
   
   const { data: course, isLoading: isLoadingCourse } = useQuery({
     queryKey: ['admin-course', id],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('courses')
-        .select('*')
-        .eq('id', id)
-        .single();
-        
-      if (error) throw error;
-      return data as Course;
+      try {
+        const { data, error } = await supabase
+          .from('courses')
+          .select('*')
+          .eq('id', id)
+          .single();
+          
+        if (error) throw error;
+        return data as Course;
+      } catch (err) {
+        console.error('Error fetching course:', err);
+        toast({
+          title: "Erro ao carregar curso",
+          description: "Ocorreu um erro ao carregar os dados do curso.",
+          variant: "destructive"
+        });
+        return null;
+      }
     },
   });
   
   const { data: modules = [], isLoading: isLoadingModules, refetch: refetchModules } = useQuery({
     queryKey: ['admin-course-modules', id],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('course_modules')
-        .select('*')
-        .eq('course_id', id)
-        .order('position', { ascending: true });
-        
-      if (error) throw error;
-      return data as CourseModule[];
+      try {
+        const { data, error } = await supabase
+          .from('course_modules')
+          .select('*')
+          .eq('course_id', id)
+          .order('position', { ascending: true });
+          
+        if (error) throw error;
+        return data as CourseModule[];
+      } catch (err) {
+        console.error('Error fetching modules:', err);
+        toast({
+          title: "Erro ao carregar módulos",
+          description: "Ocorreu um erro ao carregar os módulos do curso.",
+          variant: "destructive"
+        });
+        return [];
+      }
     },
   });
 
@@ -165,13 +178,15 @@ export default function CourseDetailPage() {
         </Card>
       )}
       
-      <AddModuleDialog 
-        open={isAddModuleOpen} 
-        onOpenChange={setIsAddModuleOpen}
-        courseId={course.id}
-        onModuleAdded={() => refetchModules()}
-        position={modules.length}
-      />
+      {id && (
+        <AddModuleDialog 
+          open={isAddModuleOpen} 
+          onOpenChange={setIsAddModuleOpen}
+          courseId={id}
+          onModuleAdded={() => refetchModules()}
+          position={modules.length}
+        />
+      )}
     </div>
   );
 }

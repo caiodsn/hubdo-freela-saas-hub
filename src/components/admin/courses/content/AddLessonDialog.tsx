@@ -1,37 +1,31 @@
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { supabase } from '@/integrations/supabase/client';
-import { 
-  Dialog, DialogContent, DialogHeader, 
-  DialogTitle, DialogFooter 
-} from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Button } from '@/components/ui/button';
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { 
-  Select, 
-  SelectContent, 
-  SelectItem, 
-  SelectTrigger, 
-  SelectValue 
-} from '@/components/ui/select';
-// Fix the import to use the correct component name (Editor instead of RichTextEditor)
-import { Editor } from './RichTextEditor';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Label } from '@/components/ui/label';
+import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import Editor from '@/components/admin/courses/content/RichTextEditor';
 
-// Define the correct props interface
-export interface AddLessonDialogProps {
+const lessonSchema = z.object({
+  title: z.string().min(1, 'O título é obrigatório'),
+  description: z.string().optional(),
+  content_type: z.enum(['video', 'text', 'pdf']),
+  video_url: z.string().url('URL inválida').optional().or(z.literal('')),
+  content: z.string().optional(),
+  pdf_url: z.string().url('URL inválida').optional().or(z.literal('')),
+});
+
+type LessonFormValues = z.infer<typeof lessonSchema>;
+
+interface AddLessonDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   moduleId: string;
@@ -40,93 +34,83 @@ export interface AddLessonDialogProps {
   position: number;
 }
 
-const formSchema = z.object({
-  title: z.string().min(3, { message: 'O título precisa ter pelo menos 3 caracteres' }),
-  description: z.string().optional(),
-  content_type: z.enum(['video', 'text', 'pdf']),
-  video_url: z.string().url().optional().or(z.literal('')),
-  content: z.string().optional(),
-});
-
-type FormValues = z.infer<typeof formSchema>;
-
-export function AddLessonDialog({ 
-  open, 
-  onOpenChange, 
-  moduleId, 
+export function AddLessonDialog({
+  open,
+  onOpenChange,
+  moduleId,
   moduleName,
   onLessonAdded,
-  position 
+  position,
 }: AddLessonDialogProps) {
   const { toast } = useToast();
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [selectedContentType, setSelectedContentType] = useState<'video' | 'text' | 'pdf'>('video');
+  const [isLoading, setIsLoading] = useState(false);
+  const [editorContent, setEditorContent] = useState('');
 
-  const form = useForm<FormValues>({
-    resolver: zodResolver(formSchema),
+  const form = useForm<LessonFormValues>({
+    resolver: zodResolver(lessonSchema),
     defaultValues: {
       title: '',
       description: '',
       content_type: 'video',
       video_url: '',
       content: '',
+      pdf_url: '',
     },
   });
 
-  const onSubmit = async (values: FormValues) => {
-    setIsSubmitting(true);
-    
+  const contentType = form.watch('content_type');
+
+  useEffect(() => {
+    if (contentType === 'text') {
+      form.setValue('content', editorContent);
+    }
+  }, [editorContent, contentType, form]);
+
+  async function onSubmit(data: LessonFormValues) {
+    setIsLoading(true);
+
     try {
-      const { error } = await supabase
-        .from('course_lessons')
-        .insert({
-          title: values.title,
-          description: values.description || null,
-          content_type: values.content_type,
-          video_url: values.content_type === 'video' ? values.video_url : null,
-          content: values.content_type === 'text' ? values.content : null,
-          position: position,
-          module_id: moduleId,
-        });
+      const { error } = await supabase.from('course_lessons').insert({
+        title: data.title,
+        description: data.description,
+        content_type: data.content_type,
+        video_url: data.content_type === 'video' ? data.video_url : null,
+        content: data.content_type === 'text' ? data.content : null,
+        pdf_url: data.content_type === 'pdf' ? data.pdf_url : null,
+        module_id: moduleId,
+        position: position,
+      });
 
       if (error) throw error;
 
       toast({
-        title: 'Aula adicionada com sucesso!',
-        description: `A aula "${values.title}" foi adicionada ao módulo.`,
+        title: 'Aula adicionada',
+        description: `A aula "${data.title}" foi adicionada com sucesso ao módulo "${moduleName}".`,
       });
 
-      onLessonAdded();
-      onOpenChange(false);
       form.reset();
-    } catch (error) {
-      console.error('Error adding lesson:', error);
+      setEditorContent('');
+      onOpenChange(false);
+      onLessonAdded();
+    } catch (error: any) {
       toast({
         title: 'Erro ao adicionar aula',
-        description: 'Ocorreu um erro ao adicionar a aula. Tente novamente.',
+        description: error.message || 'Ocorreu um erro ao adicionar a aula.',
         variant: 'destructive',
       });
     } finally {
-      setIsSubmitting(false);
+      setIsLoading(false);
     }
-  };
+  }
 
-  const handleContentTypeChange = (value: string) => {
-    if (value === 'video' || value === 'text' || value === 'pdf') {
-      setSelectedContentType(value);
-      form.setValue('content_type', value);
-    }
-  };
-  
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[650px]">
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Adicionar Aula ao Módulo: {moduleName}</DialogTitle>
+          <DialogTitle>Adicionar Nova Aula</DialogTitle>
         </DialogHeader>
-        
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 mt-4">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <FormField
               control={form.control}
               name="title"
@@ -140,53 +124,53 @@ export function AddLessonDialog({
                 </FormItem>
               )}
             />
-            
+
             <FormField
               control={form.control}
               name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Descrição</FormLabel>
+                  <FormLabel>Descrição (opcional)</FormLabel>
                   <FormControl>
-                    <Textarea 
-                      placeholder="Descreva brevemente o conteúdo desta aula" 
-                      rows={2} 
-                      {...field} 
-                      value={field.value || ''}
-                    />
+                    <Textarea placeholder="Digite uma breve descrição da aula" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
-            
+
             <FormField
               control={form.control}
               name="content_type"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Tipo de Conteúdo</FormLabel>
-                  <Select 
-                    onValueChange={handleContentTypeChange} 
-                    defaultValue={field.value}
-                  >
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Selecione o tipo de conteúdo" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value="video">Vídeo</SelectItem>
-                      <SelectItem value="text">Texto</SelectItem>
-                      <SelectItem value="pdf">PDF (em breve)</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <FormControl>
+                    <RadioGroup
+                      onValueChange={field.onChange}
+                      defaultValue={field.value}
+                      className="flex flex-col space-y-1"
+                    >
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="video" id="video" />
+                        <Label htmlFor="video">Vídeo</Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="text" id="text" />
+                        <Label htmlFor="text">Texto</Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="pdf" id="pdf" />
+                        <Label htmlFor="pdf">PDF</Label>
+                      </div>
+                    </RadioGroup>
+                  </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
-            
-            {selectedContentType === 'video' && (
+
+            {contentType === 'video' && (
               <FormField
                 control={form.control}
                 name="video_url"
@@ -194,54 +178,60 @@ export function AddLessonDialog({
                   <FormItem>
                     <FormLabel>URL do Vídeo</FormLabel>
                     <FormControl>
-                      <Input 
-                        placeholder="https://www.youtube.com/embed/..." 
-                        {...field} 
-                        value={field.value || ''}
-                      />
+                      <Input placeholder="https://..." {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
             )}
-            
-            {selectedContentType === 'text' && (
-              <FormField
-                control={form.control}
-                name="content"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Conteúdo da Aula</FormLabel>
-                    <FormControl>
-                      <Editor 
-                        value={field.value || ''} 
-                        onChange={field.onChange}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            )}
-            
-            {selectedContentType === 'pdf' && (
-              <div className="p-4 border border-dashed rounded-md text-center text-muted-foreground">
-                Recurso para upload de PDF será implementado em breve.
+
+            {contentType === 'text' && (
+              <div className="space-y-2">
+                <FormLabel>Conteúdo</FormLabel>
+                <Editor 
+                  initialContent={editorContent} 
+                  onChange={(content) => setEditorContent(content)}
+                />
+                <FormField
+                  control={form.control}
+                  name="content"
+                  render={() => (
+                    <FormItem>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
               </div>
             )}
-            
+
+            {contentType === 'pdf' && (
+              <FormField
+                control={form.control}
+                name="pdf_url"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>URL do PDF</FormLabel>
+                    <FormControl>
+                      <Input placeholder="https://..." {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
+
             <DialogFooter>
               <Button 
                 type="button" 
                 variant="outline" 
                 onClick={() => onOpenChange(false)}
-                disabled={isSubmitting}
+                disabled={isLoading}
               >
                 Cancelar
               </Button>
-              <Button type="submit" disabled={isSubmitting}>
-                {isSubmitting ? 'Salvando...' : 'Adicionar Aula'}
+              <Button type="submit" disabled={isLoading}>
+                {isLoading ? 'Salvando...' : 'Salvar Aula'}
               </Button>
             </DialogFooter>
           </form>
