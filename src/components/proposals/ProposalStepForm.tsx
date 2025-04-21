@@ -58,7 +58,7 @@ export function ProposalStepForm({ onSuccess, initialData, isEditing = false }: 
     client_id: initialData?.client_id || "",
     valid_until: initialData?.valid_until ? new Date(initialData.valid_until).toISOString().split('T')[0] : "",
     payment_terms: initialData?.payment_terms || "à vista",
-    installment_period: initialData?.installment_period || undefined,
+    installment_period: initialData?.installment_period ? initialData.installment_period.toString() : undefined, // Convert number to string
     interest_rate: initialData?.interest_rate || undefined,
     fifty_fifty: initialData?.fifty_fifty || false,
     notes: initialData?.notes || "",

@@ -45,7 +45,7 @@ export default function ViewProposalPage() {
         data.items = data.items.map((item: any) => ({
           id: item.id,
           proposal_id: item.proposal_id,
-          name: item.name || "", // Ensure name is always a string
+          name: item.name || "",
           description: item.description || "",
           quantity: item.quantity,
           unit_price: item.price || 0,
@@ -58,9 +58,9 @@ export default function ViewProposalPage() {
         }));
       }
       
-      // Convert the installment_period to number if needed
+      // Convert the installment_period to string if needed
       if (data.installment_period) {
-        data.installment_period = Number(data.installment_period);
+        data.installment_period = data.installment_period.toString(); // Convert to string
       }
       
       return data as unknown as Proposal;
