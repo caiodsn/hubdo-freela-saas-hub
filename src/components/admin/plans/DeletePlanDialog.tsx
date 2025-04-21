@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Plan } from "@/types";
+import type { Plan } from "@/types";
 
 interface DeletePlanDialogProps {
   open: boolean;

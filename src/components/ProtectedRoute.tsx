@@ -1,26 +1,24 @@
 
 import React from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
+import { Navigate, Outlet } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { MainLayout } from '@/components/layout/MainLayout';
 
-export const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
+const ProtectedRoute = () => {
   const { user, loading } = useAuth();
-  const location = useLocation();
   
-  // Mostrar estado de carregamento enquanto verifica a autenticação
+  // Show loading state while checking auth
   if (loading) {
     return <div className="flex h-screen items-center justify-center">Carregando...</div>;
   }
   
-  // Redirecionar se não autenticado
+  // Redirect if not authenticated
   if (!user) {
-    console.log("Acesso a rota protegida bloqueado. Redirecionando para login.");
-    return <Navigate to="/login" state={{ from: location.pathname }} replace />;
+    return <Navigate to="/login" replace />;
   }
   
-  // Renderizar filhos dentro do layout principal
-  return <MainLayout>{children}</MainLayout>;
+  // Render outlet inside the main layout
+  return <MainLayout><Outlet /></MainLayout>;
 };
 
 export default ProtectedRoute;

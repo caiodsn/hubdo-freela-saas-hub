@@ -1,5 +1,6 @@
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { supabase } from "@/integrations/supabase/client";
 import { AppSettings } from "@/types";
 
 type AppSettingsContextType = {
@@ -9,19 +10,11 @@ type AppSettingsContextType = {
 };
 
 const defaultSettings: AppSettings = {
-  id: '',
-  business_name: 'HubdoFreela',
-  business_logo: '',
-  primary_color: '#4767ED',
-  accent_color: '#7E69AB',
-  login_background: '',
-  user_id: '',
-  created_at: '',
-  updated_at: '',
-  logo_url: null,
-  secondary_color: '#7E69AB',
   login_title: 'HubdoFreela',
-  login_subtitle: 'Gerencie seu negócio freelancer de forma simples'
+  login_subtitle: 'Gerencie seu negócio freelancer de forma simples',
+  primary_color: '#4767ED',
+  secondary_color: '#7E69AB',
+  logo_url: null
 };
 
 const AppSettingsContext = createContext<AppSettingsContextType>({
@@ -36,13 +29,29 @@ export const AppSettingsProvider = ({ children }: { children: ReactNode }) => {
   const [settings, setSettings] = useState<AppSettings>(defaultSettings);
   const [isLoading, setIsLoading] = useState(false);
 
-  // This would be a real implementation in a full app
   const fetchSettings = async () => {
     try {
       setIsLoading(true);
-      // API call would go here
-      // For now, just use default settings
-      setSettings(defaultSettings);
+      const { data, error } = await supabase
+        .from('app_settings')
+        .select('*')
+        .limit(1)
+        .single();
+
+      if (error) {
+        if (error.code !== 'PGRST116') { // Not found error
+          console.error('Error fetching settings:', error);
+        }
+        return;
+      }
+
+      if (data) {
+        setSettings(data as AppSettings);
+        
+        // Apply CSS variables for colors
+        document.documentElement.style.setProperty('--brand-primary', data.primary_color);
+        document.documentElement.style.setProperty('--brand-secondary', data.secondary_color);
+      }
     } catch (error) {
       console.error('Error in fetchSettings:', error);
     } finally {

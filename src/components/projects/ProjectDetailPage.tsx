@@ -101,7 +101,6 @@ export function ProjectDetailPage() {
       id: "1",
       title: "Campanha Redes Sociais Q3",
       client_id: "client-1",
-      user_id: "user-1", // Add missing property
       status: "in_progress",
       deadline: new Date().toISOString(),
       description: "Campanha para o terceiro trimestre com foco em engajamento e conversão. Inclui criação de conteúdo, design de peças e análise de métricas.",
@@ -111,7 +110,6 @@ export function ProjectDetailPage() {
       userId: "user-1",
       startDate: new Date().toISOString(),
       endDate: new Date(new Date().setMonth(new Date().getMonth() + 2)).toISOString(),
-      createdAt: new Date().toISOString(), // Add missing property
     };
     
     setProject(mockProject);

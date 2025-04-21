@@ -1,4 +1,3 @@
-
 // Mock data for the application
 // In a real app, this would be replaced with API calls
 
@@ -161,11 +160,11 @@ export const mockContracts: Contract[] = [
     user_id: "1",
     start_date: "2023-05-01T10:00:00Z",
     end_date: "2023-12-31T10:00:00Z",
+    total_value: 24000,
     value: 24000,
-    totalValue: 24000,
     description: "Serviços mensais de marketing digital",
     status: "active",
-    type: "custom",
+    type: "recurring",
     content: "Conteúdo do contrato",
     created_at: "2023-05-01T10:00:00Z",
     updated_at: "2023-05-01T10:00:00Z",
@@ -177,26 +176,14 @@ export const mockContracts: Contract[] = [
     user_id: "1",
     start_date: "2023-06-01T10:00:00Z",
     end_date: "2023-07-31T10:00:00Z",
+    total_value: 8000,
     value: 8000,
-    totalValue: 8000,
     description: "Desenvolvimento completo de website",
     status: "active",
-    type: "custom",
+    type: "one_time",
     content: "Conteúdo do contrato",
     created_at: "2023-06-01T10:00:00Z",
     updated_at: "2023-06-01T10:00:00Z",
-  },
-  {
-    id: "3",
-    title: "Website Redesign",
-    client_id: "client1",
-    user_id: "user1",
-    status: "active",
-    start_date: "2023-05-01",
-    end_date: "2023-07-01",
-    value: 5000,
-    created_at: "2023-04-25",
-    updated_at: "2023-04-25"
   },
 ];
 
@@ -345,64 +332,61 @@ export const mockFinancialRecords: FinancialRecord[] = [
 
 // Mock Dashboard Stats
 export const mockDashboardStats: DashboardStats = {
-  totalClients: 24,
-  activeProjects: 7,
-  pendingProposals: 3,
-  monthlyRevenue: 15750,
+  total_clients: 3,
+  active_projects: 2,
+  pending_invoices: 1,
+  monthly_revenue: 5280,
+  total_revenue: 5280,
+  total_expenses: 1420,
+  totalIncome: 5280,
+  totalExpenses: 1420,
+  activeClients: 3,
+  totalClients: 3,
+  monthlyRecords: [
+    {
+      month: "Jan",
+      income: 3000,
+      expenses: 800
+    },
+    {
+      month: "Fev",
+      income: 3500,
+      expenses: 1200
+    }
+  ]
 };
 
 // Mock Subscription Plans
 export const mockSubscriptionPlans: SubscriptionPlan[] = [
   {
     id: "1",
-    name: "Basic",
-    description: "For freelancers just starting out",
-    price: 9.99,
-    interval: "month",
-    is_popular: false,
+    name: "Plano Básico",
+    price: 49.90,
     features: [
-      { id: "1", name: "Up to 5 clients", included: true },
-      { id: "2", name: "Up to 10 proposals", included: true },
-      { id: "3", name: "Basic contract templates", included: true },
-      { id: "4", name: "Email support", included: true },
-      { id: "5", name: "Advanced reporting", included: false },
-      { id: "6", name: "Custom branding", included: false },
-      { id: "7", name: "API access", included: false },
+      "Até 10 clientes",
+      "Até 10 projetos",
+      "Criação de propostas",
+      "Gerenciamento financeiro básico",
     ],
+    is_popular: true,
+    interval: "monthly",
+    is_active: true
   },
   {
     id: "2",
-    name: "Pro",
-    description: "For established freelancers",
-    price: 24.99,
-    interval: "month",
+    name: "Plano Profissional",
+    price: 99.90,
+    features: [
+      "Clientes ilimitados",
+      "Projetos ilimitados",
+      "Propostas comerciais avançadas",
+      "Gerenciamento financeiro completo",
+      "Contratos personalizados",
+      "Relatórios avançados",
+    ],
     is_popular: true,
-    features: [
-      { id: "1", name: "Unlimited clients", included: true },
-      { id: "2", name: "Unlimited proposals", included: true },
-      { id: "3", name: "All contract templates", included: true },
-      { id: "4", name: "Priority support", included: true },
-      { id: "5", name: "Advanced reporting", included: true },
-      { id: "6", name: "Custom branding", included: true },
-      { id: "7", name: "API access", included: false },
-    ],
-  },
-  {
-    id: "3",
-    name: "Business",
-    description: "For agencies and teams",
-    price: 49.99,
-    interval: "month",
-    is_popular: false,
-    features: [
-      { id: "1", name: "Unlimited clients", included: true },
-      { id: "2", name: "Unlimited proposals", included: true },
-      { id: "3", name: "All contract templates", included: true },
-      { id: "4", name: "24/7 support", included: true },
-      { id: "5", name: "Advanced reporting", included: true },
-      { id: "6", name: "Custom branding", included: true },
-      { id: "7", name: "API access", included: true },
-    ],
+    interval: "monthly",
+    is_active: true
   },
 ];
 
@@ -497,8 +481,8 @@ export const createContract = (data: Partial<Contract>): Contract => {
     user_id: "1",
     start_date: data.start_date || new Date().toISOString(),
     end_date: data.end_date,
+    total_value: data.total_value || 0,
     value: data.value || 0,
-    totalValue: data.totalValue || 0,
     description: data.description || "",
     status: data.status || "draft",
     type: data.type || "custom",

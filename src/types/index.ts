@@ -1,94 +1,86 @@
-// Add any missing type definitions here
+export * from './business';
+export * from './clients';
+export * from './contracts';
+export * from './courses';
+
 export interface User {
   id: string;
+  auth_id: string;
   name: string;
   email: string;
-  role: string;
-  auth_id: string;
+  role: 'admin' | 'subscriber' | 'limited_access' | 'admin_staff';
   created_at: string;
   updated_at: string;
-  avatar: string;
-  isActive: boolean;
+  avatar?: string;
+  isActive?: boolean;
 }
 
-export interface AppSettings {
-  id: string;
-  business_name: string;
-  business_logo: string;
-  primary_color: string;
-  accent_color: string;
-  login_background: string;
-  user_id: string;
-  created_at: string;
-  updated_at: string;
-  // Added to fix errors
-  logo_url: string | null;
-  secondary_color: string;
-  login_title: string;
-  login_subtitle: string;
+export interface EnrolledUser extends User {
+  enrollmentId?: string;
 }
 
-export interface DashboardStats {
-  totalClients: number;
-  activeProjects: number;
-  pendingProposals: number;
-  monthlyRevenue: number;
-}
-
-export interface PlanFeature {
-  id: string;
-  name: string;
-  included: boolean;
-}
-
-export interface SubscriptionPlan {
-  id: string;
-  name: string;
-  description: string;
-  price: number;
-  interval: "month" | "year";
-  features: PlanFeature[];
-  is_popular: boolean;
-  type?: string;
-}
-
-// Adding Plan type for the components that use it
-export type Plan = SubscriptionPlan;
-
-export interface Contract {
+// Proposal-related types
+export interface Proposal {
   id: string;
   title: string;
   client_id: string;
-  user_id: string;
-  status: string;
-  start_date: string;
-  end_date: string | undefined;
-  value: number;
-  totalValue?: number;
-  description?: string;
+  status: 'draft' | 'sent' | 'accepted' | 'rejected';
   created_at: string;
   updated_at: string;
-  // Adding missing fields
-  type?: "template" | "custom";
-  content?: string;
+  expiration_date?: string;
+  total_value: number;
+  client?: any;
+  items?: ProposalItem[];
+  valid_until?: string;
+  payment_terms?: string;
+  installment_period?: string;
+  interest_rate?: number;
+  fifty_fifty?: boolean;
+  enable_accept_button?: boolean;
+  notes?: string;
+  requires_password?: boolean;
+  viewed_by_client?: boolean;
+  access_password?: string;
+  viewed_at?: string;
+  user_id?: string;
+  url_token?: string;
+  is_public?: boolean;
+  custom_attributes?: any;
 }
 
-// Adding Project and related types
+export interface ProposalItem {
+  id: string;
+  proposal_id: string;
+  description: string;
+  quantity: number;
+  unit_price: number;
+  total_price: number;
+  created_at: string;
+  updated_at: string;
+  name?: string;
+  price?: number;
+  total?: number;
+  service_id?: string;
+}
+
+// Project-related types
 export interface Project {
   id: string;
   title: string;
-  clientId: string;
-  client_id: string;
-  userId: string;
-  user_id: string;
-  startDate: string;
-  endDate?: string;
-  deadline: string;
-  status: string;
   description: string;
-  createdAt: string;
+  client_id: string;
+  clientId?: string;
+  status: 'pending' | 'in_progress' | 'completed';
+  deadline: string;
   created_at: string;
   updated_at: string;
+  client?: any;
+  tasks?: ProjectTask[];
+  startDate?: string;
+  endDate?: string;
+  userId?: string;
+  createdAt?: string;
+  user_id?: string;
 }
 
 export interface ProjectTask {
@@ -96,11 +88,12 @@ export interface ProjectTask {
   project_id: string;
   projectId?: string;
   title: string;
-  description: string;
-  status: string;
-  completed: boolean;
+  description?: string;
+  status: 'pending' | 'in_progress' | 'completed';
+  due_date?: string;
   created_at: string;
   updated_at: string;
+  completed?: boolean;
 }
 
 export interface ProjectFile {
@@ -111,108 +104,122 @@ export interface ProjectFile {
   file_type: string;
   size: number;
   uploaded_at: string;
-  type: string;
-  url: string;
+  projectId?: string;
   name?: string;
   uploadedAt?: string;
+  type?: string; 
+  url?: string;
 }
 
-// Adding Client type
-export interface Client {
+// Finance-related types
+export interface FinancialRecord {
   id: string;
-  email: string;
-  phone: string;
-  type: "business" | "individual";
-  company_name?: string;
-  trading_name?: string;
-  address?: string;
+  type: 'income' | 'expense';
+  amount: number;
+  description: string;
+  category: string;
+  date: string;
+  payment_method?: string;
+  status: 'pending' | 'completed';
   created_at: string;
   updated_at: string;
-  user_id: string;
-  status: string;
-  first_name?: string;
-  last_name?: string;
+  user_id?: string;
+  client_id?: string;
+  project_id?: string;
+  is_recurring?: boolean;
 }
 
-// Adding Service type
+// Service-related types
 export interface Service {
   id: string;
   name: string;
   description: string;
   price: number;
+  type: 'one_time' | 'recurring' | 'hourly';
   user_id: string;
-  userId: string;
   created_at: string;
   updated_at: string;
-  createdAt: string;
-  type: "one_time" | "recurring" | "hourly";
-  hourly_rate?: number;
-  duration?: string;
+  userId?: string;
   deadline?: string;
-  recurrence?: string;
+  duration?: string;
+  hourly_rate?: number;
+  recurrence?: 'daily' | 'weekly' | 'monthly' | 'quarterly' | 'yearly';
+  createdAt?: string;
 }
 
-// Adding Proposal and ProposalItem types
-export interface Proposal {
+// Plan-related types
+export interface Plan {
+  id: string;
+  name: string;
+  description: string;
+  price: number;
+  interval: 'monthly' | 'yearly';
+  features: PlanFeature[];
+  is_popular: boolean;
+  created_at: string;
+  updated_at: string;
+  type?: string;
+  trial_days?: number;
+  checkout_url?: string;
+  is_active?: boolean;
+  enabled?: boolean;
+}
+
+export interface PlanFeature {
+  name: string;
+  enabled: boolean;
+}
+
+// App settings
+export interface AppSettings {
+  logo_url?: string;
+  primary_color: string;
+  secondary_color: string;
+  login_title: string;
+  login_subtitle: string;
+}
+
+// Dashboard stats
+export interface DashboardStats {
+  total_clients: number;
+  active_projects: number;
+  pending_invoices: number;
+  monthly_revenue: number;
+  total_revenue?: number;
+  total_expenses?: number;
+  totalIncome?: number;
+  totalExpenses?: number;
+  activeClients?: number;
+  totalClients?: number;
+  monthlyRecords?: { month: string; income: number; expenses: number }[];
+}
+
+// Subscription plan
+export interface SubscriptionPlan {
+  id: string;
+  name: string;
+  price: number;
+  interval: 'monthly' | 'yearly';
+  features: string[];
+  is_popular: boolean;
+  is_active?: boolean;
+}
+
+// Contract type
+export interface Contract {
   id: string;
   title: string;
   client_id: string;
-  user_id: string;
-  total_value: number;
-  valid_until: string;
   status: string;
   created_at: string;
   updated_at: string;
-  is_public: boolean;
-  requires_password: boolean;
-  payment_terms: string;
-  installment_period?: number;
-  interest_rate?: number;
-  fifty_fifty?: boolean;
-  notes?: string;
-  viewed_by_client: boolean;
-  enable_accept_button: boolean;
-  url_token: string;
-  items: ProposalItem[];
-  client?: {
-    id: string;
-    first_name?: string;
-    last_name?: string;
-    company_name?: string;
-    trading_name?: string;
-    type: "business" | "individual";
-  };
-  access_password?: string;
-}
-
-export interface ProposalItem {
-  id: string;
-  proposal_id: string;
-  service_id?: string;
-  name: string;
+  start_date?: string;
+  end_date?: string;
+  total_value?: number;
+  payment_terms?: string;
   description?: string;
-  quantity: number;
-  price: number;
-  total: number;
-  unit_price: number;
-  total_price: number;
-  created_at: string;
-  updated_at: string;
-}
-
-// Adding FinancialRecord type
-export interface FinancialRecord {
-  id: string;
-  type: "income" | "expense";
-  amount: number;
-  description: string;
-  date: string;
-  category: string;
-  user_id: string;
-  client_id?: string;
-  project_id?: string;
-  is_recurring: boolean;
-  created_at: string;
-  updated_at: string;
-  status: string;
+  user_id?: string;
+  value?: number;
+  type?: string;
+  content?: string;
 }

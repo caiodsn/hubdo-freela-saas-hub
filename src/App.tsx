@@ -1,65 +1,84 @@
 
-import { Routes, Route } from 'react-router-dom';
+import React from 'react';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from '@/components/ui/toaster';
-import DashboardPage from './pages/admin/DashboardPage';
-import ClientsPage from './pages/admin/ClientsPage';
-import ClientDetailPage from './pages/admin/ClientDetailPage';
-import ProposalsPage from './pages/admin/ProposalsPage';
-import ProposalDetailPage from './pages/admin/ProposalDetailPage';
-import ProjectsPage from './pages/admin/ProjectsPage';
-import ProjectDetailPage from './pages/admin/ProjectDetailPage';
-import FinancialPage from './pages/admin/FinancialPage';
-import ServicesPage from './pages/admin/ServicesPage';
-import PlansPage from './pages/admin/PlansPage';
-import SettingsPage from './pages/admin/SettingsPage';
-import ContractsPage from './pages/admin/ContractsPage';
-import ContractDetailPage from './pages/admin/ContractDetailPage';
-import PublicProposalPage from './pages/PublicProposalPage';
-import { AuthProvider } from './contexts/AuthContext';
-import ProtectedRoute from './components/ProtectedRoute';
-import UsersPage from './pages/admin/UsersPage';
-import PublicRoute from './components/PublicRoute';
-import Login from './pages/auth/Login';
-import Register from './pages/auth/Register';
-import ForgotPassword from './pages/auth/ForgotPassword';
-import Welcome from './pages/auth/Welcome';
-import { AppSettingsProvider } from './contexts/AppSettingsContext';
+import { ThemeProvider } from './components/theme-provider';
+import { AuthProvider } from '@/contexts/AuthContext';
+import { AppSettingsProvider } from '@/contexts/AppSettingsContext';
+import Login from '@/pages/auth/Login';
+import Register from '@/pages/auth/Register';
+import Dashboard from '@/pages/Dashboard';
+import ClientsPage from '@/pages/clients/ClientsPage';
+import ServicesPage from '@/pages/services/ServicesPage';
+import ContractsPage from '@/pages/contracts/ContractsPage';
+import ProposalsPage from '@/pages/proposals/ProposalsPage';
+import EditProposalPage from '@/pages/proposals/EditProposalPage';
+import ViewProposalPage from '@/pages/proposals/ViewProposalPage';
+import ProjectsPage from '@/pages/projects/ProjectsPage';
+import FinancesPage from '@/pages/finances/FinancesPage';
+import BusinessDataPage from '@/pages/business/BusinessDataPage';
+import AppSettingsPage from '@/pages/admin/AppSettingsPage';
+import AdminDashboard from '@/pages/admin/AdminDashboard';
+import UsersManagementPage from '@/pages/users/UsersManagementPage';
+import PlansPage from '@/pages/admin/PlansPage';
+import ContractTemplatesPage from '@/pages/admin/ContractTemplatesPage';
+import CoursesPage from '@/pages/admin/CoursesPage';
+import CourseDetailPage from '@/pages/admin/CourseDetailPage';
+import PublicProposalPage from '@/pages/proposals/PublicProposalPage';
+import Welcome from '@/pages/auth/Welcome';
+import ProtectedRoute from '@/components/ProtectedRoute';
+import NotFound from '@/pages/NotFound';
 
 const queryClient = new QueryClient();
 
 function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
+    <div className="App">
+      <QueryClientProvider client={queryClient}>
         <AppSettingsProvider>
-          <Routes>
-            <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
-            <Route path="/register" element={<PublicRoute><Register /></PublicRoute>} />
-            <Route path="/forgot-password" element={<PublicRoute><ForgotPassword /></PublicRoute>} />
-            <Route path="/welcome" element={<PublicRoute><Welcome /></PublicRoute>} />
-            <Route path="/public/proposal/:token" element={<PublicRoute><PublicProposalPage /></PublicRoute>} />
-            
-            <Route path="/" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
-            <Route path="/admin/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
-            <Route path="/admin/clients" element={<ProtectedRoute><ClientsPage /></ProtectedRoute>} />
-            <Route path="/admin/clients/:id" element={<ProtectedRoute><ClientDetailPage /></ProtectedRoute>} />
-            <Route path="/admin/proposals" element={<ProtectedRoute><ProposalsPage /></ProtectedRoute>} />
-            <Route path="/admin/proposals/:id" element={<ProtectedRoute><ProposalDetailPage /></ProtectedRoute>} />
-            <Route path="/admin/projects" element={<ProtectedRoute><ProjectsPage /></ProtectedRoute>} />
-            <Route path="/admin/projects/:id" element={<ProtectedRoute><ProjectDetailPage /></ProtectedRoute>} />
-            <Route path="/admin/financial" element={<ProtectedRoute><FinancialPage /></ProtectedRoute>} />
-            <Route path="/admin/services" element={<ProtectedRoute><ServicesPage /></ProtectedRoute>} />
-            <Route path="/admin/plans" element={<ProtectedRoute><PlansPage /></ProtectedRoute>} />
-            <Route path="/admin/settings" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
-            <Route path="/admin/contracts" element={<ProtectedRoute><ContractsPage /></ProtectedRoute>} />
-            <Route path="/admin/contracts/:id" element={<ProtectedRoute><ContractDetailPage /></ProtectedRoute>} />
-            <Route path="/admin/users" element={<ProtectedRoute><UsersPage /></ProtectedRoute>} />
-          </Routes>
-          <Toaster />
+          <AuthProvider>
+            <ThemeProvider>
+              <Toaster />
+              <Routes>
+                {/* Public routes */}
+                <Route path="/" element={<Navigate to="/login" replace />} />
+                <Route path="/login" element={<Login />} />
+                <Route path="/register" element={<Register />} />
+                <Route path="/welcome" element={<Welcome />} />
+                <Route path="/proposta/:token" element={<PublicProposalPage />} />
+                
+                {/* Protected routes */}
+                <Route element={<ProtectedRoute />}>
+                  <Route path="/dashboard" element={<Dashboard />} />
+                  <Route path="/clients" element={<ClientsPage />} />
+                  <Route path="/services" element={<ServicesPage />} />
+                  <Route path="/contracts" element={<ContractsPage />} />
+                  <Route path="/proposals" element={<ProposalsPage />} />
+                  <Route path="/proposals/:id/edit" element={<EditProposalPage />} />
+                  <Route path="/proposals/:id" element={<ViewProposalPage />} />
+                  <Route path="/projects" element={<ProjectsPage />} />
+                  <Route path="/finances" element={<FinancesPage />} />
+                  <Route path="/business" element={<BusinessDataPage />} />
+                  <Route path="/settings" element={<AppSettingsPage />} />
+                  
+                  {/* Admin routes */}
+                  <Route path="/admin/dashboard" element={<AdminDashboard />} />
+                  <Route path="/admin/users" element={<UsersManagementPage />} />
+                  <Route path="/admin/plans" element={<PlansPage />} />
+                  <Route path="/admin/templates" element={<ContractTemplatesPage />} />
+                  <Route path="/admin/courses" element={<CoursesPage />} />
+                  <Route path="/admin/courses/:id" element={<CourseDetailPage />} />
+                  <Route path="/admin/settings" element={<AppSettingsPage />} />
+                </Route>
+                
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </ThemeProvider>
+          </AuthProvider>
         </AppSettingsProvider>
-      </AuthProvider>
-    </QueryClientProvider>
+      </QueryClientProvider>
+    </div>
   );
 }
 

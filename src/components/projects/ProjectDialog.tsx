@@ -58,15 +58,13 @@ export function ProjectDialog({ isOpen, onClose, onSave, project }: ProjectDialo
       description,
       status,
       client_id: clientId,
-      user_id: project?.user_id || "current-user", // Add missing property
       deadline: endDate?.toISOString() || new Date().toISOString(),
       created_at: project?.created_at || new Date().toISOString(),
       updated_at: new Date().toISOString(),
       clientId,
-      userId: project?.userId || "current-user",
+      userId: project?.userId || "current-user", // Would come from auth context in a real app
       startDate: startDate.toISOString(),
       endDate: endDate?.toISOString(),
-      createdAt: project?.createdAt || new Date().toISOString(), // Add missing property
     };
     
     onSave(updatedProject);

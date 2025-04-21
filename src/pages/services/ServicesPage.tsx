@@ -39,10 +39,8 @@ export default function ServicesPage() {
           duration: service.duration || undefined,
           deadline: service.deadline || undefined,
           user_id: service.user_id,
-          userId: service.user_id, // Add missing fields
           created_at: service.created_at,
-          updated_at: service.updated_at,
-          createdAt: service.created_at, // Add missing fields
+          updated_at: service.updated_at
         }));
 
         return mappedServices;

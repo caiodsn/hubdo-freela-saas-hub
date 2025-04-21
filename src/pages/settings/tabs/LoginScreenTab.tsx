@@ -22,7 +22,7 @@ export function LoginScreenTab({
         <Label>Título da Tela de Login</Label>
         <Input 
           value={settings.login_title}
-          onChange={(e) => setSettings(prev => ({...prev, login_title: e.target.value}))}
+          onChange={(e) => setSettings({...settings, login_title: e.target.value})}
           placeholder="Título da tela de login"
           className="mt-1"
         />
@@ -32,7 +32,7 @@ export function LoginScreenTab({
         <Label>Subtítulo da Tela de Login</Label>
         <Input 
           value={settings.login_subtitle}
-          onChange={(e) => setSettings(prev => ({...prev, login_subtitle: e.target.value}))}
+          onChange={(e) => setSettings({...settings, login_subtitle: e.target.value})}
           placeholder="Subtítulo da tela de login"
           className="mt-1"
         />
