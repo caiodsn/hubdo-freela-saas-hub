@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from '@/components/ui/toaster';
 import { ThemeProvider } from './components/theme-provider';
@@ -38,39 +38,37 @@ function App() {
           <AuthProvider>
             <ThemeProvider>
               <Toaster />
-              <BrowserRouter>
-                <Routes>
-                  {/* Public routes */}
-                  <Route path="/" element={<Navigate to="/login" replace />} />
-                  <Route path="/login" element={<Login />} />
-                  <Route path="/register" element={<Register />} />
-                  <Route path="/welcome" element={<Welcome />} />
-                  <Route path="/proposta/:token" element={<PublicProposalPage />} />
+              <Routes>
+                {/* Public routes */}
+                <Route path="/" element={<Navigate to="/login" replace />} />
+                <Route path="/login" element={<Login />} />
+                <Route path="/register" element={<Register />} />
+                <Route path="/welcome" element={<Welcome />} />
+                <Route path="/proposta/:token" element={<PublicProposalPage />} />
+                
+                {/* Protected routes */}
+                <Route element={<ProtectedRoute />}>
+                  <Route path="/dashboard" element={<Dashboard />} />
+                  <Route path="/clients" element={<ClientsPage />} />
+                  <Route path="/services" element={<ServicesPage />} />
+                  <Route path="/contracts" element={<ContractsPage />} />
+                  <Route path="/proposals" element={<ProposalsPage />} />
+                  <Route path="/proposals/:id/edit" element={<EditProposalPage />} />
+                  <Route path="/proposals/:id" element={<ViewProposalPage />} />
+                  <Route path="/projects" element={<ProjectsPage />} />
+                  <Route path="/finances" element={<FinancesPage />} />
+                  <Route path="/business" element={<BusinessDataPage />} />
+                  <Route path="/settings" element={<AppSettingsPage />} />
                   
-                  {/* Protected routes */}
-                  <Route element={<ProtectedRoute />}>
-                    <Route path="/dashboard" element={<Dashboard />} />
-                    <Route path="/clients" element={<ClientsPage />} />
-                    <Route path="/services" element={<ServicesPage />} />
-                    <Route path="/contracts" element={<ContractsPage />} />
-                    <Route path="/proposals" element={<ProposalsPage />} />
-                    <Route path="/proposals/:id/edit" element={<EditProposalPage />} />
-                    <Route path="/proposals/:id" element={<ViewProposalPage />} />
-                    <Route path="/projects" element={<ProjectsPage />} />
-                    <Route path="/finances" element={<FinancesPage />} />
-                    <Route path="/business" element={<BusinessDataPage />} />
-                    <Route path="/settings" element={<AppSettingsPage />} />
-                    
-                    {/* Admin routes */}
-                    <Route path="/admin/dashboard" element={<AdminDashboard />} />
-                    <Route path="/admin/users" element={<UsersManagementPage />} />
-                    <Route path="/admin/plans" element={<PlansPage />} />
-                    <Route path="/admin/templates" element={<ContractTemplatesPage />} />
-                  </Route>
-                  
-                  <Route path="*" element={<NotFound />} />
-                </Routes>
-              </BrowserRouter>
+                  {/* Admin routes */}
+                  <Route path="/admin/dashboard" element={<AdminDashboard />} />
+                  <Route path="/admin/users" element={<UsersManagementPage />} />
+                  <Route path="/admin/plans" element={<PlansPage />} />
+                  <Route path="/admin/templates" element={<ContractTemplatesPage />} />
+                </Route>
+                
+                <Route path="*" element={<NotFound />} />
+              </Routes>
             </ThemeProvider>
           </AuthProvider>
         </AppSettingsProvider>
