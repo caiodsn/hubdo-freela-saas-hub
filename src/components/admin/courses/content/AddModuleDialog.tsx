@@ -55,7 +55,7 @@ export function AddModuleDialog({
         .insert({
           course_id: courseId,
           title,
-          description: description || undefined,
+          description: description || null,
           position
         });
       

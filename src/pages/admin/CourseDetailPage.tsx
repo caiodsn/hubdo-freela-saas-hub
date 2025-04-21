@@ -1,4 +1,3 @@
-
 import { useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -12,13 +11,11 @@ import { AddModuleDialog } from '@/components/admin/courses/content/AddModuleDia
 import ModuleList from '@/components/admin/courses/content/ModuleList';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
-import { useAuth } from '@/contexts/AuthContext';
 
 export default function CourseDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { user } = useAuth();
   const [isAddModuleOpen, setIsAddModuleOpen] = useState(false);
   
   const fetchCourse = useCallback(async () => {
@@ -70,7 +67,8 @@ export default function CourseDetailPage() {
   const { data: course, isLoading: isLoadingCourse } = useQuery({
     queryKey: ['admin-course', id],
     queryFn: fetchCourse,
-    enabled: !!id && !!user,
+    enabled: !!id,
+    retry: 1
   });
   
   const { 
@@ -80,7 +78,8 @@ export default function CourseDetailPage() {
   } = useQuery({
     queryKey: ['admin-course-modules', id],
     queryFn: fetchModules,
-    enabled: !!id && !!user,
+    enabled: !!id,
+    retry: 1
   });
 
   const getAccessTypeBadge = (type: Course['access_type']) => {
