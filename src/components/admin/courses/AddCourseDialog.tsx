@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -42,11 +41,12 @@ export function AddCourseDialog({
   const [accessType, setAccessType] = useState<"free" | "locked">("locked");
   const [checkoutUrl, setCheckoutUrl] = useState("");
   const [coverImageUrl, setCoverImageUrl] = useState("");
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setErrorMessage(null);
 
-    // Validação básica
     if (!title) {
       toast({
         title: "Erro",
@@ -56,7 +56,6 @@ export function AddCourseDialog({
       return;
     }
 
-    // Verificação de autenticação
     if (!user || !user.auth_id) {
       toast({
         title: "Erro de autenticação",
@@ -69,7 +68,6 @@ export function AddCourseDialog({
     try {
       setLoading(true);
 
-      // Use consulta direta sem RLS complexa
       const newCourse = {
         title,
         description: description || null,
@@ -85,7 +83,7 @@ export function AddCourseDialog({
         .select();
 
       if (error) {
-        console.error("Erro ao adicionar curso:", error);
+        setErrorMessage(error.message ?? "Ocorreu um erro ao adicionar o curso");
         toast({
           title: "Erro ao adicionar curso",
           description: error.message || "Ocorreu um erro ao adicionar o curso",
@@ -99,7 +97,6 @@ export function AddCourseDialog({
         description: "O curso foi adicionado com sucesso",
       });
 
-      // Limpa os campos do formulário
       setTitle("");
       setDescription("");
       setAccessType("locked");
@@ -108,6 +105,7 @@ export function AddCourseDialog({
 
       onSuccess();
     } catch (error: any) {
+      setErrorMessage(error?.message || "Ocorreu um erro inesperado.");
       console.error("Exceção ao adicionar curso:", error);
       toast({
         title: "Exceção ao adicionar curso",
@@ -197,6 +195,12 @@ export function AddCourseDialog({
               </div>
             )}
           </div>
+          
+          {errorMessage && (
+            <div className="bg-red-100 text-red-700 rounded px-3 py-2 mb-3 text-sm">
+              {errorMessage}
+            </div>
+          )}
           
           <DialogFooter>
             <Button 

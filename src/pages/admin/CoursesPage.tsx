@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from "@/integrations/supabase/client";
@@ -26,30 +25,34 @@ export default function CoursesPage() {
   const { user } = useAuth();
   const { toast } = useToast();
   
+  const isAdmin = user?.role === "admin";
+
   const { data: courses, isLoading, error, refetch } = useQuery({
     queryKey: ['adminCourses', retryAttempts, user?.auth_id],
     queryFn: async () => {
       if (!user?.auth_id) {
         throw new Error("Usuário não autenticado");
       }
-      
+
       try {
-        // Usar função de consulta simples sem RLS complexa
-        const { data, error } = await supabase
-          .from('courses')
-          .select('*')
-          .order('created_at', { ascending: false });
-        
+        let query = supabase.from("courses").select("*").order("created_at", { ascending: false });
+
+        if (!isAdmin) {
+          query = query.eq("user_id", user.auth_id);
+        }
+
+        const { data, error } = await query;
+
         if (error) {
           throw error;
         }
-        
+
         return data as Course[];
-      } catch (error) {
+      } catch (error: any) {
         console.error("Erro ao carregar cursos:", error);
         toast({
           title: "Erro ao carregar cursos",
-          description: "Não foi possível carregar a lista de cursos. Tente novamente.",
+          description: (error?.message || "Não foi possível carregar a lista de cursos.") + (error?.details ? ` Detalhes: ${error?.details}` : ""),
           variant: "destructive",
         });
         throw error;

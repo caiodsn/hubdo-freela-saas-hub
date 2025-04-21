@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -45,6 +44,7 @@ export function EditCourseDialog({
   );
   const [checkoutUrl, setCheckoutUrl] = useState(course.checkout_url || "");
   const [coverImageUrl, setCoverImageUrl] = useState(course.cover_image || "");
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
     setTitle(course.title || "");
@@ -56,6 +56,7 @@ export function EditCourseDialog({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setErrorMessage(null);
 
     if (!title) {
       toast({
@@ -82,14 +83,18 @@ export function EditCourseDialog({
         .update(updatedCourse)
         .eq("id", course.id);
 
-      if (error) throw error;
+      if (error) {
+        setErrorMessage(error.message ?? "Erro desconhecido ao atualizar o curso.");
+        throw error;
+      }
 
       onSuccess();
     } catch (error: any) {
+      setErrorMessage(error?.message || "Ocorreu um erro ao atualizar.");
       console.error("Error updating course:", error);
       toast({
         title: "Erro ao atualizar curso",
-        description: error.message || "Ocorreu um erro ao atualizar o curso",
+        description: error?.message || "Ocorreu um erro ao atualizar o curso",
         variant: "destructive",
       });
     } finally {
@@ -172,6 +177,12 @@ export function EditCourseDialog({
                 <p className="text-sm text-muted-foreground">
                   Link para a página de pagamento/checkout do curso
                 </p>
+              </div>
+            )}
+
+            {errorMessage && (
+              <div className="bg-red-100 text-red-700 rounded px-3 py-2 mb-3 text-sm">
+                {errorMessage}
               </div>
             )}
           </div>
