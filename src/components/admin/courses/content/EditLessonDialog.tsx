@@ -19,7 +19,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { supabase } from "@/integrations/supabase/client";
+import { extendedSupabase as supabase } from "@/integrations/supabase/extended-client";
 import { useToast } from "@/hooks/use-toast";
 import { CourseLesson } from '@/types';
 import { Editor } from '@/components/admin/courses/content/RichTextEditor';

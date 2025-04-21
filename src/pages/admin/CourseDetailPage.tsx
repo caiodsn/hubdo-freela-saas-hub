@@ -3,7 +3,7 @@ import { useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, PlusCircle } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
+import { extendedSupabase as supabase } from '@/integrations/supabase/extended-client';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -149,21 +149,23 @@ export default function CourseDetailPage() {
         </Button>
       </div>
       
-      <div className="flex items-center justify-between">
-        <div className="space-y-1">
-          <h1 className="text-3xl font-bold tracking-tight flex items-center gap-3">
-            {course.title}
-            {getAccessTypeBadge(course.access_type)}
-          </h1>
-          {course.description && (
-            <p className="text-muted-foreground">{course.description}</p>
-          )}
+      {course && (
+        <div className="flex items-center justify-between">
+          <div className="space-y-1">
+            <h1 className="text-3xl font-bold tracking-tight flex items-center gap-3">
+              {course.title}
+              {getAccessTypeBadge(course.access_type)}
+            </h1>
+            {course.description && (
+              <p className="text-muted-foreground">{course.description}</p>
+            )}
+          </div>
+          <Button onClick={() => setIsAddModuleOpen(true)}>
+            <PlusCircle className="h-4 w-4 mr-2" />
+            Novo Módulo
+          </Button>
         </div>
-        <Button onClick={() => setIsAddModuleOpen(true)}>
-          <PlusCircle className="h-4 w-4 mr-2" />
-          Novo Módulo
-        </Button>
-      </div>
+      )}
       
       {isLoadingModules ? (
         <div className="space-y-4">
@@ -181,7 +183,7 @@ export default function CourseDetailPage() {
           ))}
         </div>
       ) : modules.length > 0 ? (
-        <ModuleList modules={modules} courseId={course.id} onModulesChange={refetchModules} />
+        <ModuleList modules={modules} courseId={id!} onModulesChange={refetchModules} />
       ) : (
         <Card>
           <CardContent className="py-12 text-center">
