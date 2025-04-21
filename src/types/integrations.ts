@@ -1,4 +1,3 @@
-
 import { Database } from "@/integrations/supabase/types";
 
 // This file augments the Supabase database types with our new tables
@@ -41,6 +40,7 @@ export type CustomTables = {
       updated_at?: string;
     };
   };
+  
   course_modules: {
     Row: {
       id: string;
@@ -70,6 +70,7 @@ export type CustomTables = {
       updated_at?: string;
     };
   };
+
   course_lessons: {
     Row: {
       id: string;
@@ -120,26 +121,7 @@ export type CustomTables = {
       updated_at?: string;
     };
   };
-  course_enrollments: {
-    Row: {
-      id: string;
-      course_id: string;
-      user_id: string;
-      enrolled_at: string;
-    };
-    Insert: {
-      id?: string;
-      course_id: string;
-      user_id: string;
-      enrolled_at?: string;
-    };
-    Update: {
-      id?: string;
-      course_id?: string;
-      user_id?: string;
-      enrolled_at?: string;
-    };
-  };
+
   lesson_progress: {
     Row: {
       id: string;
@@ -148,6 +130,7 @@ export type CustomTables = {
       completed: boolean;
       last_position: number | null;
       updated_at: string;
+      created_at: string;
     };
     Insert: {
       id?: string;
@@ -156,6 +139,7 @@ export type CustomTables = {
       completed?: boolean;
       last_position?: number | null;
       updated_at?: string;
+      created_at?: string;
     };
     Update: {
       id?: string;
@@ -164,6 +148,7 @@ export type CustomTables = {
       completed?: boolean;
       last_position?: number | null;
       updated_at?: string;
+      created_at?: string;
     };
   };
 }
