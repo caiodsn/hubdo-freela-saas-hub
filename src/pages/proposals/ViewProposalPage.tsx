@@ -42,10 +42,10 @@ export default function ViewProposalPage() {
       
       // Transform the data to match our ProposalItem interface
       if (data.items && Array.isArray(data.items)) {
-        data.items = data.items.map((item: any): ProposalItem => ({
+        data.items = data.items.map((item: any) => ({
           id: item.id,
           proposal_id: item.proposal_id,
-          name: item.name || "",
+          name: item.name || "", // Ensure name is always a string
           description: item.description || "",
           quantity: item.quantity,
           unit_price: item.price || 0,

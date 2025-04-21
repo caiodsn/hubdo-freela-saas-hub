@@ -23,6 +23,8 @@ import AdminDashboard from '@/pages/admin/AdminDashboard';
 import UsersManagementPage from '@/pages/users/UsersManagementPage';
 import PlansPage from '@/pages/admin/PlansPage';
 import ContractTemplatesPage from '@/pages/admin/ContractTemplatesPage';
+import CoursesPage from '@/pages/admin/CoursesPage';
+import CourseDetailPage from '@/pages/admin/CourseDetailPage';
 import PublicProposalPage from '@/pages/proposals/PublicProposalPage';
 import Welcome from '@/pages/auth/Welcome';
 import ProtectedRoute from '@/components/ProtectedRoute';
@@ -65,6 +67,8 @@ function App() {
                   <Route path="/admin/users" element={<UsersManagementPage />} />
                   <Route path="/admin/plans" element={<PlansPage />} />
                   <Route path="/admin/templates" element={<ContractTemplatesPage />} />
+                  <Route path="/admin/courses" element={<CoursesPage />} />
+                  <Route path="/admin/courses/:id" element={<CourseDetailPage />} />
                 </Route>
                 
                 <Route path="*" element={<NotFound />} />
