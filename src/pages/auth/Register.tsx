@@ -5,15 +5,17 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { EyeIcon, EyeOffIcon, UserPlusIcon } from "lucide-react";
+import { EyeIcon, EyeOffIcon, UserPlusIcon, Loader2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useAuthRedirect } from "@/hooks/useAuthRedirect";
 import { useToast } from "@/hooks/use-toast";
+import { useAppSettings } from '@/contexts/AppSettingsContext';
 
 export default function Register() {
   const { signUp } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { settings } = useAppSettings();
   const [showPassword, setShowPassword] = useState(false);
   const [isRegistering, setIsRegistering] = useState(false);
   const [formData, setFormData] = useState({
@@ -123,8 +125,21 @@ export default function Register() {
     <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full">
         <div className="text-center mb-10">
-          <h1 className="text-3xl font-extrabold text-brand-primary">HubdoFreela</h1>
-          <p className="mt-2 text-gray-600">Gerencie seu negócio freelancer de forma simples</p>
+          {settings.logo_url && (
+            <img 
+              src={settings.logo_url} 
+              alt="Logo" 
+              className="mx-auto h-16 mb-4 object-contain"
+              style={{ maxWidth: 180 }}
+            />
+          )}
+          <h1 
+            className="text-3xl font-extrabold" 
+            style={{ color: settings.primary_color }}
+          >
+            {settings.login_title || "HubdoFreela"}
+          </h1>
+          <p className="mt-2 text-gray-600">{settings.login_subtitle || "Gerencie seu negócio freelancer de forma simples"}</p>
         </div>
 
         <Card className="shadow-lg border-0">
@@ -223,11 +238,18 @@ export default function Register() {
             <CardFooter className="flex flex-col space-y-4">
               <Button
                 type="submit"
-                className="w-full bg-brand-primary hover:bg-brand-primary/90"
+                className="w-full"
                 disabled={isRegistering}
+                style={{ 
+                  backgroundColor: settings.primary_color,
+                  borderColor: settings.primary_color
+                }}
               >
                 {isRegistering ? (
-                  "Criando conta..."
+                  <>
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    Criando conta...
+                  </>
                 ) : (
                   <>
                     <UserPlusIcon className="mr-2 h-4 w-4" />
@@ -239,7 +261,8 @@ export default function Register() {
                 Já possui uma conta?{" "}
                 <Link
                   to="/login"
-                  className="font-medium text-brand-primary hover:underline"
+                  className="font-medium hover:underline"
+                  style={{ color: settings.primary_color }}
                 >
                   Entrar
                 </Link>

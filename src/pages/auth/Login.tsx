@@ -78,20 +78,21 @@ export default function Login() {
     <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full">
         <div className="text-center mb-10">
-          {settings.logo_url ? (
+          {settings.logo_url && (
             <img 
               src={settings.logo_url} 
               alt="Logo" 
               className="mx-auto h-16 mb-4 object-contain"
+              style={{ maxWidth: 180 }}
             />
-          ) : null}
+          )}
           <h1 
             className="text-3xl font-extrabold" 
             style={{ color: settings.primary_color }}
           >
-            {settings.login_title}
+            {settings.login_title || "HubdoFreela"}
           </h1>
-          <p className="mt-2 text-gray-600">{settings.login_subtitle}</p>
+          <p className="mt-2 text-gray-600">{settings.login_subtitle || "Gerencie seu negócio freelancer de forma simples"}</p>
         </div>
 
         <Card className="shadow-lg border-0">
@@ -126,7 +127,8 @@ export default function Login() {
                   <Label htmlFor="password">Senha</Label>
                   <Link
                     to="/forgot-password"
-                    className="text-sm text-brand-primary hover:underline"
+                    className="text-sm hover:underline"
+                    style={{ color: settings.primary_color }}
                   >
                     Esqueceu a senha?
                   </Link>
