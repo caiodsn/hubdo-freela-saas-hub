@@ -1,3 +1,4 @@
+
 import { useParams, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -122,6 +123,28 @@ export default function ViewProposalPage() {
       </div>
     );
   }
+
+  const getClientName = () => {
+    if (!proposal?.client) return "Cliente não selecionado";
+    return proposal.client.type === "business"
+      ? proposal.client.trading_name || proposal.client.company_name
+      : `${proposal.client.first_name} ${proposal.client.last_name}`;
+  };
+
+  const copyPublicLink = () => {
+    if (!proposal) return;
+    const url = `${window.location.origin}/proposta/${proposal.url_token}`;
+    navigator.clipboard.writeText(url);
+    toast({
+      title: "Link copiado!",
+      description: "O link público foi copiado para a área de transferência.",
+    });
+  };
+
+  const openPublicLink = () => {
+    if (!proposal) return;
+    window.open(`/proposta/${proposal.url_token}`, "_blank");
+  };
 
   return (
     <div className="space-y-6">

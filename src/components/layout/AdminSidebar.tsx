@@ -9,11 +9,6 @@ export function AdminSidebar() {
   const location = useLocation();
   const currentPath = location.pathname;
   
-  // Only show admin sidebar for admin users
-  if (!isAdmin()) {
-    return null;
-  }
-  
   const sidebarItems = [
     {
       title: "Dashboard",
@@ -38,22 +33,29 @@ export function AdminSidebar() {
   ];
   
   return (
-    <div className="space-y-1">
-      {sidebarItems.map((item, index) => (
-        <Link
-          key={index}
-          to={item.path}
-          className={cn(
-            "flex items-center rounded-md px-3 py-2 text-sm transition-colors",
-            currentPath === item.path 
-              ? "bg-primary text-white" 
-              : "hover:bg-muted"
-          )}
-        >
-          {item.icon}
-          <span>{item.title}</span>
-        </Link>
-      ))}
+    <div className="h-full bg-white border-r border-gray-200 w-64 p-4">
+      <div className="mb-6 px-2">
+        <h2 className="text-lg font-bold">Painel Admin</h2>
+      </div>
+      <div className="space-y-1">
+        {sidebarItems.map((item, index) => (
+          <Link
+            key={index}
+            to={item.path}
+            className={cn(
+              "flex items-center rounded-md px-3 py-2 text-sm transition-colors",
+              currentPath === item.path 
+                ? "bg-primary text-white" 
+                : "hover:bg-muted"
+            )}
+          >
+            {item.icon}
+            <span>{item.title}</span>
+          </Link>
+        ))}
+      </div>
     </div>
   );
 }
+
+export default AdminSidebar;
