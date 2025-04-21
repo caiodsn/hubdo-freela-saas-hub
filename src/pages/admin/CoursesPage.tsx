@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { PlusCircle } from 'lucide-react';
@@ -14,8 +13,10 @@ import { useToast } from '@/hooks/use-toast';
 export default function CoursesPage() {
   const [isNewCourseDialogOpen, setIsNewCourseDialogOpen] = useState(false);
   const { toast } = useToast();
+  
+  const [queryError, setQueryError] = useState<Error | null>(null);
 
-  const { data: courses = [], isLoading, error, refetch } = useQuery({
+  const { data: courses = [], isLoading, refetch } = useQuery({
     queryKey: ['admin-courses'],
     queryFn: async () => {
       try {
@@ -35,13 +36,19 @@ export default function CoursesPage() {
         return data as Course[];
       } catch (error) {
         console.error('Exception while fetching courses:', error);
-        throw error;
+        setQueryError(error instanceof Error ? error : new Error('Unknown error'));
+        return [];
       }
     },
+    onError: (error) => {
+      console.error('Error in courses query:', error);
+      setQueryError(error);
+    }
   });
 
-  if (error) {
-    console.error('Error in courses query:', error);
+  if (queryError) {
+    setQueryError(null);
+    
     toast({
       title: "Erro ao carregar cursos",
       description: "Ocorreu um erro ao carregar os cursos. Por favor, tente novamente.",

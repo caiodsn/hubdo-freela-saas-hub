@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronDown, ChevronUp, Edit, PlusCircle, Trash2 } from 'lucide-react';
@@ -8,22 +9,6 @@ import { supabase } from '@/integrations/supabase/client';
 import { AddLessonDialog } from './AddLessonDialog';
 import { EditModuleDialog } from './EditModuleDialog';
 import LessonItem from './LessonItem';
-
-export interface AddLessonDialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  moduleId: string;
-  moduleName: string;
-  onLessonAdded: () => void;
-  position: number;
-}
-
-export interface EditModuleDialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  module: CourseModule;
-  onUpdate: () => void;
-}
 
 interface ModuleListProps {
   modules: CourseModule[];
@@ -162,7 +147,7 @@ export default function ModuleList({ modules, courseId, onModulesChange }: Modul
             onOpenChange={setIsAddLessonOpen}
             moduleId={currentModule.id}
             moduleName={currentModule.title}
-            onLessonAdded={refetchLessons}
+            onLessonAdded={() => refetchLessons()}
             position={lessonsMap[currentModule.id]?.length || 0}
           />
           

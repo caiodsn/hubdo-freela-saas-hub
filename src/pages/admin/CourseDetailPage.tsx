@@ -11,14 +11,6 @@ import { AddModuleDialog } from '@/components/admin/courses/content/AddModuleDia
 import ModuleList from '@/components/admin/courses/content/ModuleList';
 import { Badge } from '@/components/ui/badge';
 
-export interface AddModuleDialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  courseId: string;
-  onModuleAdded: () => void;
-  position: number;
-}
-
 export default function CourseDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -167,7 +159,7 @@ export default function CourseDetailPage() {
         open={isAddModuleOpen} 
         onOpenChange={setIsAddModuleOpen}
         courseId={course.id}
-        onModuleAdded={refetchModules}
+        onModuleAdded={() => refetchModules()}
         position={modules.length}
       />
     </div>
