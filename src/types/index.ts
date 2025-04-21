@@ -11,10 +11,48 @@ export interface User {
   role: 'admin' | 'subscriber' | 'limited_access' | 'admin_staff';
   created_at: string;
   updated_at: string;
-  avatar?: string; // Add this missing field to fix avatar-related errors
+  avatar?: string;
 }
 
-// Adding missing types that were referenced in import statements
+// Course-related types
+export interface Course {
+  id: string;
+  title: string;
+  description: string;
+  cover_image?: string;
+  status: 'draft' | 'published' | 'archived';
+  user_id: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CourseModule {
+  id: string;
+  title: string;
+  description?: string;
+  order: number;
+  course_id: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CourseLesson {
+  id: string;
+  title: string;
+  content: string;
+  video_url?: string;
+  duration?: number;
+  order: number;
+  module_id: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface EnrolledUser extends User {
+  enrollmentId: string;
+}
+
+// Proposal-related types
 export interface Proposal {
   id: string;
   title: string;
@@ -26,6 +64,19 @@ export interface Proposal {
   total_value: number;
   client?: any;
   items?: ProposalItem[];
+  valid_until?: string;
+  payment_terms?: string;
+  installment_period?: string;
+  interest_rate?: number;
+  fifty_fifty?: boolean;
+  enable_accept_button?: boolean;
+  notes?: string;
+  requires_password?: boolean;
+  viewed_by_client?: boolean;
+  access_password?: string;
+  viewed_at?: string;
+  user_id?: string;
+  url_token?: string;
 }
 
 export interface ProposalItem {
@@ -37,8 +88,12 @@ export interface ProposalItem {
   total_price: number;
   created_at: string;
   updated_at: string;
+  name?: string;
+  price?: number;
+  total?: number;
 }
 
+// Project-related types
 export interface Project {
   id: string;
   title: string;
@@ -50,6 +105,11 @@ export interface Project {
   updated_at: string;
   client?: any;
   tasks?: ProjectTask[];
+  startDate?: string;
+  endDate?: string;
+  clientId?: string;
+  userId?: string;
+  createdAt?: string;
 }
 
 export interface ProjectTask {
@@ -61,6 +121,8 @@ export interface ProjectTask {
   due_date?: string;
   created_at: string;
   updated_at: string;
+  projectId?: string;
+  completed?: boolean;
 }
 
 export interface ProjectFile {
@@ -71,8 +133,12 @@ export interface ProjectFile {
   file_type: string;
   size: number;
   uploaded_at: string;
+  projectId?: string;
+  name?: string;
+  uploadedAt?: string;
 }
 
+// Finance-related types
 export interface FinancialRecord {
   id: string;
   type: 'income' | 'expense';
@@ -86,6 +152,7 @@ export interface FinancialRecord {
   updated_at: string;
 }
 
+// Service-related types
 export interface Service {
   id: string;
   name: string;
@@ -95,8 +162,11 @@ export interface Service {
   user_id: string;
   created_at: string;
   updated_at: string;
+  userId?: string;
+  deadline?: string;
 }
 
+// Plan-related types
 export interface Plan {
   id: string;
   name: string;
@@ -107,8 +177,14 @@ export interface Plan {
   is_popular: boolean;
   created_at: string;
   updated_at: string;
+  type?: string;
+  trial_days?: number;
+  checkout_url?: string;
+  is_active?: boolean;
+  enabled?: boolean;
 }
 
+// App settings
 export interface AppSettings {
   logo_url?: string;
   primary_color: string;
@@ -117,6 +193,7 @@ export interface AppSettings {
   login_subtitle: string;
 }
 
+// Dashboard stats
 export interface DashboardStats {
   total_clients: number;
   active_projects: number;
@@ -124,6 +201,7 @@ export interface DashboardStats {
   monthly_revenue: number;
 }
 
+// Subscription plan
 export interface SubscriptionPlan {
   id: string;
   name: string;
@@ -131,4 +209,19 @@ export interface SubscriptionPlan {
   interval: 'monthly' | 'yearly';
   features: string[];
   is_popular: boolean;
+}
+
+// Add Contract type
+export interface Contract {
+  id: string;
+  title: string;
+  client_id: string;
+  status: string;
+  created_at: string;
+  updated_at: string;
+  start_date?: string;
+  end_date?: string;
+  total_value?: number;
+  payment_terms?: string;
+  description?: string;
 }
