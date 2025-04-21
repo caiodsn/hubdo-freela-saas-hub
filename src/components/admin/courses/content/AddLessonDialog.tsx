@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -12,7 +11,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import Editor from '@/components/admin/courses/content/RichTextEditor';
+import { Editor } from '@/components/admin/courses/content/RichTextEditor';
 
 const lessonSchema = z.object({
   title: z.string().min(1, 'O título é obrigatório'),
@@ -190,7 +189,7 @@ export function AddLessonDialog({
               <div className="space-y-2">
                 <FormLabel>Conteúdo</FormLabel>
                 <Editor 
-                  initialContent={editorContent} 
+                  initialValue={editorContent} 
                   onChange={(content) => setEditorContent(content)}
                 />
                 <FormField

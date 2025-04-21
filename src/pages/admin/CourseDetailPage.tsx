@@ -120,6 +120,10 @@ export default function CourseDetailPage() {
     );
   }
 
+  const handleModuleAdded = () => {
+    return refetchModules();
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -183,7 +187,7 @@ export default function CourseDetailPage() {
           open={isAddModuleOpen} 
           onOpenChange={setIsAddModuleOpen}
           courseId={id}
-          onModuleAdded={() => refetchModules()}
+          onModuleAdded={handleModuleAdded}
           position={modules.length}
         />
       )}

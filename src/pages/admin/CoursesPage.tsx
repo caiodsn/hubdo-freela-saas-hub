@@ -16,13 +16,13 @@ export default function CoursesPage() {
   const { toast } = useToast();
   
   // Use a function to fetch courses that bypasses RLS using a SQL function
-  const { data: courses = [], isLoading, error, refetch } = useQuery({
+  const { data: courses = [], isLoading, refetch } = useQuery({
     queryKey: ['admin-courses'],
     queryFn: async () => {
       try {
         console.log('Fetching courses from Supabase...');
         
-        // Using the direct from query instead of a function call since we're getting recursion errors
+        // Using the direct from query to avoid recursion errors
         const { data, error } = await supabase
           .from('courses')
           .select('*')
