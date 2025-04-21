@@ -1,4 +1,3 @@
-
 export type CourseAccessType = 'free' | 'paid' | 'locked';
 
 export interface Course {

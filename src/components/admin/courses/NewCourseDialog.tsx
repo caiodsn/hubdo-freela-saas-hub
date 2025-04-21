@@ -68,17 +68,24 @@ export default function NewCourseDialog({
     setIsSubmitting(true);
     
     try {
+      // Get user session to extract the user ID
+      const { data: sessionData } = await supabase.auth.getSession();
+      const userId = sessionData.session?.user?.id;
+      
+      if (!userId) {
+        throw new Error('Usuário não autenticado');
+      }
+      
       const { data, error } = await supabase
         .from('courses')
-        .insert([
-          {
-            title: values.title,
-            description: values.description || null,
-            cover_image: values.cover_image || null,
-            checkout_url: values.checkout_url || null,
-            access_type: values.access_type,
-          },
-        ])
+        .insert({
+          title: values.title,
+          description: values.description || null,
+          cover_image: values.cover_image || null,
+          checkout_url: values.checkout_url || null,
+          access_type: values.access_type,
+          user_id: userId
+        })
         .select()
         .single();
 
