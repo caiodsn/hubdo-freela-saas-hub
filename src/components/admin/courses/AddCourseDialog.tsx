@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -42,10 +41,13 @@ export function AddCourseDialog({
   const [accessType, setAccessType] = useState<"free" | "locked">("locked");
   const [checkoutUrl, setCheckoutUrl] = useState("");
   const [coverImageUrl, setCoverImageUrl] = useState("");
-  
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
+    // Logging for debug
+    console.log("[AddCourseDialog] user:", user);
+
     if (!title) {
       toast({
         title: "Erro",
@@ -54,8 +56,8 @@ export function AddCourseDialog({
       });
       return;
     }
-    
-    // Verificar se o usuário está autenticado
+
+    // Verifica autenticação de forma robusta
     if (!user || !user.auth_id) {
       toast({
         title: "Erro de autenticação",
@@ -64,54 +66,59 @@ export function AddCourseDialog({
       });
       return;
     }
-    
+
     try {
       setLoading(true);
-      
-      // Criar o objeto de curso usando auth_id como user_id para corresponder às nossas políticas RLS
+
       const newCourse = {
         title,
         description: description || null,
         access_type: accessType,
         checkout_url: checkoutUrl || null,
         cover_image: coverImageUrl || null,
-        user_id: user.auth_id // Usando auth_id em vez de id para cumprir com a política RLS
+        user_id: user.auth_id // Mantendo auth_id (UUID de autenticação)
       };
-      
-      console.log("Adicionando curso com dados:", newCourse);
-      
+
+      console.log("[AddCourseDialog] Tentando adicionar curso:", newCourse);
+
       const { error } = await supabase.from("courses").insert(newCourse);
-      
+
       if (error) {
-        console.error("Erro ao adicionar curso:", error);
-        throw error;
+        // Log error object for deeper debugging
+        console.error("[AddCourseDialog] Erro ao adicionar curso:", error);
+        toast({
+          title: "Erro ao adicionar curso",
+          description: error.message || "Ocorreu um erro ao adicionar o curso",
+          variant: "destructive",
+        });
+        return;
       }
-      
+
       toast({
         title: "Curso adicionado",
         description: "O curso foi adicionado com sucesso",
       });
-      
-      // Resetar os campos para seus valores iniciais
+
+      // Limpa os campos do formulário
       setTitle("");
       setDescription("");
       setAccessType("locked");
       setCheckoutUrl("");
       setCoverImageUrl("");
-      
+
       onSuccess();
     } catch (error: any) {
-      console.error("Error adding course:", error);
+      console.error("[AddCourseDialog] Exception:", error);
       toast({
-        title: "Erro ao adicionar curso",
-        description: error.message || "Ocorreu um erro ao adicionar o curso",
+        title: "Exceção ao adicionar curso",
+        description: error?.message || "Ocorreu um erro inesperado ao adicionar o curso.",
         variant: "destructive",
       });
     } finally {
       setLoading(false);
     }
   };
-  
+
   return (
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[600px]">
