@@ -9,30 +9,32 @@ export function useAuthRedirect() {
   const location = useLocation();
 
   useEffect(() => {
-    // Skip during initial loading
+    // Pular durante o carregamento inicial
     if (loading) return;
 
     console.log("Auth redirect check - User:", user?.role, "Path:", location.pathname);
 
-    // If we're on auth pages and user is authenticated, redirect to dashboard
-    if (user && ['/login', '/register', '/', '/welcome'].includes(location.pathname)) {
-      console.log("User is authenticated, redirecting to dashboard");
+    // Se estamos em páginas de autenticação e o usuário está autenticado, redirecionar para o dashboard
+    if (user && ['/login', '/register', '/forgot-password', '/welcome'].includes(location.pathname)) {
+      console.log("Usuário autenticado, redirecionando para dashboard");
       
-      // If user is admin, redirect to admin dashboard
+      // Se o usuário é admin, redirecionar para o dashboard admin
       if (user.role === 'admin') {
-        console.log("User is admin, redirecting to admin dashboard");
-        navigate('/admin', { replace: true });
+        console.log("Usuário é admin, redirecionando para o dashboard admin");
+        navigate('/admin/dashboard', { replace: true });
       } else {
-        // For all other roles, redirect to regular dashboard
-        console.log("User is not admin, redirecting to regular dashboard");
-        navigate('/dashboard', { replace: true });
+        // Para todos os outros papéis, redirecionar para o dashboard regular
+        console.log("Usuário não é admin, redirecionando para o dashboard regular");
+        navigate('/', { replace: true });
       }
     }
     
-    // If we're on protected pages and user is not authenticated, redirect to login
+    // Se estamos em páginas protegidas e o usuário não está autenticado, redirecionar para login
     if (!user && 
-        !['/login', '/register', '/'].includes(location.pathname)) {
-      console.log("User is not authenticated, redirecting to login");
+        !['/login', '/register', '/forgot-password', '/welcome', '/public/proposal'].some(path => 
+          location.pathname.startsWith(path)
+        )) {
+      console.log("Usuário não autenticado, redirecionando para login");
       navigate('/login', { state: { from: location.pathname }, replace: true });
     }
   }, [user, loading, navigate, location.pathname]);
