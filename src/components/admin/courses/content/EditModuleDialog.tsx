@@ -1,141 +1,152 @@
 
-import React, { useState, useEffect } from 'react';
-import { Button } from "@/components/ui/button";
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { supabase } from '@/integrations/supabase/client';
+import { 
+  Dialog, DialogContent, DialogHeader, 
+  DialogTitle, DialogFooter 
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { supabase } from "@/integrations/supabase/client";
-import { useToast } from "@/hooks/use-toast";
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { CourseModule } from '@/types';
+import { useToast } from '@/hooks/use-toast';
 
-interface EditModuleDialogProps {
-  module: CourseModule;
+export interface EditModuleDialogProps {
   open: boolean;
-  onClose: () => void;
-  onSuccess: () => void;
+  onOpenChange: (open: boolean) => void;
+  module: CourseModule;
+  onUpdate: () => void;
 }
 
-export function EditModuleDialog({
-  module,
-  open,
-  onClose,
-  onSuccess
+const formSchema = z.object({
+  title: z.string().min(3, { message: 'O título precisa ter pelo menos 3 caracteres' }),
+  description: z.string().optional(),
+});
+
+type FormValues = z.infer<typeof formSchema>;
+
+export function EditModuleDialog({ 
+  open, 
+  onOpenChange, 
+  module, 
+  onUpdate 
 }: EditModuleDialogProps) {
   const { toast } = useToast();
-  const [loading, setLoading] = useState(false);
-  const [title, setTitle] = useState(module.title || "");
-  const [description, setDescription] = useState(module.description || "");
-  
-  useEffect(() => {
-    // Reset form when module changes
-    setTitle(module.title || "");
-    setDescription(module.description || "");
-  }, [module]);
-  
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    if (!title) {
-      toast({
-        title: "Erro",
-        description: "O título do módulo é obrigatório",
-        variant: "destructive",
-      });
-      return;
-    }
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const form = useForm<FormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      title: module.title,
+      description: module.description || '',
+    },
+  });
+
+  const onSubmit = async (values: FormValues) => {
+    setIsSubmitting(true);
     
     try {
-      setLoading(true);
-      
       const { error } = await supabase
-        .from("course_modules")
+        .from('course_modules')
         .update({
-          title,
-          description: description || undefined
+          title: values.title,
+          description: values.description || null,
+          updated_at: new Date().toISOString(),
         })
-        .eq("id", module.id);
-      
+        .eq('id', module.id);
+
       if (error) throw error;
-      
+
       toast({
-        title: "Módulo atualizado",
-        description: "O módulo foi atualizado com sucesso",
+        title: 'Módulo atualizado com sucesso!',
+        description: `As alterações no módulo "${values.title}" foram salvas.`,
       });
-      
-      onSuccess();
-      onClose();
-    } catch (error: any) {
-      console.error("Error updating module:", error);
+
+      onUpdate();
+      onOpenChange(false);
+    } catch (error) {
+      console.error('Error updating module:', error);
       toast({
-        title: "Erro ao atualizar módulo",
-        description: error.message || "Ocorreu um erro ao atualizar o módulo",
-        variant: "destructive",
+        title: 'Erro ao atualizar módulo',
+        description: 'Ocorreu um erro ao atualizar o módulo. Tente novamente.',
+        variant: 'destructive',
       });
     } finally {
-      setLoading(false);
+      setIsSubmitting(false);
     }
   };
-  
+
   return (
-    <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[500px]">
-        <form onSubmit={handleSubmit}>
-          <DialogHeader>
-            <DialogTitle>Editar Módulo</DialogTitle>
-            <DialogDescription>
-              Atualize as informações do módulo.
-            </DialogDescription>
-          </DialogHeader>
-          
-          <div className="grid gap-4 py-4">
-            <div className="grid gap-2">
-              <Label htmlFor="title">Título do Módulo *</Label>
-              <Input
-                id="title"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="Digite o título do módulo"
-                required
-              />
-            </div>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-[550px]">
+        <DialogHeader>
+          <DialogTitle>Editar Módulo</DialogTitle>
+        </DialogHeader>
+        
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 mt-4">
+            <FormField
+              control={form.control}
+              name="title"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Título do Módulo</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Digite o título do módulo" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
             
-            <div className="grid gap-2">
-              <Label htmlFor="description">Descrição (opcional)</Label>
-              <Textarea
-                id="description"
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="Digite uma descrição para o módulo"
-                rows={3}
-              />
-            </div>
-          </div>
-          
-          <DialogFooter>
-            <Button 
-              type="button" 
-              variant="outline" 
-              onClick={onClose}
-            >
-              Cancelar
-            </Button>
-            <Button 
-              type="submit" 
-              disabled={loading || !title}
-            >
-              {loading ? "Salvando..." : "Salvar Alterações"}
-            </Button>
-          </DialogFooter>
-        </form>
+            <FormField
+              control={form.control}
+              name="description"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Descrição</FormLabel>
+                  <FormControl>
+                    <Textarea 
+                      placeholder="Descreva o conteúdo deste módulo" 
+                      rows={3} 
+                      {...field} 
+                      value={field.value || ''}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            
+            <DialogFooter>
+              <Button 
+                type="button" 
+                variant="outline" 
+                onClick={() => onOpenChange(false)}
+                disabled={isSubmitting}
+              >
+                Cancelar
+              </Button>
+              <Button type="submit" disabled={isSubmitting}>
+                {isSubmitting ? 'Salvando...' : 'Salvar Alterações'}
+              </Button>
+            </DialogFooter>
+          </form>
+        </Form>
       </DialogContent>
     </Dialog>
   );
 }
+
+export default EditModuleDialog;

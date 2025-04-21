@@ -8,31 +8,30 @@ import { supabase } from '@/integrations/supabase/client';
 import { Course } from '@/types';
 import CourseCard from '@/components/admin/courses/CourseCard';
 import NewCourseDialog from '@/components/admin/courses/NewCourseDialog';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useToast } from '@/hooks/use-toast';
 
 export default function CoursesPage() {
   const [isNewCourseDialogOpen, setIsNewCourseDialogOpen] = useState(false);
+  const { toast } = useToast();
 
-  const { data: courses = [], isLoading, refetch } = useQuery({
+  const { data: courses = [], isLoading, error, refetch } = useQuery({
     queryKey: ['admin-courses'],
     queryFn: async () => {
       try {
-        // Add a small delay to ensure the query executes properly
-        await new Promise(resolve => setTimeout(resolve, 100));
-        
-        // Enable detailed logging for troubleshooting
-        console.log('Fetching courses...');
+        console.log('Fetching courses from Supabase...');
         
         const { data, error } = await supabase
           .from('courses')
           .select('*')
           .order('created_at', { ascending: false });
-
+          
         if (error) {
-          console.error('Error fetching courses:', error);
+          console.error('Supabase error fetching courses:', error);
           throw error;
         }
         
-        console.log('Fetched courses:', data);
+        console.log('Courses fetched successfully:', data);
         return data as Course[];
       } catch (error) {
         console.error('Exception while fetching courses:', error);
@@ -40,6 +39,15 @@ export default function CoursesPage() {
       }
     },
   });
+
+  if (error) {
+    console.error('Error in courses query:', error);
+    toast({
+      title: "Erro ao carregar cursos",
+      description: "Ocorreu um erro ao carregar os cursos. Por favor, tente novamente.",
+      variant: "destructive"
+    });
+  }
 
   return (
     <div className="space-y-6">
