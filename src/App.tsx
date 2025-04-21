@@ -1,31 +1,32 @@
+
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from '@/components/ui/toaster';
-import { ThemeProvider } from '@/components/theme-provider';
+import { ThemeProvider } from './components/theme-provider';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { AppSettingsProvider } from '@/contexts/AppSettingsContext';
-import { Login } from '@/pages/auth/Login';
-import { Register } from '@/pages/auth/Register';
-import { Dashboard } from '@/pages/Dashboard';
-import { ClientsPage } from '@/pages/ClientsPage';
-import { ServicesPage } from '@/pages/ServicesPage';
-import { ContractsPage } from '@/pages/ContractsPage';
-import { ProposalsPage } from '@/pages/ProposalsPage';
-import { EditProposalPage } from '@/pages/proposals/EditProposalPage';
-import { ViewProposalPage } from '@/pages/proposals/ViewProposalPage';
-import { ProjectsPage } from '@/pages/ProjectsPage';
-import { FinancesPage } from '@/pages/FinancesPage';
-import { BusinessDataPage } from '@/pages/BusinessDataPage';
-import { AppSettingsPage } from '@/pages/AppSettingsPage';
-import { AdminDashboard } from '@/pages/admin/AdminDashboard';
-import { UsersManagementPage } from '@/pages/users/UsersManagementPage';
-import { PlansPage } from '@/pages/admin/PlansPage';
-import { ContractTemplatesPage } from '@/pages/admin/ContractTemplatesPage';
-import { PublicProposalPage } from '@/pages/proposals/PublicProposalPage';
-import { Welcome } from '@/pages/auth/Welcome';
-import { ProtectedRoute } from '@/components/ProtectedRoute';
-import { NotFound } from '@/pages/NotFound';
+import Login from '@/pages/auth/Login';
+import Register from '@/pages/auth/Register';
+import Dashboard from '@/pages/Dashboard';
+import ClientsPage from '@/pages/clients/ClientsPage';
+import ServicesPage from '@/pages/services/ServicesPage';
+import ContractsPage from '@/pages/contracts/ContractsPage';
+import ProposalsPage from '@/pages/proposals/ProposalsPage';
+import EditProposalPage from '@/pages/proposals/EditProposalPage';
+import ViewProposalPage from '@/pages/proposals/ViewProposalPage';
+import ProjectsPage from '@/pages/projects/ProjectsPage';
+import FinancesPage from '@/pages/finances/FinancesPage';
+import BusinessDataPage from '@/pages/business/BusinessDataPage';
+import AppSettingsPage from '@/pages/settings/AppSettingsPage';
+import AdminDashboard from '@/pages/admin/AdminDashboard';
+import UsersManagementPage from '@/pages/users/UsersManagementPage';
+import PlansPage from '@/pages/admin/PlansPage';
+import ContractTemplatesPage from '@/pages/admin/ContractTemplatesPage';
+import PublicProposalPage from '@/pages/proposals/PublicProposalPage';
+import Welcome from '@/pages/auth/Welcome';
+import ProtectedRoute from '@/components/ProtectedRoute';
+import NotFound from '@/pages/NotFound';
 
 const queryClient = new QueryClient();
 
@@ -65,8 +66,6 @@ function App() {
                     <Route path="/admin/users" element={<UsersManagementPage />} />
                     <Route path="/admin/plans" element={<PlansPage />} />
                     <Route path="/admin/templates" element={<ContractTemplatesPage />} />
-                    
-                    {/* Remove all course-related routes */}
                   </Route>
                   
                   <Route path="*" element={<NotFound />} />
