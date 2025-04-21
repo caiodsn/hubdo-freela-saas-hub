@@ -1,29 +1,18 @@
 
-import { Outlet } from "react-router-dom";
-import { useLocation } from "react-router-dom";
-import { AdminSidebar } from "./AdminSidebar";
-import { UserSidebar } from "./UserSidebar";
-import { Header } from "./Header";
+import React from 'react';
+import Sidebar from '@/components/admin/Sidebar';
 
-export function MainLayout({ children }) {
-  const location = useLocation();
-  const isAdminRoute = location.pathname.startsWith('/admin');
-
+export const MainLayout = ({ children }: { children: React.ReactNode }) => {
+  const [collapsed, setCollapsed] = React.useState(false);
+  
   return (
-    <div className="flex w-full min-h-screen bg-gray-50">
-      <div className="h-screen sticky top-0">
-        {isAdminRoute ? <AdminSidebar /> : <UserSidebar />}
-      </div>
-      <div className="flex-1 flex flex-col min-h-screen">
-        <Header />
-        <main className="flex-1 p-6 md:p-8 lg:p-10 overflow-auto">
-          <div className="mx-auto max-w-7xl">
-            {children || <Outlet />}
-          </div>
-        </main>
-      </div>
+    <div className="flex h-screen">
+      <Sidebar collapsed={collapsed} setCollapsed={setCollapsed} />
+      <main className={`flex-1 overflow-auto transition-all p-6 ${collapsed ? 'ml-16' : 'ml-64'}`}>
+        {children}
+      </main>
     </div>
   );
-}
+};
 
 export default MainLayout;

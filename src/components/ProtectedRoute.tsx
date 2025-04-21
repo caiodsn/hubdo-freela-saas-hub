@@ -1,10 +1,10 @@
 
 import React from 'react';
-import { Navigate, Outlet } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { MainLayout } from '@/components/layout/MainLayout';
 
-const ProtectedRoute = () => {
+export const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { user, loading } = useAuth();
   
   // Show loading state while checking auth
@@ -17,8 +17,8 @@ const ProtectedRoute = () => {
     return <Navigate to="/login" replace />;
   }
   
-  // Render outlet inside the main layout
-  return <MainLayout><Outlet /></MainLayout>;
+  // Render children inside the main layout
+  return <MainLayout>{children}</MainLayout>;
 };
 
 export default ProtectedRoute;

@@ -163,3 +163,53 @@ export interface Plan {
   user_id?: string;
 }
 
+// Added missing types
+export interface PlanFeature {
+  id: string;
+  name: string;
+  included: boolean;
+}
+
+export interface AppSettings {
+  login_title: string;
+  login_subtitle: string;
+  primary_color: string;
+  secondary_color: string;
+  logo_url: string | null;
+}
+
+export interface Contract {
+  id: string;
+  title: string;
+  content: string;
+  client_id?: string;
+  service_id?: string;
+  start_date: string;
+  end_date?: string;
+  value?: number;
+  status: 'draft' | 'active' | 'completed' | 'canceled';
+  type: 'custom' | 'template';
+  template_id?: string;
+  created_at: string;
+  updated_at: string;
+  user_id: string;
+  payment_terms?: string;
+  payment_method?: string;
+  installments?: number;
+}
+
+export interface DashboardStats {
+  totalClients: number;
+  totalProjects: number;
+  totalRevenue: number;
+  pendingInvoices: number;
+}
+
+export interface SubscriptionPlan {
+  id: string;
+  name: string;
+  price: number;
+  interval: 'month' | 'year';
+  features: string[];
+  popular?: boolean;
+}

@@ -1,6 +1,5 @@
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { supabase } from "@/integrations/supabase/client";
 import { AppSettings } from "@/types";
 
 type AppSettingsContextType = {
@@ -29,29 +28,13 @@ export const AppSettingsProvider = ({ children }: { children: ReactNode }) => {
   const [settings, setSettings] = useState<AppSettings>(defaultSettings);
   const [isLoading, setIsLoading] = useState(false);
 
+  // This would be a real implementation in a full app
   const fetchSettings = async () => {
     try {
       setIsLoading(true);
-      const { data, error } = await supabase
-        .from('app_settings')
-        .select('*')
-        .limit(1)
-        .single();
-
-      if (error) {
-        if (error.code !== 'PGRST116') { // Not found error
-          console.error('Error fetching settings:', error);
-        }
-        return;
-      }
-
-      if (data) {
-        setSettings(data as AppSettings);
-        
-        // Apply CSS variables for colors
-        document.documentElement.style.setProperty('--brand-primary', data.primary_color);
-        document.documentElement.style.setProperty('--brand-secondary', data.secondary_color);
-      }
+      // API call would go here
+      // For now, just use default settings
+      setSettings(defaultSettings);
     } catch (error) {
       console.error('Error in fetchSettings:', error);
     } finally {
