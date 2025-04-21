@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Course, CourseModule } from '@/types/courses';
-import AddModuleDialog from '@/components/admin/courses/content/AddModuleDialog';
+import { AddModuleDialog } from '@/components/admin/courses/content/AddModuleDialog';
 import ModuleList from '@/components/admin/courses/content/ModuleList';
 import { Badge } from '@/components/ui/badge';
 

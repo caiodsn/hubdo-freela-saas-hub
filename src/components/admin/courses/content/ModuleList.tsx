@@ -6,8 +6,8 @@ import { Button } from '@/components/ui/button';
 import { CourseModule, CourseLesson } from '@/types/courses';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import AddLessonDialog from './AddLessonDialog';
-import EditModuleDialog from './EditModuleDialog';
+import { AddLessonDialog } from './AddLessonDialog';
+import { EditModuleDialog } from './EditModuleDialog';
 import LessonItem from './LessonItem';
 
 interface ModuleListProps {

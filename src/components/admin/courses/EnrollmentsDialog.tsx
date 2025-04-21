@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -10,7 +11,6 @@ import {
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { Course, User, EnrolledUser } from "@/types";
 import { Loader2, Plus, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -21,18 +21,32 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
+interface User {
+  id: string;
+  auth_id?: string;
+  name: string;
+  email: string;
+  role: string;
+  created_at?: string;
+  updated_at?: string;
+}
+
+interface EnrolledUser extends User {
+  enrollmentId?: string;
+}
+
 interface EnrollmentsDialogProps {
   open: boolean;
-  course: Course;
-  onClose: () => void;
-  onSuccess: () => void;
+  onOpenChange: (open: boolean) => void;
+  courseId: string;
+  courseTitle: string;
 }
 
 export function EnrollmentsDialog({
   open,
-  course,
-  onClose,
-  onSuccess,
+  onOpenChange,
+  courseId,
+  courseTitle,
 }: EnrollmentsDialogProps) {
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
@@ -44,10 +58,10 @@ export function EnrollmentsDialog({
 
   // Load enrolled users and available users
   useEffect(() => {
-    if (open && course.id) {
+    if (open && courseId) {
       loadData();
     }
-  }, [open, course.id]);
+  }, [open, courseId]);
 
   const loadData = async () => {
     try {
@@ -57,7 +71,7 @@ export function EnrollmentsDialog({
       const { data: enrollments, error: enrollmentsError } = await supabase
         .from("course_enrollments")
         .select("id, user_id")
-        .eq("course_id", course.id);
+        .eq("course_id", courseId);
       
       if (enrollmentsError) throw enrollmentsError;
       
@@ -125,7 +139,7 @@ export function EnrollmentsDialog({
       const { error } = await supabase
         .from("course_enrollments")
         .insert({
-          course_id: course.id,
+          course_id: courseId,
           user_id: userId
         });
       
@@ -183,12 +197,12 @@ export function EnrollmentsDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onClose}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[600px] max-h-[80vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Gerenciar Matrículas</DialogTitle>
           <DialogDescription>
-            Gerencie os usuários matriculados no curso "{course.title}".
+            Gerencie os usuários matriculados no curso "{courseTitle}".
           </DialogDescription>
         </DialogHeader>
 
@@ -282,7 +296,7 @@ export function EnrollmentsDialog({
         </div>
 
         <DialogFooter>
-          <Button onClick={onSuccess}>Fechar</Button>
+          <Button onClick={() => onOpenChange(false)}>Fechar</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

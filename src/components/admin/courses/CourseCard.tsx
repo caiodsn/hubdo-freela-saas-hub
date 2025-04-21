@@ -8,7 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Course } from '@/types/courses';
 import EditCourseDialog from './EditCourseDialog';
 import DeleteCourseDialog from './DeleteCourseDialog';
-import EnrollmentsDialog from './EnrollmentsDialog';
+import { EnrollmentsDialog } from './EnrollmentsDialog';
 
 interface CourseCardProps {
   course: Course;

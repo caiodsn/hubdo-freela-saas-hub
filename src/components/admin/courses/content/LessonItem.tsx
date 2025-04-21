@@ -5,7 +5,7 @@ import { CourseLesson } from '@/types/courses';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import EditLessonDialog from './EditLessonDialog';
+import { EditLessonDialog } from './EditLessonDialog';
 import {
   AlertDialog,
   AlertDialogAction,
