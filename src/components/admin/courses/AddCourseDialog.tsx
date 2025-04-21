@@ -21,7 +21,6 @@ import {
 } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { Course } from "@/types";
 import { useAuth } from "@/contexts/AuthContext";
 
 interface AddCourseDialogProps {
@@ -56,22 +55,39 @@ export function AddCourseDialog({
       return;
     }
     
+    // Verificar se o usuário está autenticado
+    if (!user || !user.id) {
+      toast({
+        title: "Erro de autenticação",
+        description: "Você precisa estar autenticado para adicionar um curso",
+        variant: "destructive",
+      });
+      return;
+    }
+    
     try {
       setLoading(true);
       
-      // Instead of using Partial<Course>, explicitly specify the required fields
+      // Criar o objeto de curso com apenas os campos necessários
       const newCourse = {
         title,
-        description: description || undefined,
+        description: description || null,
         access_type: accessType,
-        checkout_url: checkoutUrl || undefined,
-        cover_image: coverImageUrl || undefined,
-        user_id: user?.id || "",
+        checkout_url: checkoutUrl || null,
+        cover_image: coverImageUrl || null,
+        user_id: user.id
       };
+      
+      console.log("Adicionando curso com dados:", newCourse);
       
       const { error } = await supabase.from("courses").insert(newCourse);
       
       if (error) throw error;
+      
+      toast({
+        title: "Curso adicionado",
+        description: "O curso foi adicionado com sucesso",
+      });
       
       onSuccess();
     } catch (error: any) {

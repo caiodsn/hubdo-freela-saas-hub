@@ -94,7 +94,7 @@ export function EnrollmentsDialog({
       // Filter out already enrolled users
       const enrolledIds = enrollments.map(e => e.user_id);
       const availableUsersData = allUsers.filter(user => 
-        !enrolledIds.includes(user.auth_id)
+        !enrolledIds.includes(user.auth_id || '')
       );
       
       setEnrolledUsers(enrolledUsersData);
@@ -122,7 +122,6 @@ export function EnrollmentsDialog({
       if (!selectedUser) throw new Error("Usuário não encontrado");
       
       // Use auth_id from the selected user or fall back to the id if auth_id is not available
-      // This ensures we're using the correct identifier for the enrollment
       const userId = selectedUser.auth_id || selectedUser.id;
       
       // Add enrollment
