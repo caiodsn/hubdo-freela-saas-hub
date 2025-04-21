@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from "@/integrations/supabase/client";
@@ -40,45 +39,24 @@ export default function CoursesPage() {
   const handleAddSuccess = () => {
     refetch();
     setAddDialogOpen(false);
-    toast({
-      title: "Curso adicionado",
-      description: "O curso foi adicionado com sucesso",
-    });
   };
 
   const handleEditSuccess = () => {
     refetch();
     setEditDialogOpen(false);
-    toast({
-      title: "Curso atualizado",
-      description: "O curso foi atualizado com sucesso",
-    });
   };
 
   const handleDeleteSuccess = () => {
     refetch();
     setDeleteDialogOpen(false);
-    toast({
-      title: "Curso removido",
-      description: "O curso foi removido com sucesso",
-    });
   };
 
   const handleEnrollmentsSuccess = () => {
     setEnrollmentsDialogOpen(false);
-    toast({
-      title: "Matrículas atualizadas",
-      description: "As matrículas foram atualizadas com sucesso",
-    });
   };
 
   if (error) {
     console.error("Error loading courses:", error);
-    toast({
-      title: "Erro ao carregar cursos",
-      description: "Não foi possível carregar a lista de cursos",
-      variant: "destructive",
-    });
   }
 
   // Filter courses based on access type for the tabs

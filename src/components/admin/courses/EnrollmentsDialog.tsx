@@ -49,7 +49,7 @@ export function EnrollmentsDialog({
 
   // Load enrolled users and available users
   useEffect(() => {
-    if (open) {
+    if (open && course.id) {
       loadData();
     }
   }, [open, course.id]);
