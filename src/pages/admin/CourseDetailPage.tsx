@@ -11,7 +11,6 @@ import { AddModuleDialog } from '@/components/admin/courses/content/AddModuleDia
 import ModuleList from '@/components/admin/courses/content/ModuleList';
 import { Badge } from '@/components/ui/badge';
 
-// Define props interface for AddModuleDialog
 export interface AddModuleDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;

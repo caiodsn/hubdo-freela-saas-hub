@@ -16,6 +16,12 @@ export default function CoursesPage() {
     queryKey: ['admin-courses'],
     queryFn: async () => {
       try {
+        // Add a small delay to ensure the query executes properly
+        await new Promise(resolve => setTimeout(resolve, 100));
+        
+        // Enable detailed logging for troubleshooting
+        console.log('Fetching courses...');
+        
         const { data, error } = await supabase
           .from('courses')
           .select('*')
