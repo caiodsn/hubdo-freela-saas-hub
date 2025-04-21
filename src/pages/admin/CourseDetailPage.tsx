@@ -7,12 +7,12 @@ import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Course, CourseModule } from '@/types/courses';
+import { Course, CourseModule } from '@/types';
 import { AddModuleDialog } from '@/components/admin/courses/content/AddModuleDialog';
 import ModuleList from '@/components/admin/courses/content/ModuleList';
 import { Badge } from '@/components/ui/badge';
 
-// Add the interface for AddModuleDialog props
+// Define props interface for AddModuleDialog
 interface AddModuleDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;

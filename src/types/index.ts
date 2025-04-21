@@ -1,3 +1,4 @@
+
 export * from './business';
 export * from './clients';
 export * from './contracts';
@@ -20,7 +21,7 @@ export interface Course {
   title: string;
   description: string;
   cover_image?: string;
-  status: 'draft' | 'published' | 'archived';
+  status?: 'draft' | 'published' | 'archived';
   user_id: string;
   created_at: string;
   updated_at: string;
@@ -41,7 +42,7 @@ export interface CourseModule {
 export interface CourseLesson {
   id: string;
   title: string;
-  content: string;
+  content?: string;
   video_url?: string;
   duration?: number;
   position: number;

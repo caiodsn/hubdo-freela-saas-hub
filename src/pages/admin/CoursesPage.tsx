@@ -5,7 +5,7 @@ import { PlusCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { supabase } from '@/integrations/supabase/client';
-import { Course } from '@/types/courses';
+import { Course } from '@/types';
 import CourseCard from '@/components/admin/courses/CourseCard';
 import NewCourseDialog from '@/components/admin/courses/NewCourseDialog';
 
@@ -24,7 +24,8 @@ export default function CoursesPage() {
         console.error('Error fetching courses:', error);
         throw error;
       }
-
+      
+      console.log('Fetched courses:', data); // Debugging log
       return data as Course[];
     },
   });

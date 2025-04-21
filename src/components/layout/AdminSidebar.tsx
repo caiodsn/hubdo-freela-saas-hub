@@ -1,7 +1,7 @@
 
 import { 
   LayoutDashboard, Users, FileText, 
-  Package, Menu, LogOut, BookOpen
+  Package, Menu, LogOut, BookOpen, Settings
 } from "lucide-react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { logout } from "@/helpers/auth";
@@ -34,6 +34,11 @@ const navItems = [
     name: "Cursos", 
     path: "/admin/courses", 
     icon: BookOpen
+  },
+  { 
+    name: "Configurações", 
+    path: "/admin/settings", 
+    icon: Settings
   }
 ];
 

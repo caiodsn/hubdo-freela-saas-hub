@@ -1,3 +1,4 @@
+
 import { useState, useRef, ChangeEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -25,8 +26,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Course } from '@/types/courses';
+import { Course } from '@/types';
 import { useToast } from '@/hooks/use-toast';
+
+interface EditCourseDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  course: Course;
+  onUpdate: () => void;
+}
 
 const IDEAL_IMAGE_DIMENSIONS = '1280x720px';
 
