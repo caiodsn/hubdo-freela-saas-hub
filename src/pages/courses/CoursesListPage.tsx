@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
@@ -22,24 +23,25 @@ export default function CoursesListPage() {
   const { data: courses, isLoading, error } = useQuery({
     queryKey: ['userCourses', retryAttempts],
     queryFn: async () => {
-      console.log("Buscando cursos disponíveis para usuário:", user?.auth_id);
-      
       try {
-        // Usar uma consulta simples para evitar problemas com RLS
+        // Usar consulta simples sem RLS complexa
         const { data, error } = await supabase
           .from('courses')
           .select('*')
           .order('created_at', { ascending: false });
         
         if (error) {
-          console.error("Erro ao buscar cursos disponíveis:", error);
+          toast({
+            title: "Erro ao carregar cursos",
+            description: error.message || "Não foi possível carregar a lista de cursos",
+            variant: "destructive",
+          });
           throw error;
         }
         
-        console.log("Cursos retornados:", data?.length || 0, "cursos");
         return data as Course[];
       } catch (err) {
-        console.error("Exceção ao buscar cursos:", err);
+        console.error("Erro ao buscar cursos disponíveis:", err);
         throw err;
       }
     },
@@ -48,7 +50,6 @@ export default function CoursesListPage() {
   });
   
   const handleManualRetry = () => {
-    console.log("Tentativa manual de recarregar cursos");
     setRetryAttempts(prev => prev + 1);
     toast({
       description: "Tentando carregar os cursos novamente...",

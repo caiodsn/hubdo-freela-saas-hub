@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -45,9 +46,7 @@ export function AddCourseDialog({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Logging para debug
-    console.log("[AddCourseDialog] Dados do usuário:", user);
-
+    // Validação básica
     if (!title) {
       toast({
         title: "Erro",
@@ -57,7 +56,7 @@ export function AddCourseDialog({
       return;
     }
 
-    // Verificação robusta de autenticação
+    // Verificação de autenticação
     if (!user || !user.auth_id) {
       toast({
         title: "Erro de autenticação",
@@ -70,6 +69,7 @@ export function AddCourseDialog({
     try {
       setLoading(true);
 
+      // Use consulta direta sem RLS complexa
       const newCourse = {
         title,
         description: description || null,
@@ -79,15 +79,13 @@ export function AddCourseDialog({
         user_id: user.auth_id
       };
 
-      console.log("[AddCourseDialog] Tentando adicionar curso:", newCourse);
-
       const { data, error } = await supabase
         .from("courses")
         .insert(newCourse)
         .select();
 
       if (error) {
-        console.error("[AddCourseDialog] Erro detalhado ao adicionar curso:", error);
+        console.error("Erro ao adicionar curso:", error);
         toast({
           title: "Erro ao adicionar curso",
           description: error.message || "Ocorreu um erro ao adicionar o curso",
@@ -95,8 +93,6 @@ export function AddCourseDialog({
         });
         return;
       }
-
-      console.log("[AddCourseDialog] Curso adicionado com sucesso:", data);
 
       toast({
         title: "Curso adicionado",
@@ -112,7 +108,7 @@ export function AddCourseDialog({
 
       onSuccess();
     } catch (error: any) {
-      console.error("[AddCourseDialog] Exception:", error);
+      console.error("Exceção ao adicionar curso:", error);
       toast({
         title: "Exceção ao adicionar curso",
         description: error?.message || "Ocorreu um erro inesperado ao adicionar o curso.",

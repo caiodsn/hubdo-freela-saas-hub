@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+
+import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from '@/components/ui/button';
@@ -26,46 +27,47 @@ export default function CoursesPage() {
   const { toast } = useToast();
   
   const { data: courses, isLoading, error, refetch } = useQuery({
-    queryKey: ['adminCourses', retryAttempts],
+    queryKey: ['adminCourses', retryAttempts, user?.auth_id],
     queryFn: async () => {
-      console.log("Buscando cursos na página admin com usuário:", user?.auth_id);
+      if (!user?.auth_id) {
+        throw new Error("Usuário não autenticado");
+      }
+      
       try {
+        // Usar função de consulta simples sem RLS complexa
         const { data, error } = await supabase
           .from('courses')
           .select('*')
           .order('created_at', { ascending: false });
         
         if (error) {
-          console.error("Erro ao buscar cursos no painel admin:", error);
           throw error;
         }
         
-        console.log("Cursos retornados para admin:", data?.length || 0);
         return data as Course[];
       } catch (error) {
-        console.error("Exceção ao buscar cursos no admin:", error);
+        console.error("Erro ao carregar cursos:", error);
+        toast({
+          title: "Erro ao carregar cursos",
+          description: "Não foi possível carregar a lista de cursos. Tente novamente.",
+          variant: "destructive",
+        });
         throw error;
       }
     },
-    enabled: !!user,
+    enabled: !!user?.auth_id,
     retry: false,
-    staleTime: 30000
+    staleTime: 30000 // Cache por 30 segundos
   });
 
-  useEffect(() => {
-    if (user) {
-      console.log("Carregando cursos iniciais com usuário:", user.auth_id);
-      refetch();
-    }
-  }, [user, refetch]);
-
   const handleManualRetry = () => {
-    console.log("Tentativa manual de recarregar cursos");
     setRetryAttempts(prev => prev + 1);
+    toast({
+      description: "Tentando carregar os cursos novamente...",
+    });
   };
 
   const handleAddSuccess = () => {
-    console.log("Curso adicionado com sucesso, recarregando lista");
     refetch();
     setAddDialogOpen(false);
   };
@@ -83,10 +85,6 @@ export default function CoursesPage() {
   const handleEnrollmentsSuccess = () => {
     setEnrollmentsDialogOpen(false);
   };
-
-  if (error) {
-    console.error("Error loading courses:", error);
-  }
 
   const freeCourses = courses?.filter(course => course.access_type === 'free') || [];
   const lockedCourses = courses?.filter(course => course.access_type === 'locked') || [];
