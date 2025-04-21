@@ -21,11 +21,12 @@ export default function CoursesPage() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [enrollmentsDialogOpen, setEnrollmentsDialogOpen] = useState(false);
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
+  const [retryAttempts, setRetryAttempts] = useState(0);
   const { user } = useAuth();
   const { toast } = useToast();
   
   const { data: courses, isLoading, error, refetch } = useQuery({
-    queryKey: ['adminCourses'],
+    queryKey: ['adminCourses', retryAttempts],
     queryFn: async () => {
       console.log("Buscando cursos na página admin com usuário:", user?.auth_id);
       try {
@@ -46,25 +47,22 @@ export default function CoursesPage() {
         throw error;
       }
     },
-    enabled: !!user
+    enabled: !!user,
+    retry: false,
+    staleTime: 30000
   });
 
   useEffect(() => {
     if (user) {
-      console.log("Recarregando cursos com usuário:", user.auth_id);
+      console.log("Carregando cursos iniciais com usuário:", user.auth_id);
       refetch();
     }
   }, [user, refetch]);
 
-  useEffect(() => {
-    if (error) {
-      console.log("Erro detectado, tentando recarregar após 1 segundo");
-      const timer = setTimeout(() => {
-        refetch();
-      }, 1000);
-      return () => clearTimeout(timer);
-    }
-  }, [error, refetch]);
+  const handleManualRetry = () => {
+    console.log("Tentativa manual de recarregar cursos");
+    setRetryAttempts(prev => prev + 1);
+  };
 
   const handleAddSuccess = () => {
     console.log("Curso adicionado com sucesso, recarregando lista");
@@ -122,7 +120,7 @@ export default function CoursesPage() {
               ) : error ? (
                 <div className="text-center p-8 bg-red-50 rounded-lg border border-red-100">
                   <p className="text-red-500 mb-2">Erro ao carregar os cursos</p>
-                  <Button variant="outline" onClick={() => refetch()}>
+                  <Button variant="outline" onClick={handleManualRetry}>
                     Tentar novamente
                   </Button>
                 </div>
@@ -152,6 +150,13 @@ export default function CoursesPage() {
                     <Skeleton key={i} className="h-[220px] w-full rounded-lg" />
                   ))}
                 </div>
+              ) : error ? (
+                <div className="text-center p-8 bg-red-50 rounded-lg border border-red-100">
+                  <p className="text-red-500 mb-2">Erro ao carregar os cursos</p>
+                  <Button variant="outline" onClick={handleManualRetry}>
+                    Tentar novamente
+                  </Button>
+                </div>
               ) : (
                 <CourseGrid 
                   courses={freeCourses} 
@@ -177,6 +182,13 @@ export default function CoursesPage() {
                   {[1, 2].map((i) => (
                     <Skeleton key={i} className="h-[220px] w-full rounded-lg" />
                   ))}
+                </div>
+              ) : error ? (
+                <div className="text-center p-8 bg-red-50 rounded-lg border border-red-100">
+                  <p className="text-red-500 mb-2">Erro ao carregar os cursos</p>
+                  <Button variant="outline" onClick={handleManualRetry}>
+                    Tentar novamente
+                  </Button>
                 </div>
               ) : (
                 <CourseGrid 

@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -89,16 +88,6 @@ export function AddCourseDialog({
 
       if (error) {
         console.error("[AddCourseDialog] Erro detalhado ao adicionar curso:", error);
-        
-        // Verificar se o erro está relacionado a RLS
-        if (error.message.includes('violates row-level security')) {
-          console.log("[AddCourseDialog] Erro de RLS - verificando papel do usuário");
-          
-          // Verificar o papel do usuário atual
-          const { data: userData, error: userError } = await supabase.rpc('get_current_user');
-          console.log("Dados do usuário atual:", userData, "Erro:", userError);
-        }
-        
         toast({
           title: "Erro ao adicionar curso",
           description: error.message || "Ocorreu um erro ao adicionar o curso",

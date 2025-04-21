@@ -1,5 +1,4 @@
-
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from "@/integrations/supabase/client";
@@ -11,14 +10,17 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { Lock, CheckCircle2, Search, BookOpen } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { useToast } from '@/hooks/use-toast';
 
 export default function CoursesListPage() {
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
   const { user } = useAuth();
+  const { toast } = useToast();
+  const [retryAttempts, setRetryAttempts] = useState(0);
   
-  const { data: courses, isLoading, error, refetch } = useQuery({
-    queryKey: ['userCourses'],
+  const { data: courses, isLoading, error } = useQuery({
+    queryKey: ['userCourses', retryAttempts],
     queryFn: async () => {
       console.log("Buscando cursos disponíveis para usuário:", user?.auth_id);
       
@@ -41,25 +43,17 @@ export default function CoursesListPage() {
         throw err;
       }
     },
-    enabled: true // Executar a consulta imediatamente, mesmo sem usuário
+    retry: false, // Desabilitar retentativas automáticas
+    staleTime: 30000 // Cache por 30 segundos
   });
   
-  // Recarregar os cursos quando o usuário mudar
-  useEffect(() => {
-    console.log("Usuário atual:", user?.auth_id);
-    refetch();
-  }, [user, refetch]);
-  
-  // Adicionar efeito para tentar recarregar os cursos se a primeira busca falhar
-  useEffect(() => {
-    if (error) {
-      console.log("Erro detectado, tentando recarregar após 1 segundo");
-      const timer = setTimeout(() => {
-        refetch();
-      }, 1000);
-      return () => clearTimeout(timer);
-    }
-  }, [error, refetch]);
+  const handleManualRetry = () => {
+    console.log("Tentativa manual de recarregar cursos");
+    setRetryAttempts(prev => prev + 1);
+    toast({
+      description: "Tentando carregar os cursos novamente...",
+    });
+  };
   
   const filteredCourses = courses?.filter(course => 
     course.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -100,7 +94,7 @@ export default function CoursesListPage() {
         <Card>
           <CardContent className="py-10 text-center">
             <p className="text-red-500 mb-3">Erro ao carregar os cursos. Por favor, tente novamente mais tarde.</p>
-            <Button variant="outline" onClick={() => refetch()}>
+            <Button variant="outline" onClick={handleManualRetry}>
               Tentar novamente
             </Button>
           </CardContent>
