@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -69,13 +70,15 @@ export function EditCourseDialog({
 
     try {
       setLoading(true);
+      console.log("Atualizando curso ID:", course.id);
 
-      const updatedCourse: Partial<Course> = {
+      // Simplificar o objeto de atualização
+      const updatedCourse = {
         title,
-        description: description || undefined,
+        description: description || null,
         access_type: accessType,
-        checkout_url: checkoutUrl || undefined,
-        cover_image: coverImageUrl || undefined,
+        checkout_url: checkoutUrl || null,
+        cover_image: coverImageUrl || null,
       };
 
       const { error } = await supabase
@@ -85,9 +88,15 @@ export function EditCourseDialog({
 
       if (error) {
         setErrorMessage(error.message ?? "Erro desconhecido ao atualizar o curso.");
+        console.error("Erro ao atualizar curso:", error);
         throw error;
       }
 
+      console.log("Curso atualizado com sucesso");
+      toast({
+        title: "Curso atualizado",
+        description: "O curso foi atualizado com sucesso",
+      });
       onSuccess();
     } catch (error: any) {
       setErrorMessage(error?.message || "Ocorreu um erro ao atualizar.");

@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from "@/integrations/supabase/client";
@@ -26,7 +27,8 @@ export default function CoursesPage() {
   const { toast } = useToast();
   
   const isAdmin = user?.role === "admin";
-
+  
+  // Usar uma consulta direta e simples para evitar recursão nas políticas RLS
   const { data: courses, isLoading, error, refetch } = useQuery({
     queryKey: ['adminCourses', retryAttempts, user?.auth_id],
     queryFn: async () => {
@@ -35,31 +37,37 @@ export default function CoursesPage() {
       }
 
       try {
-        let query = supabase.from("courses").select("*").order("created_at", { ascending: false });
-
-        if (!isAdmin) {
-          query = query.eq("user_id", user.auth_id);
-        }
-
-        const { data, error } = await query;
-
+        console.log("Carregando cursos para usuário:", user.auth_id, "função:", user.role);
+        let { data, error } = await supabase
+          .from("courses")
+          .select("*")
+          .order("created_at", { ascending: false });
+          
         if (error) {
+          console.error("Erro ao carregar cursos:", error);
           throw error;
         }
+        
+        if (!isAdmin && data) {
+          // Filtrar no cliente para usuários não-admin
+          data = data.filter(course => course.user_id === user.auth_id);
+        }
 
+        console.log("Cursos carregados:", data?.length || 0);
         return data as Course[];
       } catch (error: any) {
         console.error("Erro ao carregar cursos:", error);
         toast({
           title: "Erro ao carregar cursos",
-          description: (error?.message || "Não foi possível carregar a lista de cursos.") + (error?.details ? ` Detalhes: ${error?.details}` : ""),
+          description: (error?.message || "Não foi possível carregar a lista de cursos."),
           variant: "destructive",
         });
         throw error;
       }
     },
     enabled: !!user?.auth_id,
-    retry: false,
+    retry: 1,
+    retryDelay: 1000,
     staleTime: 30000 // Cache por 30 segundos
   });
 
@@ -89,6 +97,7 @@ export default function CoursesPage() {
     setEnrollmentsDialogOpen(false);
   };
 
+  // Filtrar cursos por tipo
   const freeCourses = courses?.filter(course => course.access_type === 'free') || [];
   const lockedCourses = courses?.filter(course => course.access_type === 'locked') || [];
 

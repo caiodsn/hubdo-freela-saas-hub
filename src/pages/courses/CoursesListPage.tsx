@@ -21,16 +21,18 @@ export default function CoursesListPage() {
   const [retryAttempts, setRetryAttempts] = useState(0);
   
   const { data: courses, isLoading, error } = useQuery({
-    queryKey: ['userCourses', retryAttempts],
+    queryKey: ['publicCourses', retryAttempts],
     queryFn: async () => {
       try {
-        // Usar consulta simples sem RLS complexa
+        console.log("Buscando cursos públicos");
+        // Consulta simplificada para evitar problemas de RLS
         const { data, error } = await supabase
           .from('courses')
           .select('*')
           .order('created_at', { ascending: false });
         
         if (error) {
+          console.error("Erro ao buscar cursos:", error);
           toast({
             title: "Erro ao carregar cursos",
             description: error.message || "Não foi possível carregar a lista de cursos",
@@ -39,13 +41,15 @@ export default function CoursesListPage() {
           throw error;
         }
         
+        console.log("Cursos encontrados:", data?.length || 0);
         return data as Course[];
       } catch (err) {
         console.error("Erro ao buscar cursos disponíveis:", err);
         throw err;
       }
     },
-    retry: false, // Desabilitar retentativas automáticas
+    retry: 1,
+    retryDelay: 1000,
     staleTime: 30000 // Cache por 30 segundos
   });
   

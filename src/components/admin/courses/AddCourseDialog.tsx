@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -67,7 +68,9 @@ export function AddCourseDialog({
 
     try {
       setLoading(true);
+      console.log("Tentando adicionar curso para usuário:", user.auth_id);
 
+      // Preparar os dados do curso - simplificar a consulta
       const newCourse = {
         title,
         description: description || null,
@@ -77,13 +80,13 @@ export function AddCourseDialog({
         user_id: user.auth_id
       };
 
-      const { data, error } = await supabase
+      const { error } = await supabase
         .from("courses")
-        .insert(newCourse)
-        .select();
+        .insert(newCourse);
 
       if (error) {
         setErrorMessage(error.message ?? "Ocorreu um erro ao adicionar o curso");
+        console.error("Erro ao inserir curso:", error);
         toast({
           title: "Erro ao adicionar curso",
           description: error.message || "Ocorreu um erro ao adicionar o curso",
@@ -92,6 +95,7 @@ export function AddCourseDialog({
         return;
       }
 
+      console.log("Curso adicionado com sucesso");
       toast({
         title: "Curso adicionado",
         description: "O curso foi adicionado com sucesso",
