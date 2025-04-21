@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -35,6 +34,8 @@ interface NewCourseDialogProps {
   onCourseCreated: () => void;
 }
 
+const IDEAL_IMAGE_DIMENSIONS = '1280x720px';
+
 const formSchema = z.object({
   title: z.string().min(3, { message: 'O título precisa ter pelo menos 3 caracteres' }),
   description: z.string().optional(),
@@ -52,7 +53,10 @@ export default function NewCourseDialog({
 }: NewCourseDialogProps) {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  
+  const [coverImageUploading, setCoverImageUploading] = useState(false);
+  const [coverImageFile, setCoverImageFile] = useState<File | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -64,19 +68,63 @@ export default function NewCourseDialog({
     },
   });
 
+  const uploadImageToSupabase = async (file: File) => {
+    setCoverImageUploading(true);
+    try {
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${Date.now()}-${Math.random().toString(36).substring(2, 10)}.${fileExt}`;
+      const { data, error } = await supabase
+        .storage
+        .from('course-images')
+        .upload(fileName, file, { upsert: false });
+
+      if (error) throw error;
+
+      const { data: publicUrlData } = supabase
+        .storage
+        .from('course-images')
+        .getPublicUrl(fileName);
+
+      if (!publicUrlData?.publicUrl) throw new Error('Erro ao obter URL da imagem');
+
+      form.setValue('cover_image', publicUrlData.publicUrl);
+      toast({ title: 'Imagem enviada!', description: 'Imagem de capa enviada e pronta para uso no curso.'});
+    } catch (error) {
+      toast({ 
+        title: 'Erro ao enviar imagem', 
+        description: 'Não foi possível enviar a imagem de capa. Tente novamente.', 
+        variant: 'destructive' 
+      });
+      form.setValue('cover_image', '');
+      setCoverImageFile(null);
+    }
+    setCoverImageUploading(false);
+  };
+
+  const handleImageSelect = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] ?? null;
+    if (file) {
+      setCoverImageFile(file);
+      uploadImageToSupabase(file);
+    }
+  };
+
+  const handleBrowseImage = () => {
+    fileInputRef.current?.click();
+  };
+
   const onSubmit = async (values: FormValues) => {
     setIsSubmitting(true);
-    
+
     try {
-      // Get user session to extract the user ID
       const { data: sessionData } = await supabase.auth.getSession();
       const userId = sessionData.session?.user?.id;
-      
+
       if (!userId) {
         throw new Error('Usuário não autenticado');
       }
-      
-      const { data, error } = await supabase
+
+      const { error } = await supabase
         .from('courses')
         .insert({
           title: values.title,
@@ -84,10 +132,8 @@ export default function NewCourseDialog({
           cover_image: values.cover_image || null,
           checkout_url: values.checkout_url || null,
           access_type: values.access_type,
-          user_id: userId
-        })
-        .select()
-        .single();
+          user_id: userId,
+        });
 
       if (error) throw error;
 
@@ -99,6 +145,7 @@ export default function NewCourseDialog({
       onCourseCreated();
       onOpenChange(false);
       form.reset();
+      setCoverImageFile(null);
     } catch (error) {
       console.error('Error creating course:', error);
       toast({
@@ -133,7 +180,6 @@ export default function NewCourseDialog({
                 </FormItem>
               )}
             />
-            
             <FormField
               control={form.control}
               name="description"
@@ -152,21 +198,49 @@ export default function NewCourseDialog({
                 </FormItem>
               )}
             />
-            
             <FormField
               control={form.control}
               name="cover_image"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>URL da Imagem de Capa</FormLabel>
+                  <FormLabel>
+                    Imagem de Capa
+                  </FormLabel>
                   <FormControl>
-                    <Input placeholder="http://exemplo.com/imagem.jpg" {...field} value={field.value || ''} />
+                    <div className="flex flex-col gap-2">
+                      <input 
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/*"
+                        style={{ display: 'none' }}
+                        onChange={handleImageSelect}
+                        disabled={coverImageUploading || isSubmitting}
+                      />
+                      <Button 
+                        type="button" 
+                        onClick={handleBrowseImage}
+                        disabled={coverImageUploading || isSubmitting}
+                        variant="outline"
+                      >
+                        {coverImageUploading ? "Enviando..." : "Selecionar Imagem"}
+                      </Button>
+                      {field.value && (
+                        <img 
+                          src={field.value} 
+                          alt="Prévia da Imagem de Capa" 
+                          className="w-full max-w-xs rounded mt-2 border"
+                          style={{ aspectRatio: '16/9', objectFit: 'cover' }}
+                        />
+                      )}
+                      <span className="text-xs text-muted-foreground">
+                        Dimensões ideais: <span className="font-semibold">{IDEAL_IMAGE_DIMENSIONS}</span>
+                      </span>
+                    </div>
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
-            
             <FormField
               control={form.control}
               name="checkout_url"
@@ -180,7 +254,6 @@ export default function NewCourseDialog({
                 </FormItem>
               )}
             />
-            
             <FormField
               control={form.control}
               name="access_type"
@@ -203,17 +276,16 @@ export default function NewCourseDialog({
                 </FormItem>
               )}
             />
-            
             <DialogFooter>
               <Button 
                 type="button" 
                 variant="outline" 
-                onClick={() => onOpenChange(false)}
-                disabled={isSubmitting}
+                onClick={() => { onOpenChange(false); }}
+                disabled={isSubmitting || coverImageUploading}
               >
                 Cancelar
               </Button>
-              <Button type="submit" disabled={isSubmitting}>
+              <Button type="submit" disabled={isSubmitting || coverImageUploading}>
                 {isSubmitting ? 'Criando...' : 'Criar Curso'}
               </Button>
             </DialogFooter>

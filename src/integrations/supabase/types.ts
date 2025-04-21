@@ -1027,7 +1027,7 @@ export type Database = {
     }
     Enums: {
       client_type: "individual" | "business"
-      course_access_type: "free" | "locked"
+      course_access_type: "free" | "locked" | "paid"
       financial_category:
         | "salary"
         | "freelance"
@@ -1162,7 +1162,7 @@ export const Constants = {
   public: {
     Enums: {
       client_type: ["individual", "business"],
-      course_access_type: ["free", "locked"],
+      course_access_type: ["free", "locked", "paid"],
       financial_category: [
         "salary",
         "freelance",
