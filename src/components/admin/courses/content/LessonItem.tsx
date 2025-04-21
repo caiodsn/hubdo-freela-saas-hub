@@ -7,14 +7,6 @@ import { Badge } from '@/components/ui/badge';
 import { EditLessonDialog } from './EditLessonDialog';
 import { CourseLesson } from '@/types';
 
-// Add the interface for EditLessonDialog props
-export interface EditLessonDialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  lesson: CourseLesson;
-  onUpdate: () => void;
-}
-
 interface LessonItemProps {
   lesson: CourseLesson;
   onUpdate: () => void;

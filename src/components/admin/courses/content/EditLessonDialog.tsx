@@ -27,15 +27,15 @@ import { Editor } from '@/components/admin/courses/content/RichTextEditor';
 interface EditLessonDialogProps {
   lesson: CourseLesson;
   open: boolean;
-  onClose: () => void;
-  onSuccess: () => void;
+  onOpenChange: (open: boolean) => void;
+  onUpdate: () => void;
 }
 
 export function EditLessonDialog({
   lesson,
   open,
-  onClose,
-  onSuccess
+  onOpenChange,
+  onUpdate
 }: EditLessonDialogProps) {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
@@ -113,8 +113,8 @@ export function EditLessonDialog({
         description: "A aula foi atualizada com sucesso",
       });
       
-      onSuccess();
-      onClose();
+      onUpdate();
+      onOpenChange(false);
     } catch (error: any) {
       console.error("Error updating lesson:", error);
       toast({
@@ -128,7 +128,7 @@ export function EditLessonDialog({
   };
   
   return (
-    <Dialog open={open} onOpenChange={onClose}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-y-auto">
         <form onSubmit={handleSubmit}>
           <DialogHeader>
@@ -240,7 +240,7 @@ export function EditLessonDialog({
             <Button 
               type="button" 
               variant="outline" 
-              onClick={onClose}
+              onClick={() => onOpenChange(false)}
             >
               Cancelar
             </Button>

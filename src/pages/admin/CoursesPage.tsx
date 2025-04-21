@@ -26,7 +26,7 @@ export default function CoursesPage() {
           throw error;
         }
         
-        console.log('Fetched courses:', data); // Debugging log
+        console.log('Fetched courses:', data);
         return data as Course[];
       } catch (error) {
         console.error('Exception while fetching courses:', error);
