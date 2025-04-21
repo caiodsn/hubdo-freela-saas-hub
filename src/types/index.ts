@@ -1,7 +1,7 @@
+
 export * from './business';
 export * from './clients';
 export * from './contracts';
-export * from './courses';
 
 export interface User {
   id: string;
@@ -151,75 +151,15 @@ export interface Service {
 export interface Plan {
   id: string;
   name: string;
-  description: string;
-  price: number;
-  interval: 'monthly' | 'yearly';
-  features: PlanFeature[];
-  is_popular: boolean;
-  created_at: string;
-  updated_at: string;
-  type?: string;
-  trial_days?: number;
-  checkout_url?: string;
-  is_active?: boolean;
-  enabled?: boolean;
-}
-
-export interface PlanFeature {
-  name: string;
-  enabled: boolean;
-}
-
-// App settings
-export interface AppSettings {
-  logo_url?: string;
-  primary_color: string;
-  secondary_color: string;
-  login_title: string;
-  login_subtitle: string;
-}
-
-// Dashboard stats
-export interface DashboardStats {
-  total_clients: number;
-  active_projects: number;
-  pending_invoices: number;
-  monthly_revenue: number;
-  total_revenue?: number;
-  total_expenses?: number;
-  totalIncome?: number;
-  totalExpenses?: number;
-  activeClients?: number;
-  totalClients?: number;
-  monthlyRecords?: { month: string; income: number; expenses: number }[];
-}
-
-// Subscription plan
-export interface SubscriptionPlan {
-  id: string;
-  name: string;
-  price: number;
-  interval: 'monthly' | 'yearly';
-  features: string[];
-  is_popular: boolean;
-  is_active?: boolean;
-}
-
-// Contract type
-export interface Contract {
-  id: string;
-  title: string;
-  client_id: string;
-  status: string;
-  created_at: string;
-  updated_at: string;
-  start_date?: string;
-  end_date?: string;
-  total_value?: number;
-  payment_terms?: string;
   description?: string;
+  type: string;
+  price?: number;
+  trial_days?: number;
+  features?: any[];
+  is_active?: boolean;
+  checkout_url?: string;
+  created_at?: string;
+  updated_at?: string;
   user_id?: string;
-  value?: number;
-  type?: string;
-  content?: string;
 }
+
