@@ -57,11 +57,14 @@ export function ProjectDialog({ isOpen, onClose, onSave, project }: ProjectDialo
       title,
       description,
       status,
+      client_id: clientId,
+      deadline: endDate?.toISOString() || new Date().toISOString(),
+      created_at: project?.created_at || new Date().toISOString(),
+      updated_at: new Date().toISOString(),
       clientId,
       userId: project?.userId || "current-user", // Would come from auth context in a real app
       startDate: startDate.toISOString(),
       endDate: endDate?.toISOString(),
-      createdAt: project?.createdAt || new Date().toISOString(),
     };
     
     onSave(updatedProject);

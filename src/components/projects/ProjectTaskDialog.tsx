@@ -25,7 +25,7 @@ export function ProjectTaskDialog({ isOpen, onClose, onSave, task, projectId }: 
     if (task) {
       setTitle(task.title);
       setDescription(task.description || "");
-      setCompleted(task.completed);
+      setCompleted(task.completed || false);
     } else {
       setTitle("");
       setDescription("");
@@ -38,10 +38,14 @@ export function ProjectTaskDialog({ isOpen, onClose, onSave, task, projectId }: 
     
     const updatedTask: ProjectTask = {
       id: task?.id || `task-${Date.now()}`,
-      projectId,
+      project_id: projectId,
       title,
       description,
       completed,
+      status: completed ? 'completed' : 'pending',
+      created_at: task?.created_at || new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+      projectId
     };
     
     onSave(updatedTask);

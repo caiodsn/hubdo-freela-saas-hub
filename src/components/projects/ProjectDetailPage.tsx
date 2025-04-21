@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
-import { Checkbox } from "@/components/ui/checkbox"; // Add this import
+import { Checkbox } from "@/components/ui/checkbox";
 import { Project, ProjectTask, ProjectFile } from "@/types";
 import { Briefcase, Calendar, CheckCircle, Edit, FileText, Link, PlusCircle, Trash2, Upload } from "lucide-react";
 import { ProjectDialog } from "./ProjectDialog";
@@ -16,15 +16,71 @@ import { ProjectTaskDialog } from "./ProjectTaskDialog";
 
 // Sample data - would come from API in real app
 const initialTasks: ProjectTask[] = [
-  { id: '1', projectId: '1', title: 'Setup inicial', description: 'Configurar ambiente de trabalho', completed: true },
-  { id: '2', projectId: '1', title: 'Design de UI', description: 'Criar wireframes e protótipos', completed: true },
-  { id: '3', projectId: '1', title: 'Desenvolvimento frontend', description: 'Implementar componentes React', completed: false },
-  { id: '4', projectId: '1', title: 'Testes', description: 'Realizar testes de usabilidade', completed: false }
+  { 
+    id: '1', 
+    project_id: '1', 
+    title: 'Setup inicial', 
+    description: 'Configurar ambiente de trabalho', 
+    status: 'completed',
+    completed: true,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString()
+  },
+  { 
+    id: '2', 
+    project_id: '1', 
+    title: 'Design de UI', 
+    description: 'Criar wireframes e protótipos', 
+    status: 'completed', 
+    completed: true,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString()
+  },
+  { 
+    id: '3', 
+    project_id: '1', 
+    title: 'Desenvolvimento frontend', 
+    description: 'Implementar componentes React', 
+    status: 'in_progress',
+    completed: false,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString()
+  },
+  { 
+    id: '4', 
+    project_id: '1', 
+    title: 'Testes', 
+    description: 'Realizar testes de usabilidade', 
+    status: 'pending',
+    completed: false,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString()
+  }
 ];
 
 const initialFiles: ProjectFile[] = [
-  { id: '1', projectId: '1', name: 'briefing.pdf', type: 'application/pdf', url: '#', uploadedAt: new Date().toISOString() },
-  { id: '2', projectId: '1', name: 'mockup.png', type: 'image/png', url: '#', uploadedAt: new Date().toISOString() }
+  { 
+    id: '1', 
+    project_id: '1', 
+    filename: 'briefing.pdf', 
+    file_url: '#',
+    file_type: 'application/pdf',
+    size: 1024,
+    uploaded_at: new Date().toISOString(),
+    type: 'application/pdf', 
+    url: '#'
+  },
+  { 
+    id: '2', 
+    project_id: '1', 
+    filename: 'mockup.png', 
+    file_url: '#',
+    file_type: 'image/png',
+    size: 2048,
+    uploaded_at: new Date().toISOString(),
+    type: 'image/png', 
+    url: '#'
+  }
 ];
 
 export function ProjectDetailPage() {
@@ -41,18 +97,22 @@ export function ProjectDetailPage() {
   // In a real app, fetch project data from API
   useEffect(() => {
     // Mock fetch
-    setProject({
+    const mockProject: Project = {
       id: "1",
       title: "Campanha Redes Sociais Q3",
+      client_id: "client-1",
+      status: "in_progress",
+      deadline: new Date().toISOString(),
+      description: "Campanha para o terceiro trimestre com foco em engajamento e conversão. Inclui criação de conteúdo, design de peças e análise de métricas.",
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
       clientId: "client-1",
       userId: "user-1",
       startDate: new Date().toISOString(),
       endDate: new Date(new Date().setMonth(new Date().getMonth() + 2)).toISOString(),
-      status: "in_progress",
-      description: "Campanha para o terceiro trimestre com foco em engajamento e conversão. Inclui criação de conteúdo, design de peças e análise de métricas.",
-      createdAt: new Date().toISOString(),
-    });
+    };
     
+    setProject(mockProject);
     setTasks(initialTasks);
     setFiles(initialFiles);
   }, [id]);

@@ -16,10 +16,50 @@ interface ProjectCardProps {
 export function ProjectCard({ project, onEdit, onDelete }: ProjectCardProps) {
   // Sample tasks for the project (would come from the backend in a real app)
   const tasks: ProjectTask[] = [
-    { id: '1', projectId: project.id, title: 'Setup inicial', description: 'Configurar ambiente de trabalho', completed: true },
-    { id: '2', projectId: project.id, title: 'Design de UI', description: 'Criar wireframes e protótipos', completed: true },
-    { id: '3', projectId: project.id, title: 'Desenvolvimento frontend', description: 'Implementar componentes React', completed: false },
-    { id: '4', projectId: project.id, title: 'Testes', description: 'Realizar testes de usabilidade', completed: false }
+    { 
+      id: '1', 
+      project_id: project.id, 
+      title: 'Setup inicial', 
+      description: 'Configurar ambiente de trabalho', 
+      status: 'completed', 
+      completed: true,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+      projectId: project.id
+    },
+    { 
+      id: '2', 
+      project_id: project.id, 
+      title: 'Design de UI', 
+      description: 'Criar wireframes e protótipos', 
+      status: 'completed', 
+      completed: true,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+      projectId: project.id
+    },
+    { 
+      id: '3', 
+      project_id: project.id, 
+      title: 'Desenvolvimento frontend', 
+      description: 'Implementar componentes React', 
+      status: 'in_progress', 
+      completed: false,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+      projectId: project.id
+    },
+    { 
+      id: '4', 
+      project_id: project.id, 
+      title: 'Testes', 
+      description: 'Realizar testes de usabilidade', 
+      status: 'pending', 
+      completed: false,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+      projectId: project.id
+    }
   ];
   
   const completedTasks = tasks.filter(task => task.completed).length;

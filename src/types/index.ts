@@ -12,6 +12,7 @@ export interface User {
   created_at: string;
   updated_at: string;
   avatar?: string;
+  isActive?: boolean; // Add isActive field to fix auth context errors
 }
 
 // Course-related types
@@ -46,6 +47,9 @@ export interface CourseLesson {
   module_id: string;
   created_at: string;
   updated_at: string;
+  content_type?: 'video' | 'pdf' | 'text'; // Add missing properties used in EditLessonDialog
+  pdf_url?: string;
+  release_days?: number;
 }
 
 export interface EnrolledUser extends User {
@@ -77,6 +81,7 @@ export interface Proposal {
   viewed_at?: string;
   user_id?: string;
   url_token?: string;
+  is_public?: boolean; // Add is_public property to fix ProposalCard errors
 }
 
 export interface ProposalItem {
@@ -91,6 +96,7 @@ export interface ProposalItem {
   name?: string;
   price?: number;
   total?: number;
+  service_id?: string; // Add service_id for mockData
 }
 
 // Project-related types
@@ -110,6 +116,7 @@ export interface Project {
   clientId?: string;
   userId?: string;
   createdAt?: string;
+  user_id?: string; // Add user_id for mockData
 }
 
 export interface ProjectTask {
@@ -136,6 +143,8 @@ export interface ProjectFile {
   projectId?: string;
   name?: string;
   uploadedAt?: string;
+  type?: string; // Add type property for ProjectDetailPage
+  url?: string; // Add url property for consistency
 }
 
 // Finance-related types
@@ -150,6 +159,7 @@ export interface FinancialRecord {
   status: 'pending' | 'completed';
   created_at: string;
   updated_at: string;
+  user_id?: string; // Add user_id for mockData
 }
 
 // Service-related types
@@ -164,6 +174,10 @@ export interface Service {
   updated_at: string;
   userId?: string;
   deadline?: string;
+  duration?: string; // Add duration property used in EditServiceDialog
+  hourly_rate?: number; // Add hourly_rate property
+  recurrence?: 'daily' | 'weekly' | 'monthly' | 'quarterly' | 'yearly'; // Add recurrence property
+  createdAt?: string; // Add createdAt for mockData
 }
 
 // Plan-related types
@@ -181,7 +195,7 @@ export interface Plan {
   trial_days?: number;
   checkout_url?: string;
   is_active?: boolean;
-  enabled?: boolean;
+  enabled?: boolean; // Add enabled property for EditPlanDialog
 }
 
 // App settings
@@ -224,4 +238,5 @@ export interface Contract {
   total_value?: number;
   payment_terms?: string;
   description?: string;
+  user_id?: string; // Add user_id for mockData
 }
