@@ -1,7 +1,7 @@
 
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ChevronDown, ChevronUp, Edit, PlusCircle, Trash2 } from 'lucide-react';
+import { ChevronDown, ChevronUp, Edit, PlusCircle } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { CourseModule, CourseLesson } from '@/types';
@@ -9,6 +9,14 @@ import { supabase } from '@/integrations/supabase/client';
 import { AddLessonDialog } from './AddLessonDialog';
 import { EditModuleDialog } from './EditModuleDialog';
 import LessonItem from './LessonItem';
+
+// Add the missing prop type for EditModuleDialog
+interface EditModuleDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  module: CourseModule;
+  onUpdate: () => void;
+}
 
 interface ModuleListProps {
   modules: CourseModule[];

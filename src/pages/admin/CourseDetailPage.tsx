@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -10,6 +11,15 @@ import { Course, CourseModule } from '@/types';
 import { AddModuleDialog } from '@/components/admin/courses/content/AddModuleDialog';
 import ModuleList from '@/components/admin/courses/content/ModuleList';
 import { Badge } from '@/components/ui/badge';
+
+// Add the missing prop type for AddModuleDialog
+interface AddModuleDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  courseId: string;
+  onModuleAdded: () => void;
+  position: number;
+}
 
 export default function CourseDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -138,7 +148,7 @@ export default function CourseDetailPage() {
           ))}
         </div>
       ) : modules.length > 0 ? (
-        <ModuleList modules={modules} courseId={course.id} onModulesChange={refetchModules} />
+        <ModuleList modules={modules} courseId={course.id} onModulesChange={() => refetchModules()} />
       ) : (
         <Card>
           <CardContent className="py-12 text-center">

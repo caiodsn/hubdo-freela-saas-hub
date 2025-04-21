@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { PlusCircle } from 'lucide-react';
@@ -14,46 +15,38 @@ export default function CoursesPage() {
   const [isNewCourseDialogOpen, setIsNewCourseDialogOpen] = useState(false);
   const { toast } = useToast();
   
-  const [queryError, setQueryError] = useState<Error | null>(null);
-
-  const { data: courses = [], isLoading, refetch } = useQuery({
+  const { data: courses = [], isLoading, error, refetch } = useQuery({
     queryKey: ['admin-courses'],
     queryFn: async () => {
-      try {
-        console.log('Fetching courses from Supabase...');
+      console.log('Fetching courses from Supabase...');
+      
+      const { data, error } = await supabase
+        .from('courses')
+        .select('*')
+        .order('created_at', { ascending: false });
         
-        const { data, error } = await supabase
-          .from('courses')
-          .select('*')
-          .order('created_at', { ascending: false });
-          
-        if (error) {
-          console.error('Supabase error fetching courses:', error);
-          throw error;
-        }
-        
-        console.log('Courses fetched successfully:', data);
-        return data as Course[];
-      } catch (error) {
-        console.error('Exception while fetching courses:', error);
-        setQueryError(error instanceof Error ? error : new Error('Unknown error'));
-        return [];
+      if (error) {
+        console.error('Supabase error fetching courses:', error);
+        throw error;
       }
-    },
-    onError: (error) => {
-      console.error('Error in courses query:', error);
-      setQueryError(error);
+      
+      console.log('Courses fetched successfully:', data);
+      return data as Course[];
     }
   });
 
-  if (queryError) {
-    setQueryError(null);
+  // Handle error outside the query to avoid infinite renders
+  if (error) {
+    console.error('Error in courses query:', error);
     
-    toast({
-      title: "Erro ao carregar cursos",
-      description: "Ocorreu um erro ao carregar os cursos. Por favor, tente novamente.",
-      variant: "destructive"
-    });
+    // Use setTimeout to avoid React state updates during render
+    setTimeout(() => {
+      toast({
+        title: "Erro ao carregar cursos",
+        description: "Ocorreu um erro ao carregar os cursos. Por favor, tente novamente.",
+        variant: "destructive"
+      });
+    }, 0);
   }
 
   return (

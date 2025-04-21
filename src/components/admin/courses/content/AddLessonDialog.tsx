@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -25,8 +26,8 @@ import {
   SelectTrigger, 
   SelectValue 
 } from '@/components/ui/select';
-// Import named export, not default export
-import { RichTextEditor } from './RichTextEditor';
+// Fix the import to use the correct component name (Editor instead of RichTextEditor)
+import { Editor } from './RichTextEditor';
 import { useToast } from '@/hooks/use-toast';
 
 // Define the correct props interface
@@ -213,7 +214,7 @@ export function AddLessonDialog({
                   <FormItem>
                     <FormLabel>Conteúdo da Aula</FormLabel>
                     <FormControl>
-                      <RichTextEditor 
+                      <Editor 
                         value={field.value || ''} 
                         onChange={field.onChange}
                       />
