@@ -1,4 +1,3 @@
-
 export * from './business';
 export * from './clients';
 export * from './contracts';
@@ -25,17 +24,18 @@ export interface Course {
   user_id: string;
   created_at: string;
   updated_at: string;
+  access_type?: 'free' | 'paid' | 'locked';
+  checkout_url?: string | null;
 }
 
 export interface CourseModule {
   id: string;
   title: string;
   description?: string;
-  order: number;
+  position: number;
   course_id: string;
   created_at: string;
   updated_at: string;
-  position?: number; // Add position field used in some components
 }
 
 export interface CourseLesson {
@@ -44,14 +44,13 @@ export interface CourseLesson {
   content: string;
   video_url?: string;
   duration?: number;
-  order: number;
+  position: number;
   module_id: string;
   created_at: string;
   updated_at: string;
   content_type?: 'video' | 'pdf' | 'text'; 
   pdf_url?: string;
   release_days?: number;
-  position?: number; // Add position field used in some components
 }
 
 export interface EnrolledUser extends User {

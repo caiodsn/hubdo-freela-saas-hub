@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, ChangeEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -27,14 +27,6 @@ import {
 } from '@/components/ui/select';
 import { Course } from '@/types/courses';
 import { useToast } from '@/hooks/use-toast';
-import { ChangeEvent, useRef } from 'react';
-
-interface EditCourseDialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  course: Course;
-  onUpdate: () => void;
-}
 
 const IDEAL_IMAGE_DIMENSIONS = '1280x720px';
 
@@ -90,7 +82,6 @@ export default function EditCourseDialog({
 
       if (!publicUrlData?.publicUrl) throw new Error('Erro ao obter URL da imagem');
 
-      // Set on form field
       form.setValue('cover_image', publicUrlData.publicUrl);
       toast({ title: 'Imagem enviada!', description: 'Imagem de capa foi atualizada.'});
     } catch (error) {
@@ -193,7 +184,6 @@ export default function EditCourseDialog({
                 </FormItem>
               )}
             />
-            {/* COVER IMAGE */}
             <FormField
               control={form.control}
               name="cover_image"

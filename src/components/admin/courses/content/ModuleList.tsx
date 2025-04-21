@@ -10,6 +10,16 @@ import { AddLessonDialog } from './AddLessonDialog';
 import { EditModuleDialog } from './EditModuleDialog';
 import LessonItem from './LessonItem';
 
+// Update the interface to match the component props
+interface AddLessonDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  moduleId: string;
+  moduleName: string;
+  onLessonAdded: () => void;
+  position: number;
+}
+
 interface ModuleListProps {
   modules: CourseModule[];
   courseId: string;

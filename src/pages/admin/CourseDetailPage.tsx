@@ -12,6 +12,15 @@ import { AddModuleDialog } from '@/components/admin/courses/content/AddModuleDia
 import ModuleList from '@/components/admin/courses/content/ModuleList';
 import { Badge } from '@/components/ui/badge';
 
+// Add the interface for AddModuleDialog props
+interface AddModuleDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  courseId: string;
+  onModuleAdded: () => void;
+  position: number;
+}
+
 export default function CourseDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
