@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { PlusCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -8,26 +8,24 @@ import { supabase } from '@/integrations/supabase/client';
 import { Course } from '@/types';
 import CourseCard from '@/components/admin/courses/CourseCard';
 import NewCourseDialog from '@/components/admin/courses/NewCourseDialog';
-import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
 
 export default function CoursesPage() {
   const [isNewCourseDialogOpen, setIsNewCourseDialogOpen] = useState(false);
   const { toast } = useToast();
   
-  // Use a function to fetch courses that bypasses RLS using a SQL function
+  // Use a function to fetch courses that bypasses RLS using SQL function
   const { data: courses = [], isLoading, refetch } = useQuery({
     queryKey: ['admin-courses'],
     queryFn: async () => {
       try {
         console.log('Fetching courses from Supabase...');
         
-        // Using the direct from query to avoid recursion errors
         const { data, error } = await supabase
           .from('courses')
           .select('*')
           .order('created_at', { ascending: false });
-          
+        
         if (error) {
           console.error('Supabase error fetching courses:', error);
           throw error;
@@ -38,7 +36,7 @@ export default function CoursesPage() {
       } catch (err) {
         console.error('Error in courses query:', err);
         
-        // Show error toast outside render cycle
+        // Show error toast after render completes
         setTimeout(() => {
           toast({
             title: "Erro ao carregar cursos",
@@ -51,9 +49,20 @@ export default function CoursesPage() {
         return [];
       }
     },
-    // Avoid infinite renders by not retrying on error
-    retry: false
+    retry: 1, // Try once more if the initial request fails
+    refetchOnWindowFocus: false // Prevents refetching when the window regains focus
   });
+
+  // Attempt an automatic refetch once on initial load error
+  useEffect(() => {
+    if (courses.length === 0 && !isLoading) {
+      const timer = setTimeout(() => {
+        refetch();
+      }, 1500); // Wait 1.5s before retrying
+
+      return () => clearTimeout(timer);
+    }
+  }, [courses.length, isLoading, refetch]);
 
   return (
     <div className="space-y-6">

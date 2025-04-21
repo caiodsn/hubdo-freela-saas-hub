@@ -121,7 +121,7 @@ export default function CourseDetailPage() {
   }
 
   const handleModuleAdded = () => {
-    return refetchModules();
+    refetchModules();
   };
 
   return (
