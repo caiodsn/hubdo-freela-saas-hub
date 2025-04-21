@@ -957,6 +957,10 @@ export type Database = {
         Args: { user_auth_id: string }
         Returns: string
       }
+      get_app_user_role: {
+        Args: { user_auth_id: string }
+        Returns: string
+      }
       get_user_profile_by_auth_id: {
         Args: { user_auth_id: string }
         Returns: {

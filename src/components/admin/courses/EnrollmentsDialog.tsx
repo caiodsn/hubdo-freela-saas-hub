@@ -78,10 +78,12 @@ export function EnrollmentsDialog({
         
         if (usersError) throw usersError;
         
-        enrolledUsersData = users.map(user => ({
-          ...user,
-          enrollmentId: enrollments.find(e => e.user_id === user.auth_id)?.id
-        }));
+        if (users) {
+          enrolledUsersData = users.map(user => ({
+            ...user,
+            enrollmentId: enrollments.find(e => e.user_id === user.auth_id)?.id
+          }));
+        }
       }
       
       // Get available users that are not enrolled
@@ -92,10 +94,10 @@ export function EnrollmentsDialog({
       if (allUsersError) throw allUsersError;
       
       // Filter out already enrolled users
-      const enrolledIds = enrollments.map(e => e.user_id);
-      const availableUsersData = allUsers.filter(user => 
+      const enrolledIds = enrollments?.map(e => e.user_id) || [];
+      const availableUsersData = allUsers?.filter(user => 
         !enrolledIds.includes(user.auth_id || '')
-      );
+      ) || [];
       
       setEnrolledUsers(enrolledUsersData);
       setAvailableUsers(availableUsersData);

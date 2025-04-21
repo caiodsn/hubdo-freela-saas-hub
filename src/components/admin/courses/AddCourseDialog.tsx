@@ -82,12 +82,22 @@ export function AddCourseDialog({
       
       const { error } = await supabase.from("courses").insert(newCourse);
       
-      if (error) throw error;
+      if (error) {
+        console.error("Erro ao adicionar curso:", error);
+        throw error;
+      }
       
       toast({
         title: "Curso adicionado",
         description: "O curso foi adicionado com sucesso",
       });
+      
+      // Resetar os campos para seus valores iniciais
+      setTitle("");
+      setDescription("");
+      setAccessType("locked");
+      setCheckoutUrl("");
+      setCoverImageUrl("");
       
       onSuccess();
     } catch (error: any) {
