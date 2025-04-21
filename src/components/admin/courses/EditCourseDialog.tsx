@@ -26,7 +26,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Course } from '@/types';
+import { Course } from '@/types/courses';
 import { useToast } from '@/hooks/use-toast';
 
 interface EditCourseDialogProps {

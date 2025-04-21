@@ -69,9 +69,9 @@ export function EnrollmentsDialog({
       
       // Get enrolled users
       const { data: enrollments, error: enrollmentsError } = await supabase
-        .from("course_enrollments")
-        .select("id, user_id")
-        .eq("course_id", courseId);
+        .from('course_enrollments')
+        .select('id, user_id')
+        .eq('course_id', courseId);
       
       if (enrollmentsError) throw enrollmentsError;
       
@@ -80,10 +80,11 @@ export function EnrollmentsDialog({
       if (enrollments && enrollments.length > 0) {
         const userIds = enrollments.map(e => e.user_id);
         
+        // Fetch from app_users table
         const { data: users, error: usersError } = await supabase
-          .from("app_users")
-          .select("id, name, email, role, auth_id, created_at, updated_at")
-          .in("auth_id", userIds);
+          .from('app_users')
+          .select('*')
+          .in('auth_id', userIds);
         
         if (usersError) throw usersError;
         
@@ -97,8 +98,8 @@ export function EnrollmentsDialog({
       
       // Get available users that are not enrolled
       const { data: allUsers, error: allUsersError } = await supabase
-        .from("app_users")
-        .select("id, auth_id, name, email, role, created_at, updated_at");
+        .from('app_users')
+        .select('*');
       
       if (allUsersError) throw allUsersError;
       
@@ -137,7 +138,7 @@ export function EnrollmentsDialog({
       
       // Add enrollment
       const { error } = await supabase
-        .from("course_enrollments")
+        .from('course_enrollments')
         .insert({
           course_id: courseId,
           user_id: userId
@@ -172,9 +173,9 @@ export function EnrollmentsDialog({
       setRemovingUser(userId);
       
       const { error } = await supabase
-        .from("course_enrollments")
+        .from('course_enrollments')
         .delete()
-        .eq("id", enrollmentId);
+        .eq('id', enrollmentId);
       
       if (error) throw error;
       

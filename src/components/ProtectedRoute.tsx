@@ -4,7 +4,7 @@ import { Navigate, Outlet } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { MainLayout } from '@/components/layout/MainLayout';
 
-const ProtectedRoute = () => {
+const ProtectedRoute: React.FC = () => {
   const { user, loading } = useAuth();
   
   // Show loading state while checking auth
