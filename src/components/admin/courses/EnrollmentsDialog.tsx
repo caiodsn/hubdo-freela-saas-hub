@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -20,20 +21,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { User, EnrolledUser } from "@/types";
-
-interface User {
-  id: string;
-  auth_id?: string;
-  name: string;
-  email: string;
-  role: string;
-  created_at?: string;
-  updated_at?: string;
-}
-
-interface EnrolledUser extends User {
-  enrollmentId?: string;
-}
 
 interface EnrollmentsDialogProps {
   open: boolean;

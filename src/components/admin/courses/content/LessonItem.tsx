@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { ArrowUpDown, Edit, Trash2, Video, FileText, File, ChevronUp, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -6,6 +5,7 @@ import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { EditLessonDialog } from './EditLessonDialog';
 import { CourseLesson } from '@/types';
+import { extendedSupabase as supabase } from "@/integrations/supabase/extended-client";
 
 interface LessonItemProps {
   lesson: CourseLesson;

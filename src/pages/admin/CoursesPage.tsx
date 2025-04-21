@@ -1,4 +1,3 @@
-
 import { useState, useEffect, useCallback } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { PlusCircle } from 'lucide-react';
@@ -16,12 +15,10 @@ export default function CoursesPage() {
   const { toast } = useToast();
   const { user } = useAuth();
   
-  // Fetch courses using a more robust method that won't trigger infinite recursion
   const fetchCourses = useCallback(async () => {
     try {
       console.log('Fetching courses from Supabase...');
       
-      // For admin users, we can fetch all courses
       if (user?.role === 'admin') {
         const { data, error } = await supabase
           .from('courses')
@@ -36,7 +33,6 @@ export default function CoursesPage() {
         console.log('Courses fetched successfully:', data);
         return data as Course[];
       } else {
-        // For non-admin users, fetch only their courses
         const { data, error } = await supabase
           .from('courses')
           .select('*')
@@ -54,7 +50,6 @@ export default function CoursesPage() {
     } catch (err) {
       console.error('Error in courses query:', err);
       
-      // Show error toast after render completes
       setTimeout(() => {
         toast({
           title: "Erro ao carregar cursos",
@@ -63,7 +58,6 @@ export default function CoursesPage() {
         });
       }, 0);
       
-      // Return empty array to avoid null errors
       return [];
     }
   }, [user, toast]);
@@ -71,17 +65,16 @@ export default function CoursesPage() {
   const { data: courses = [], isLoading, refetch } = useQuery({
     queryKey: ['admin-courses', user?.id],
     queryFn: fetchCourses,
-    enabled: !!user, // Only run query when user is loaded
+    enabled: !!user,
     retry: 2,
     refetchOnWindowFocus: false
   });
 
-  // Attempt an automatic refetch once on initial load error
   useEffect(() => {
     if (courses.length === 0 && !isLoading && user) {
       const timer = setTimeout(() => {
         refetch();
-      }, 2000); // Wait 2s before retrying
+      }, 2000);
 
       return () => clearTimeout(timer);
     }
