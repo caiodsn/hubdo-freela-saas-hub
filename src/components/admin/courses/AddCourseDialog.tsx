@@ -46,8 +46,8 @@ export function AddCourseDialog({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Logging for debug
-    console.log("[AddCourseDialog] user:", user);
+    // Logging para debug
+    console.log("[AddCourseDialog] Dados do usuário:", user);
 
     if (!title) {
       toast({
@@ -58,7 +58,7 @@ export function AddCourseDialog({
       return;
     }
 
-    // Verifica autenticação de forma robusta
+    // Verificação robusta de autenticação
     if (!user || !user.auth_id) {
       toast({
         title: "Erro de autenticação",
@@ -77,16 +77,28 @@ export function AddCourseDialog({
         access_type: accessType,
         checkout_url: checkoutUrl || null,
         cover_image: coverImageUrl || null,
-        user_id: user.auth_id // Mantendo auth_id (UUID de autenticação)
+        user_id: user.auth_id
       };
 
       console.log("[AddCourseDialog] Tentando adicionar curso:", newCourse);
 
-      const { data, error } = await supabase.from("courses").insert(newCourse).select();
+      const { data, error } = await supabase
+        .from("courses")
+        .insert(newCourse)
+        .select();
 
       if (error) {
-        // Log error object for deeper debugging
-        console.error("[AddCourseDialog] Erro ao adicionar curso:", error);
+        console.error("[AddCourseDialog] Erro detalhado ao adicionar curso:", error);
+        
+        // Verificar se o erro está relacionado a RLS
+        if (error.message.includes('violates row-level security')) {
+          console.log("[AddCourseDialog] Erro de RLS - verificando papel do usuário");
+          
+          // Verificar o papel do usuário atual
+          const { data: userData, error: userError } = await supabase.rpc('get_current_user');
+          console.log("Dados do usuário atual:", userData, "Erro:", userError);
+        }
+        
         toast({
           title: "Erro ao adicionar curso",
           description: error.message || "Ocorreu um erro ao adicionar o curso",

@@ -993,6 +993,10 @@ export type Database = {
         Args: { user_auth_id: string }
         Returns: boolean
       }
+      is_admin_user_by_auth_id: {
+        Args: { user_auth_id: string }
+        Returns: boolean
+      }
       is_same_user_or_admin: {
         Args: { user_id: string }
         Returns: boolean

@@ -39,7 +39,7 @@ export default function CoursesPage() {
           throw error;
         }
         
-        console.log("Cursos retornados para admin:", data);
+        console.log("Cursos retornados para admin:", data?.length || 0);
         return data as Course[];
       } catch (error) {
         console.error("Exceção ao buscar cursos no admin:", error);
@@ -55,6 +55,16 @@ export default function CoursesPage() {
       refetch();
     }
   }, [user, refetch]);
+
+  useEffect(() => {
+    if (error) {
+      console.log("Erro detectado, tentando recarregar após 1 segundo");
+      const timer = setTimeout(() => {
+        refetch();
+      }, 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [error, refetch]);
 
   const handleAddSuccess = () => {
     console.log("Curso adicionado com sucesso, recarregando lista");
@@ -108,6 +118,13 @@ export default function CoursesPage() {
                   {[1, 2, 3].map((i) => (
                     <Skeleton key={i} className="h-[220px] w-full rounded-lg" />
                   ))}
+                </div>
+              ) : error ? (
+                <div className="text-center p-8 bg-red-50 rounded-lg border border-red-100">
+                  <p className="text-red-500 mb-2">Erro ao carregar os cursos</p>
+                  <Button variant="outline" onClick={() => refetch()}>
+                    Tentar novamente
+                  </Button>
                 </div>
               ) : (
                 <CourseGrid 

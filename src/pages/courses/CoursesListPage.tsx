@@ -23,6 +23,7 @@ export default function CoursesListPage() {
       console.log("Buscando cursos disponíveis para usuário:", user?.auth_id);
       
       try {
+        // Usar uma consulta simples para evitar problemas com RLS
         const { data, error } = await supabase
           .from('courses')
           .select('*')
@@ -33,33 +34,32 @@ export default function CoursesListPage() {
           throw error;
         }
         
-        console.log("Cursos retornados para usuários:", data?.length || 0, "cursos");
+        console.log("Cursos retornados:", data?.length || 0, "cursos");
         return data as Course[];
       } catch (err) {
         console.error("Exceção ao buscar cursos:", err);
         throw err;
       }
     },
-    enabled: !!user // Só executa a consulta quando o usuário estiver disponível
+    enabled: true // Executar a consulta imediatamente, mesmo sem usuário
   });
   
   // Recarregar os cursos quando o usuário mudar
   useEffect(() => {
-    if (user) {
-      console.log("Usuário autenticado, recarregando cursos", user.auth_id);
-      refetch();
-      
-      // Configurar listener para mudanças de autenticação
-      const subscription = supabase.auth.onAuthStateChange(() => {
-        console.log("Estado de autenticação mudou, recarregando cursos");
-        refetch();
-      });
-      
-      return () => {
-        subscription.data.subscription.unsubscribe();
-      };
-    }
+    console.log("Usuário atual:", user?.auth_id);
+    refetch();
   }, [user, refetch]);
+  
+  // Adicionar efeito para tentar recarregar os cursos se a primeira busca falhar
+  useEffect(() => {
+    if (error) {
+      console.log("Erro detectado, tentando recarregar após 1 segundo");
+      const timer = setTimeout(() => {
+        refetch();
+      }, 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [error, refetch]);
   
   const filteredCourses = courses?.filter(course => 
     course.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -99,7 +99,10 @@ export default function CoursesListPage() {
       ) : error ? (
         <Card>
           <CardContent className="py-10 text-center">
-            <p className="text-red-500">Erro ao carregar os cursos. Por favor, tente novamente mais tarde.</p>
+            <p className="text-red-500 mb-3">Erro ao carregar os cursos. Por favor, tente novamente mais tarde.</p>
+            <Button variant="outline" onClick={() => refetch()}>
+              Tentar novamente
+            </Button>
           </CardContent>
         </Card>
       ) : filteredCourses.length === 0 ? (
