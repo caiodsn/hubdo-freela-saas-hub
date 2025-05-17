@@ -28,15 +28,54 @@ type AuthProviderProps = {
   children: ReactNode;
 };
 
+// Use a local storage cache to reduce database calls
+const USER_PROFILE_CACHE_KEY = 'hubdofreela_user_profile_cache';
+const CACHE_EXPIRY_TIME = 60 * 60 * 1000; // 1 hour cache
+
 export function AuthProvider({ children }: AuthProviderProps) {
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
 
+  // Get user profile from cache or fetch from the database
+  const getUserProfileFromCache = (authUserId: string) => {
+    try {
+      const cachedDataStr = localStorage.getItem(`${USER_PROFILE_CACHE_KEY}_${authUserId}`);
+      if (cachedDataStr) {
+        const { userData, timestamp } = JSON.parse(cachedDataStr);
+        // Check if cache is still valid
+        if (Date.now() - timestamp < CACHE_EXPIRY_TIME) {
+          return userData;
+        }
+      }
+    } catch (error) {
+      console.error("Error reading from cache:", error);
+    }
+    return null;
+  };
+
+  // Store user profile in cache
+  const setUserProfileCache = (authUserId: string, userData: any) => {
+    try {
+      const cacheData = {
+        userData,
+        timestamp: Date.now()
+      };
+      localStorage.setItem(`${USER_PROFILE_CACHE_KEY}_${authUserId}`, JSON.stringify(cacheData));
+    } catch (error) {
+      console.error("Error setting cache:", error);
+    }
+  };
+
   const fetchUserProfile = async (authUserId: string) => {
     try {
-      console.log("Fetching user profile for auth ID:", authUserId);
+      // First check the cache
+      const cachedProfile = getUserProfileFromCache(authUserId);
+      if (cachedProfile) {
+        return cachedProfile;
+      }
       
+      // If not in cache, fetch from database
       const { data: userData, error: userError } = await supabase
         .rpc('get_user_profile_by_auth_id', { user_auth_id: authUserId })
         .single();
@@ -47,8 +86,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       }
 
       if (userData) {
-        console.log("User profile found:", userData);
-        return {
+        const userProfile = {
           id: userData.id,
           name: userData.name,
           email: userData.email,
@@ -59,6 +97,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
           avatar: '', // Providing default values for the additional properties
           isActive: true,
         };
+        
+        // Store in cache
+        setUserProfileCache(authUserId, userProfile);
+        return userProfile;
       }
       
       return null;
@@ -69,53 +111,50 @@ export function AuthProvider({ children }: AuthProviderProps) {
   };
 
   useEffect(() => {
-    console.log("AuthProvider: Initializing");
     setLoading(true);
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (event, currentSession) => {
-        console.log("Auth state changed:", event, currentSession?.user?.id);
-        setSession(currentSession);
+    // Handle auth state changes
+    const handleAuthChange = (event: string, currentSession: Session | null) => {
+      setSession(currentSession);
+      
+      if (event === 'SIGNED_IN' && currentSession) {
+        const authUserId = currentSession.user.id;
         
-        if (event === 'SIGNED_IN' && currentSession) {
-          console.log("User signed in, fetching profile");
-          setLoading(true);
-          
-          setTimeout(async () => {
-            const userProfile = await fetchUserProfile(currentSession.user.id);
-            if (userProfile) {
-              setUser(userProfile);
-            } else {
-              setUser(null);
-            }
-            setLoading(false);
-          }, 0);
-        } else if (event === 'SIGNED_OUT') {
-          console.log("User signed out");
-          setUser(null);
+        // Use setTimeout to avoid potential deadlocks in Supabase auth
+        setTimeout(async () => {
+          const userProfile = await fetchUserProfile(authUserId);
+          setUser(userProfile);
           setLoading(false);
-        }
+        }, 0);
+      } else if (event === 'SIGNED_OUT') {
+        setUser(null);
+        setLoading(false);
+        
+        // Clear caches on sign out
+        Object.keys(localStorage).forEach(key => {
+          if (key.startsWith(USER_PROFILE_CACHE_KEY)) {
+            localStorage.removeItem(key);
+          }
+        });
       }
-    );
+    };
 
+    // Set up auth state listener
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(handleAuthChange);
+
+    // Check for existing session
     const checkSession = async () => {
       try {
-        console.log("Checking for existing session");
         const { data: { session: currentSession } } = await supabase.auth.getSession();
-        setSession(currentSession);
         
         if (currentSession?.user) {
-          console.log("Found existing session, fetching profile");
           const userProfile = await fetchUserProfile(currentSession.user.id);
-          if (userProfile) {
-            setUser(userProfile);
-          } else {
-            setUser(null);
-          }
+          setUser(userProfile);
         } else {
-          console.log("No existing session found");
           setUser(null);
         }
+        
+        setSession(currentSession);
         setLoading(false);
       } catch (error) {
         console.error("Error checking session:", error);
@@ -124,6 +163,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       }
     };
 
+    // Only check the session once
     checkSession();
 
     return () => {
