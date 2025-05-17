@@ -28,8 +28,8 @@ const individualSchema = z.object({
   first_name: z.string().min(1, { message: "Nome é obrigatório" }),
   last_name: z.string().optional(),
   cpf: z.string().min(11, { message: "CPF inválido" }),
-  email: z.string().email({ message: "Email inválido" }),
-  phone: z.string().optional(),
+  email: z.string().email({ message: "Email inválido" }).min(1, { message: "Email é obrigatório" }),
+  phone: z.string().min(1, { message: "Telefone é obrigatório" }),
   address: z.string().optional(),
   instagram: z.string().optional(),
   facebook: z.string().optional(),
@@ -41,8 +41,8 @@ const businessSchema = z.object({
   company_name: z.string().optional(),
   trading_name: z.string().min(1, { message: "Nome Fantasia é obrigatório" }),
   cnpj: z.string().min(14, { message: "CNPJ inválido" }),
-  email: z.string().email({ message: "Email inválido" }),
-  phone: z.string().optional(),
+  email: z.string().email({ message: "Email inválido" }).min(1, { message: "Email é obrigatório" }),
+  phone: z.string().min(1, { message: "Telefone é obrigatório" }),
   address: z.string().optional(),
   partner_name: z.string().optional(),
   partner_cpf: z.string().optional(),
@@ -133,40 +133,44 @@ export const ClientFormSteps: React.FC<ClientFormStepsProps> = ({
   }, [clientType, currentStep, onBack]);
 
   const handleNext = useCallback(async () => {
-    // Validate current step fields
+    // Define fields to validate based on current step and client type
     let fieldsToValidate: string[] = [];
     
     if (clientType === 'individual') {
       if (currentStep === 'personal') {
-        fieldsToValidate = ['first_name', 'last_name', 'cpf'];
+        fieldsToValidate = ['first_name', 'cpf']; // Required fields for personal step
       } else if (currentStep === 'contact') {
-        fieldsToValidate = ['email', 'phone', 'address'];
+        fieldsToValidate = ['email', 'phone']; // Required fields for contact step
       } else if (currentStep === 'social') {
-        fieldsToValidate = ['instagram', 'facebook', 'tiktok'];
+        // Social fields are optional, so we can proceed without validation
+        fieldsToValidate = [];
       }
     } else {
       if (currentStep === 'company') {
-        fieldsToValidate = ['company_name', 'trading_name', 'cnpj'];
+        fieldsToValidate = ['trading_name', 'cnpj']; // Required fields for company step
       } else if (currentStep === 'contact') {
-        fieldsToValidate = ['email', 'phone', 'address'];
+        fieldsToValidate = ['email', 'phone']; // Required fields for contact step
       } else if (currentStep === 'additional') {
-        fieldsToValidate = ['partner_name', 'partner_cpf', 'decision_maker_name', 'website'];
+        // Additional fields are optional
+        fieldsToValidate = [];
       } else if (currentStep === 'social') {
-        fieldsToValidate = ['instagram', 'facebook', 'tiktok'];
+        // Social fields are optional
+        fieldsToValidate = [];
       }
     }
     
-    // Only validate fields that are in the form schema
-    const validFields = fieldsToValidate.filter(field => 
-      methods.formState.touchedFields[field as keyof typeof methods.formState.touchedFields] !== undefined
-    );
-    
-    if (validFields.length > 0) {
-      const isValid = await methods.trigger(validFields as any);
-      if (!isValid) return;
+    // Validate the required fields for the current step
+    if (fieldsToValidate.length > 0) {
+      const isValid = await methods.trigger(fieldsToValidate as any);
+      
+      if (!isValid) {
+        // If validation fails, show all errors and prevent moving to next step
+        methods.trigger(); // Trigger validation for all fields to show errors
+        return;
+      }
     }
     
-    // Advance to the next step
+    // If validation passes, advance to the next step
     if (clientType === 'individual') {
       if (currentStep === 'personal') setCurrentStep('contact');
       else if (currentStep === 'contact') setCurrentStep('social');
@@ -189,6 +193,12 @@ export const ClientFormSteps: React.FC<ClientFormStepsProps> = ({
       return;
     }
 
+    // Validate password in the final step
+    const isPasswordValid = await methods.trigger('password');
+    if (!isPasswordValid) {
+      return; // Stop submission if password validation fails
+    }
+    
     try {
       setIsSubmitting(true);
       // Notify parent that submission is starting

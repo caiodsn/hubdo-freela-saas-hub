@@ -27,9 +27,9 @@ export const ProgressSteps: React.FC<ProgressStepsProps> = ({
 
   // Create a memoized handler for step clicks to avoid recreating functions on each render
   const handleStepClick = (stepId: string, index: number) => {
-    // Only allow clicking on completed steps or the current step
-    // We don't allow clicking on future steps anymore to prevent skipping
-    if (index <= currentStepIndex) {
+    // Only allow clicking on completed steps
+    // We don't allow clicking on future steps to prevent skipping
+    if (index < currentStepIndex) {
       setCurrentStep(stepId as StepType);
     }
   };
@@ -46,7 +46,7 @@ export const ProgressSteps: React.FC<ProgressStepsProps> = ({
             <div 
               key={step.id}
               className={`flex flex-col items-center ${
-                index <= currentStepIndex ? 'cursor-pointer' : 'cursor-not-allowed'
+                index < currentStepIndex ? 'cursor-pointer' : 'cursor-default'
               }`}
               onClick={() => handleStepClick(stepId, index)}
             >

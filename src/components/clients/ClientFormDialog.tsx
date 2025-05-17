@@ -39,9 +39,10 @@ export const ClientFormDialog: React.FC<ClientFormDialogProps> = ({
   const handleCloseAttempt = () => {
     if (isSubmitting) {
       // Don't allow closing if submitting
-      return;
+      return false;
     }
     onClose();
+    return true;
   };
 
   const renderTypeSelection = () => (
