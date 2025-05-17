@@ -35,12 +35,20 @@ export const ClientFormDialog: React.FC<ClientFormDialogProps> = ({
     }
   }, [open]);
 
-  // Handle close attempts - prevent closing if submitting
+  // Handle close attempts - prevent closing if submitting or if on form step
   const handleCloseAttempt = () => {
     if (isSubmitting) {
       // Don't allow closing if submitting
       return false;
     }
+
+    // If on the form step, we need to prevent accidental closing
+    if (step === 'form') {
+      // Only allow closing via the back button within the form
+      return false;
+    }
+
+    // Only allow closing when on the initial type selection step
     onClose();
     return true;
   };
@@ -109,6 +117,10 @@ export const ClientFormDialog: React.FC<ClientFormDialogProps> = ({
     onSuccess();
   };
 
+  const handleBackToTypeSelection = () => {
+    setStep('type');
+  };
+
   const Content = () => (
     <>
       {step === 'type' ? (
@@ -117,7 +129,7 @@ export const ClientFormDialog: React.FC<ClientFormDialogProps> = ({
         <ClientFormSteps 
           clientType={clientType}
           onSuccess={handleSubmissionComplete}
-          onBack={() => setStep('type')}
+          onBack={handleBackToTypeSelection}
           onSubmissionStart={handleSubmissionStart}
         />
       )}

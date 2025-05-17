@@ -1,4 +1,3 @@
-
 import React, { useState, useCallback } from 'react';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, FormProvider } from "react-hook-form";
@@ -97,7 +96,7 @@ export const ClientFormSteps: React.FC<ClientFormStepsProps> = ({
           instagram: "",
           facebook: "",
           tiktok: "",
-          password: generatePassword(10),
+          password: "", // Start with empty password
         }
       : {
           company_name: "",
@@ -113,7 +112,7 @@ export const ClientFormSteps: React.FC<ClientFormStepsProps> = ({
           instagram: "",
           facebook: "",
           tiktok: "",
-          password: generatePassword(10),
+          password: "", // Start with empty password
         }
   });
 
@@ -133,7 +132,6 @@ export const ClientFormSteps: React.FC<ClientFormStepsProps> = ({
   }, [clientType, currentStep, onBack]);
 
   const handleNext = useCallback(async () => {
-    // Define fields to validate based on current step and client type
     let fieldsToValidate: string[] = [];
     
     if (clientType === 'individual') {
@@ -159,18 +157,15 @@ export const ClientFormSteps: React.FC<ClientFormStepsProps> = ({
       }
     }
     
-    // Validate the required fields for the current step
     if (fieldsToValidate.length > 0) {
       const isValid = await methods.trigger(fieldsToValidate as any);
       
       if (!isValid) {
-        // If validation fails, show all errors and prevent moving to next step
         methods.trigger(); // Trigger validation for all fields to show errors
         return;
       }
     }
     
-    // If validation passes, advance to the next step
     if (clientType === 'individual') {
       if (currentStep === 'personal') setCurrentStep('contact');
       else if (currentStep === 'contact') setCurrentStep('social');
@@ -193,15 +188,18 @@ export const ClientFormSteps: React.FC<ClientFormStepsProps> = ({
       return;
     }
 
-    // Validate password in the final step
     const isPasswordValid = await methods.trigger('password');
     if (!isPasswordValid) {
+      toast({
+        title: "Erro na validação",
+        description: "Por favor, gere ou insira uma senha válida.",
+        variant: "destructive",
+      });
       return; // Stop submission if password validation fails
     }
     
     try {
       setIsSubmitting(true);
-      // Notify parent that submission is starting
       if (onSubmissionStart) {
         onSubmissionStart();
       }
@@ -273,15 +271,12 @@ export const ClientFormSteps: React.FC<ClientFormStepsProps> = ({
   };
 
   const handleSetStep = useCallback((step: FormStep) => {
-    // Verificar se é um passo válido para o tipo de cliente atual
     const isValidStep = steps.some(s => s.id === step);
     if (!isValidStep) return;
     
-    // Se o passo for válido, verificar a ordem para evitar pular etapas
     const currentIndex = steps.findIndex(s => s.id === currentStep);
     const targetIndex = steps.findIndex(s => s.id === step);
     
-    // Só permite ir para passos anteriores ou o próximo passo
     if (targetIndex <= currentIndex) {
       setCurrentStep(step);
     }
