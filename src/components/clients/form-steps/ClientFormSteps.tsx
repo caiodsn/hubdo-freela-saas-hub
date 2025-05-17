@@ -1,3 +1,4 @@
+
 import React, { useState, useCallback } from 'react';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, FormProvider } from "react-hook-form";
@@ -20,6 +21,7 @@ interface ClientFormStepsProps {
   clientType: 'individual' | 'business';
   onSuccess: () => void;
   onBack: () => void;
+  onSubmissionStart?: () => void;
 }
 
 const individualSchema = z.object({
@@ -56,6 +58,7 @@ export const ClientFormSteps: React.FC<ClientFormStepsProps> = ({
   clientType,
   onSuccess,
   onBack,
+  onSubmissionStart,
 }) => {
   const [currentStep, setCurrentStep] = useState<FormStep>(
     clientType === 'individual' ? 'personal' : 'company'
@@ -130,6 +133,40 @@ export const ClientFormSteps: React.FC<ClientFormStepsProps> = ({
   }, [clientType, currentStep, onBack]);
 
   const handleNext = useCallback(async () => {
+    // Validate current step fields
+    let fieldsToValidate: string[] = [];
+    
+    if (clientType === 'individual') {
+      if (currentStep === 'personal') {
+        fieldsToValidate = ['first_name', 'last_name', 'cpf'];
+      } else if (currentStep === 'contact') {
+        fieldsToValidate = ['email', 'phone', 'address'];
+      } else if (currentStep === 'social') {
+        fieldsToValidate = ['instagram', 'facebook', 'tiktok'];
+      }
+    } else {
+      if (currentStep === 'company') {
+        fieldsToValidate = ['company_name', 'trading_name', 'cnpj'];
+      } else if (currentStep === 'contact') {
+        fieldsToValidate = ['email', 'phone', 'address'];
+      } else if (currentStep === 'additional') {
+        fieldsToValidate = ['partner_name', 'partner_cpf', 'decision_maker_name', 'website'];
+      } else if (currentStep === 'social') {
+        fieldsToValidate = ['instagram', 'facebook', 'tiktok'];
+      }
+    }
+    
+    // Only validate fields that are in the form schema
+    const validFields = fieldsToValidate.filter(field => 
+      methods.formState.touchedFields[field as keyof typeof methods.formState.touchedFields] !== undefined
+    );
+    
+    if (validFields.length > 0) {
+      const isValid = await methods.trigger(validFields as any);
+      if (!isValid) return;
+    }
+    
+    // Advance to the next step
     if (clientType === 'individual') {
       if (currentStep === 'personal') setCurrentStep('contact');
       else if (currentStep === 'contact') setCurrentStep('social');
@@ -140,7 +177,7 @@ export const ClientFormSteps: React.FC<ClientFormStepsProps> = ({
       else if (currentStep === 'additional') setCurrentStep('social');
       else if (currentStep === 'social') setCurrentStep('access');
     }
-  }, [clientType, currentStep]);
+  }, [clientType, currentStep, methods]);
 
   const onSubmit = async (data: any) => {
     const isFinalStep = 
@@ -154,6 +191,10 @@ export const ClientFormSteps: React.FC<ClientFormStepsProps> = ({
 
     try {
       setIsSubmitting(true);
+      // Notify parent that submission is starting
+      if (onSubmissionStart) {
+        onSubmissionStart();
+      }
       
       const { data: { session }, error: sessionError } = await supabase.auth.getSession();
       
@@ -217,14 +258,24 @@ export const ClientFormSteps: React.FC<ClientFormStepsProps> = ({
         description: error.message || "Não foi possível adicionar o cliente. Por favor, tente novamente.",
         variant: "destructive",
       });
-    } finally {
       setIsSubmitting(false);
     }
   };
 
   const handleSetStep = useCallback((step: FormStep) => {
-    setCurrentStep(step);
-  }, []);
+    // Verificar se é um passo válido para o tipo de cliente atual
+    const isValidStep = steps.some(s => s.id === step);
+    if (!isValidStep) return;
+    
+    // Se o passo for válido, verificar a ordem para evitar pular etapas
+    const currentIndex = steps.findIndex(s => s.id === currentStep);
+    const targetIndex = steps.findIndex(s => s.id === step);
+    
+    // Só permite ir para passos anteriores ou o próximo passo
+    if (targetIndex <= currentIndex) {
+      setCurrentStep(step);
+    }
+  }, [currentStep, steps]);
 
   const renderStepContent = () => {
     if (clientType === 'individual') {
@@ -313,6 +364,7 @@ export const ClientFormSteps: React.FC<ClientFormStepsProps> = ({
             variant="outline"
             onClick={handleBack}
             className="bg-background hover:bg-muted/50"
+            disabled={isSubmitting}
           >
             <ArrowLeft className="h-4 w-4 mr-2" />
             Voltar
