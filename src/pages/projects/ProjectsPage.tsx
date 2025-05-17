@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { ProjectSummary } from '@/components/projects/ProjectSummary';
@@ -135,6 +136,7 @@ export default function ProjectsPage() {
             projects={projects} 
             onEdit={handleEditProject} 
             onDelete={handleDeleteProject} 
+            onView={handleViewProject}
           />
         </TabsContent>
 
@@ -143,6 +145,7 @@ export default function ProjectsPage() {
             projects={projects.filter(p => p.status === 'in_progress')} 
             onEdit={handleEditProject} 
             onDelete={handleDeleteProject} 
+            onView={handleViewProject}
           />
         </TabsContent>
 
@@ -150,7 +153,8 @@ export default function ProjectsPage() {
           <ProjectList 
             projects={projects.filter(p => p.status === 'completed')} 
             onEdit={handleEditProject} 
-            onDelete={handleDeleteProject} 
+            onDelete={handleDeleteProject}
+            onView={handleViewProject}
           />
         </TabsContent>
       </Tabs>

@@ -19,9 +19,10 @@ interface ProjectListProps {
   projects: Project[];
   onEdit: (project: Project) => void;
   onDelete: (projectId: string) => void;
+  onView: (projectId: string) => void;
 }
 
-export function ProjectList({ projects, onEdit, onDelete }: ProjectListProps) {
+export function ProjectList({ projects, onEdit, onDelete, onView }: ProjectListProps) {
   if (projects.length === 0) {
     return (
       <div className="py-10 text-center">
@@ -69,10 +70,8 @@ export function ProjectList({ projects, onEdit, onDelete }: ProjectListProps) {
               </TableCell>
               <TableCell className="text-right">
                 <div className="flex justify-end gap-2">
-                  <Button variant="outline" size="icon" asChild>
-                    <Link to={`/projects/${project.id}`}>
-                      <Eye className="h-4 w-4" />
-                    </Link>
+                  <Button variant="outline" size="icon" onClick={() => onView(project.id)}>
+                    <Eye className="h-4 w-4" />
                   </Button>
                   <Button variant="outline" size="icon" onClick={() => onEdit(project)}>
                     <Edit className="h-4 w-4" />
