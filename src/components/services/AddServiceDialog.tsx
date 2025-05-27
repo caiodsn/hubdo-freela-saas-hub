@@ -1,221 +1,289 @@
 
 import { useState } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { useQueryClient } from "@tanstack/react-query";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import ServiceTypeSelection from "./ServiceTypeSelection";
-import OneTimeServiceForm from "./OneTimeServiceForm";
-import HourlyServiceForm from "./HourlyServiceForm";
-import RecurringServiceForm from "./RecurringServiceForm";
-import { Database } from "@/integrations/supabase/types";
-import { z } from "zod";
-
-// Define types to match the database schema
-type ServiceType = Database["public"]["Enums"]["service_type"];
-type RecurrencePeriod = Database["public"]["Enums"]["recurrence_period"] | undefined;
-
-// Base service schema
-const baseServiceSchema = z.object({
-  name: z.string().min(1, "Nome é obrigatório"),
-  description: z.string().optional(),
-  price: z.number().min(0, "Valor precisa ser maior que zero"),
-});
-
-// Service type-specific schemas
-const hourlyServiceSchema = baseServiceSchema.extend({
-  hourly_rate: z.number().min(0, "Valor hora precisa ser maior que zero"),
-  duration: z.string().optional(),
-  deadline: z.string().optional(),
-});
-
-const oneTimeServiceSchema = baseServiceSchema.extend({
-  duration: z.string().optional(),
-  deadline: z.string().optional(),
-});
-
-const recurringServiceSchema = baseServiceSchema.extend({
-  recurrence: z.enum(["daily", "weekly", "monthly", "quarterly", "yearly"]),
-});
+import { useQueryClient } from '@tanstack/react-query';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Plus } from "lucide-react";
 
 export function AddServiceDialog() {
   const [open, setOpen] = useState(false);
-  const [step, setStep] = useState(1);
-  const [serviceType, setServiceType] = useState<ServiceType | null>(null);
+  const [loading, setLoading] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  // Form data for different service types
-  const [oneTimeForm, setOneTimeForm] = useState({
+  const [formData, setFormData] = useState({
     name: "",
     description: "",
+    type: "one_time" as "one_time" | "hourly" | "recurring",
+    price: "",
+    hourly_rate: "",
+    recurrence: "monthly" as "daily" | "weekly" | "monthly" | "yearly",
     duration: "",
-    price: 0,
     deadline: "",
   });
 
-  const [hourlyForm, setHourlyForm] = useState({
-    name: "",
-    description: "",
-    duration: "",
-    hourly_rate: 0,
-    price: 0,
-    deadline: "",
-  });
-
-  const [recurringForm, setRecurringForm] = useState({
-    name: "",
-    description: "",
-    price: 0,
-    recurrence: "monthly" as RecurrencePeriod,
-  });
-
-  const handleClose = () => {
-    setOpen(false);
-    setStep(1);
-    setServiceType(null);
+  const handleInputChange = (field: string, value: string) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
   };
 
-  const handleSubmit = async () => {
-    try {
-      console.log("Adding service...");
-      
-      // Para testes, vamos usar um user_id fixo
-      const userId = "00000000-0000-0000-0000-000000000000"; // ID de teste
-      console.log("Using user ID:", userId);
-
-      let serviceData: any = {};
-      
-      if (serviceType === 'hourly') {
-        serviceData = {
-          name: hourlyForm.name,
-          description: hourlyForm.description || null,
-          duration: hourlyForm.duration || null,
-          price: hourlyForm.price,
-          hourly_rate: hourlyForm.hourly_rate,
-          deadline: hourlyForm.deadline || null,
-          type: serviceType,
-          user_id: userId,
-        };
-      } else if (serviceType === 'one_time') {
-        serviceData = {
-          name: oneTimeForm.name,
-          description: oneTimeForm.description || null,
-          duration: oneTimeForm.duration || null,
-          price: oneTimeForm.price,
-          deadline: oneTimeForm.deadline || null,
-          type: serviceType,
-          user_id: userId,
-        };
-      } else if (serviceType === 'recurring') {
-        serviceData = {
-          name: recurringForm.name,
-          description: recurringForm.description || null,
-          price: recurringForm.price,
-          recurrence: recurringForm.recurrence,
-          type: serviceType,
-          user_id: userId,
-        };
-      }
-      
-      console.log("Service data to insert:", serviceData);
-      
-      const { data, error } = await supabase
-        .from("services")
-        .insert(serviceData)
-        .select();
-
-      if (error) throw error;
-      console.log("Service added:", data);
-
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!formData.name || !formData.type) {
       toast({
-        title: "Serviço adicionado",
-        description: "O serviço foi adicionado com sucesso!",
-      });
-      
-      // Reset form and close dialog
-      handleClose();
-      
-      // Invalidate services query to refresh the list
-      queryClient.invalidateQueries({ queryKey: ["services"] });
-      queryClient.invalidateQueries({ queryKey: ["services-for-contract"] });
-    } catch (error) {
-      console.error("Error adding service:", error);
-      toast({
-        title: "Erro ao adicionar serviço",
-        description: "Não foi possível adicionar o serviço. Por favor, tente novamente.",
+        title: "Campos obrigatórios",
+        description: "Nome e tipo são obrigatórios.",
         variant: "destructive",
       });
-    }
-  };
-
-  const handleNext = () => {
-    if (step === 1 && serviceType) {
-      setStep(2);
-    }
-  };
-
-  const renderContent = () => {
-    if (step === 1) {
-      return (
-        <ServiceTypeSelection 
-          serviceType={serviceType} 
-          setServiceType={setServiceType} 
-          onNext={handleNext} 
-        />
-      );
+      return;
     }
 
-    if (step === 2) {
-      if (serviceType === 'one_time') {
-        return (
-          <OneTimeServiceForm 
-            form={oneTimeForm} 
-            setForm={setOneTimeForm} 
-            onSubmit={handleSubmit} 
-            onCancel={() => setStep(1)} 
-          />
-        );
-      } else if (serviceType === 'hourly') {
-        return (
-          <HourlyServiceForm 
-            form={hourlyForm} 
-            setForm={setHourlyForm} 
-            onSubmit={handleSubmit} 
-            onCancel={() => setStep(1)} 
-          />
-        );
-      } else if (serviceType === 'recurring') {
-        return (
-          <RecurringServiceForm 
-            form={recurringForm} 
-            setForm={setRecurringForm} 
-            onSubmit={handleSubmit} 
-            onCancel={() => setStep(1)} 
-          />
-        );
+    if (formData.type === "one_time" && !formData.price) {
+      toast({
+        title: "Preço obrigatório",
+        description: "Para serviços pontuais, o preço é obrigatório.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (formData.type === "hourly" && !formData.hourly_rate) {
+      toast({
+        title: "Valor por hora obrigatório",
+        description: "Para serviços por hora, o valor por hora é obrigatório.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (formData.type === "recurring" && !formData.price) {
+      toast({
+        title: "Preço obrigatório",
+        description: "Para serviços recorrentes, o preço é obrigatório.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+      
+      if (sessionError || !session?.user?.id) {
+        toast({
+          title: "Erro de autenticação",
+          description: "Você precisa estar logado para criar serviços.",
+          variant: "destructive",
+        });
+        return;
       }
+
+      const serviceData = {
+        name: formData.name,
+        description: formData.description || null,
+        type: formData.type,
+        price: formData.type !== "hourly" ? parseFloat(formData.price) : 0,
+        hourly_rate: formData.type === "hourly" ? parseFloat(formData.hourly_rate) : null,
+        recurrence: formData.type === "recurring" ? formData.recurrence : null,
+        duration: formData.duration || null,
+        deadline: formData.deadline || null,
+        user_id: session.user.id,
+      };
+
+      const { error } = await supabase
+        .from("services")
+        .insert(serviceData);
+
+      if (error) throw error;
+
+      // Invalidate services query to refresh the list
+      await queryClient.invalidateQueries({ queryKey: ['services'] });
+
+      toast({
+        title: "Serviço criado",
+        description: "O serviço foi criado com sucesso",
+      });
+
+      // Reset form
+      setFormData({
+        name: "",
+        description: "",
+        type: "one_time",
+        price: "",
+        hourly_rate: "",
+        recurrence: "monthly",
+        duration: "",
+        deadline: "",
+      });
+
+      setOpen(false);
+    } catch (error: any) {
+      console.error("Error creating service:", error);
+      toast({
+        title: "Erro ao criar serviço",
+        description: error.message || "Não foi possível criar o serviço. Tente novamente.",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="mb-4">
-          <Plus className="mr-2 h-4 w-4" />
+        <Button>
+          <Plus className="h-4 w-4 mr-2" />
           Adicionar Serviço
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[425px] md:max-w-[600px]">
+      <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
-          <DialogTitle>
-            {step === 1 ? "Adicionar Serviço - Tipo de Serviço" : "Adicionar Serviço - Detalhes"}
-          </DialogTitle>
+          <DialogTitle>Novo Serviço</DialogTitle>
+          <DialogDescription>
+            Crie um novo serviço que você oferece aos seus clientes.
+          </DialogDescription>
         </DialogHeader>
-        {renderContent()}
+        
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="name">Nome do Serviço</Label>
+            <Input
+              id="name"
+              value={formData.name}
+              onChange={(e) => handleInputChange("name", e.target.value)}
+              placeholder="Ex: Criação de Site"
+              required
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="description">Descrição</Label>
+            <Textarea
+              id="description"
+              value={formData.description}
+              onChange={(e) => handleInputChange("description", e.target.value)}
+              placeholder="Descreva o serviço..."
+              rows={3}
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label>Tipo de Serviço</Label>
+            <Select value={formData.type} onValueChange={(value) => handleInputChange("type", value)}>
+              <SelectTrigger>
+                <SelectValue placeholder="Selecione o tipo" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="one_time">Pontual</SelectItem>
+                <SelectItem value="hourly">Por Hora</SelectItem>
+                <SelectItem value="recurring">Recorrente</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          {formData.type === "one_time" && (
+            <div className="space-y-2">
+              <Label htmlFor="price">Preço (R$)</Label>
+              <Input
+                id="price"
+                type="number"
+                step="0.01"
+                min="0"
+                value={formData.price}
+                onChange={(e) => handleInputChange("price", e.target.value)}
+                placeholder="0,00"
+                required
+              />
+            </div>
+          )}
+
+          {formData.type === "hourly" && (
+            <div className="space-y-2">
+              <Label htmlFor="hourly_rate">Valor por Hora (R$)</Label>
+              <Input
+                id="hourly_rate"
+                type="number"
+                step="0.01"
+                min="0"
+                value={formData.hourly_rate}
+                onChange={(e) => handleInputChange("hourly_rate", e.target.value)}
+                placeholder="0,00"
+                required
+              />
+            </div>
+          )}
+
+          {formData.type === "recurring" && (
+            <>
+              <div className="space-y-2">
+                <Label htmlFor="recurring_price">Preço (R$)</Label>
+                <Input
+                  id="recurring_price"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  value={formData.price}
+                  onChange={(e) => handleInputChange("price", e.target.value)}
+                  placeholder="0,00"
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Recorrência</Label>
+                <Select value={formData.recurrence} onValueChange={(value) => handleInputChange("recurrence", value)}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Selecione a recorrência" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="daily">Diária</SelectItem>
+                    <SelectItem value="weekly">Semanal</SelectItem>
+                    <SelectItem value="monthly">Mensal</SelectItem>
+                    <SelectItem value="yearly">Anual</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </>
+          )}
+
+          <div className="space-y-2">
+            <Label>Duração Estimada</Label>
+            <Select value={formData.duration} onValueChange={(value) => handleInputChange("duration", value)}>
+              <SelectTrigger>
+                <SelectValue placeholder="Selecione a duração" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="24h">24 Horas</SelectItem>
+                <SelectItem value="7d">7 Dias</SelectItem>
+                <SelectItem value="15d">15 Dias</SelectItem>
+                <SelectItem value="30d">1 Mês</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="flex justify-end space-x-2">
+            <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+              Cancelar
+            </Button>
+            <Button type="submit" disabled={loading}>
+              {loading ? "Criando..." : "Criar Serviço"}
+            </Button>
+          </div>
+        </form>
       </DialogContent>
     </Dialog>
   );
