@@ -3,7 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Proposal } from "@/types";
-import { Calendar, Eye, Lock, Unlock, ExternalLink, Send, Trash, PencilLine } from "lucide-react";
+import { Calendar, Lock, Unlock, ExternalLink, Trash, PencilLine } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "@/components/ui/use-toast";
 import { useState } from "react";
@@ -139,7 +139,7 @@ export function ProposalCard({ proposal }: ProposalCardProps) {
     navigate(`/proposals/edit/${proposal.id}`);
   };
   
-  const handleView = () => {
+  const handleViewProposal = () => {
     navigate(`/proposals/view/${proposal.id}`);
   };
   
@@ -213,11 +213,10 @@ export function ProposalCard({ proposal }: ProposalCardProps) {
               <Button 
                 variant="outline" 
                 size="sm" 
-                onClick={handleView}
+                onClick={handleViewProposal}
                 className="flex-1"
               >
-                <Eye className="h-3.5 w-3.5 mr-1" />
-                Ver
+                Ver na proposta
               </Button>
               
               <Popover>
