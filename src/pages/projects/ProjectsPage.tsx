@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { PlusCircle } from 'lucide-react';
 import { ProjectDialog } from '@/components/projects/ProjectDialog';
 import { Project } from '@/types';
-import { useNavigate } from 'react-router-dom';
+import { useToast } from '@/components/ui/use-toast';
 
 // Sample projects data (replace with API calls later)
 const initialProjects: Project[] = [
@@ -65,13 +65,18 @@ export default function ProjectsPage() {
   const [projects, setProjects] = useState<Project[]>(initialProjects);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [projectToEdit, setProjectToEdit] = useState<Project | null>(null);
-  const navigate = useNavigate();
+  const { toast } = useToast();
 
   const handleCreateProject = (project: Project) => {
     if (projectToEdit) {
       // Update existing project
-      setProjects(projects.map(p => p.id === project.id ? project : p));
+      const updatedProjects = projects.map(p => p.id === project.id ? project : p);
+      setProjects(updatedProjects);
       setProjectToEdit(null);
+      toast({
+        title: "Projeto atualizado",
+        description: "O projeto foi atualizado com sucesso.",
+      });
     } else {
       // Create new project with a generated ID
       const newProject = {
@@ -82,21 +87,36 @@ export default function ProjectsPage() {
         createdAt: new Date().toISOString(),
       };
       setProjects([...projects, newProject]);
+      toast({
+        title: "Projeto criado",
+        description: "O projeto foi criado com sucesso.",
+      });
     }
     setIsDialogOpen(false);
   };
 
   const handleEditProject = (project: Project) => {
+    console.log('Editing project:', project);
     setProjectToEdit(project);
     setIsDialogOpen(true);
   };
 
   const handleDeleteProject = (projectId: string) => {
-    setProjects(projects.filter(p => p.id !== projectId));
+    console.log('Deleting project with ID:', projectId);
+    const projectToDelete = projects.find(p => p.id === projectId);
+    if (projectToDelete) {
+      const updatedProjects = projects.filter(p => p.id !== projectId);
+      setProjects(updatedProjects);
+      toast({
+        title: "Projeto excluído",
+        description: `O projeto "${projectToDelete.title}" foi excluído com sucesso.`,
+      });
+    }
   };
 
   const handleViewProject = (projectId: string) => {
-    navigate(`/projects/${projectId}`);
+    console.log('Viewing project:', projectId);
+    // This will be handled by the ProjectList component navigation
   };
 
   // Calculate project statistics
