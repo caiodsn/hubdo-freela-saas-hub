@@ -16,7 +16,6 @@ import ProposalsPage from '@/pages/proposals/ProposalsPage';
 import EditProposalPage from '@/pages/proposals/EditProposalPage';
 import ViewProposalPage from '@/pages/proposals/ViewProposalPage';
 import ProjectsPage from '@/pages/projects/ProjectsPage';
-import KanbanPage from '@/pages/kanban/KanbanPage';
 import FinancesPage from '@/pages/finances/FinancesPage';
 import BusinessDataPage from '@/pages/business/BusinessDataPage';
 import AppSettingsPage from '@/pages/admin/AppSettingsPage';
@@ -61,7 +60,6 @@ function App() {
                   <Route path="/proposals/:id" element={<ViewProposalPage />} />
                   <Route path="/projects" element={<ProjectsPage />} />
                   <Route path="/projects/:id" element={<ProjectDetailPage />} />
-                  <Route path="/kanban" element={<KanbanPage />} />
                   <Route path="/finances" element={<FinancesPage />} />
                   <Route path="/business" element={<BusinessDataPage />} />
                   <Route path="/settings" element={<AppSettingsPage />} />

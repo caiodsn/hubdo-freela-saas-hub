@@ -1,3 +1,4 @@
+
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
@@ -232,7 +233,7 @@ export function ViewContractDialog({ contract, open, onClose }: ViewContractDial
     return fieldKey; // Return the field key when no match is found
   };
 
-  const processContractContent = (content: string, forPdf: boolean = false) => {
+  const processContractContent = (content: string) => {
     if (!content) return '';
 
     // Apply markdown-style formatting to HTML
@@ -252,15 +253,10 @@ export function ViewContractDialog({ contract, open, onClose }: ViewContractDial
       paragraph ? `<p class="mb-4">${paragraph}</p>` : ''
     ).join('');
     
-    // Replace dynamic fields with their values
+    // Replace dynamic fields with their values, highlighted with styling
     const regex = /({{[^{}]+}})/g;
     htmlContent = htmlContent.replace(regex, (match) => {
       const value = getFieldValue(match);
-      // Para PDF, não incluir o fundo azul
-      if (forPdf) {
-        return value;
-      }
-      // Para visualização, manter o fundo azul
       return `<span class="bg-blue-100 bg-opacity-50 px-1 rounded" title="${match}">${value}</span>`;
     });
     
@@ -271,12 +267,12 @@ export function ViewContractDialog({ contract, open, onClose }: ViewContractDial
     try {
       setIsExporting(true);
       
-      // Create element to export with proper content replacement (sem fundo azul)
+      // Create element to export with proper content replacement
       const element = document.createElement('div');
       element.innerHTML = `
         <div style="padding: 40px; font-family: Arial, sans-serif;">
           <h1 style="text-align: center; margin-bottom: 20px;">${contract.title || 'Contrato'}</h1>
-          <div>${processContractContent(contract.content, true)}</div>
+          <div>${processContractContent(contract.content)}</div>
         </div>
       `;
       
@@ -345,7 +341,7 @@ export function ViewContractDialog({ contract, open, onClose }: ViewContractDial
           <div className="border-t pt-4">
             <h3 className="font-medium mb-2">Conteúdo do Contrato:</h3>
             <ScrollArea className="h-[400px] border rounded-md p-4">
-              <div className="prose max-w-none" dangerouslySetInnerHTML={{ __html: processContractContent(contract.content, false) }} />
+              <div className="prose max-w-none" dangerouslySetInnerHTML={{ __html: processContractContent(contract.content) }} />
             </ScrollArea>
           </div>
           

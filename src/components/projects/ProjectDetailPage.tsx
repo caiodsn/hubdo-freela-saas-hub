@@ -12,7 +12,6 @@ import { Briefcase, Calendar, CheckCircle, Edit, FileText, Link, PlusCircle, Tra
 import { ProjectDialog } from "./ProjectDialog";
 import { ProjectTaskDialog } from "./ProjectTaskDialog";
 import { formatDate } from "@/helpers/dateUtils";
-import { useProjectTasks } from "@/hooks/useProjectTasks";
 
 // Sample data - would come from API in real app
 const initialTasks: ProjectTask[] = [
@@ -92,19 +91,11 @@ export function ProjectDetailPage() {
   const navigate = useNavigate();
   
   const [project, setProject] = useState<Project | null>(null);
+  const [tasks, setTasks] = useState<ProjectTask[]>([]);
   const [files, setFiles] = useState<ProjectFile[]>([]);
   const [isProjectDialogOpen, setIsProjectDialogOpen] = useState(false);
   const [isTaskDialogOpen, setIsTaskDialogOpen] = useState(false);
   const [taskToEdit, setTaskToEdit] = useState<ProjectTask | null>(null);
-
-  // Use the custom hook for persistent task management
-  const {
-    tasks,
-    updateTask,
-    addTask,
-    deleteTask,
-    toggleTaskCompletion,
-  } = useProjectTasks(id || '1', initialTasks);
 
   // In a real app, fetch project data from API
   useEffect(() => {
@@ -125,6 +116,7 @@ export function ProjectDetailPage() {
     };
     
     setProject(mockProject);
+    setTasks(initialTasks);
     setFiles(initialFiles);
   }, [id]);
 
@@ -142,16 +134,9 @@ export function ProjectDetailPage() {
 
   const handleSaveTask = (task: ProjectTask) => {
     if (taskToEdit) {
-      updateTask(task.id, task);
+      setTasks(tasks.map(t => t.id === task.id ? task : t));
     } else {
-      const newTask = {
-        ...task,
-        id: `task-${Date.now()}`,
-        project_id: project.id,
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString()
-      };
-      addTask(newTask);
+      setTasks([...tasks, task]);
     }
     setIsTaskDialogOpen(false);
     setTaskToEdit(null);
@@ -163,11 +148,17 @@ export function ProjectDetailPage() {
   };
 
   const handleDeleteTask = (taskId: string) => {
-    deleteTask(taskId);
+    setTasks(tasks.filter(t => t.id !== taskId));
   };
 
   const handleToggleTaskStatus = (taskId: string) => {
-    toggleTaskCompletion(taskId);
+    setTasks(
+      tasks.map(task => 
+        task.id === taskId 
+          ? { ...task, completed: !task.completed } 
+          : task
+      )
+    );
   };
 
   const getStatusBadgeColor = (status: string) => {
@@ -198,14 +189,7 @@ export function ProjectDetailPage() {
 
   const formatFileDate = (file: ProjectFile): string => {
     const dateString = file.uploaded_at || file.uploadedAt;
-    if (!dateString) return 'Data não disponível';
-    
-    try {
-      return formatDate(dateString);
-    } catch (error) {
-      console.error('Error formatting file date:', error);
-      return 'Data inválida';
-    }
+    return dateString ? formatDate(dateString) : 'Data não disponível';
   };
 
   return (

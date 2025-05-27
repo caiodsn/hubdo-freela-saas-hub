@@ -1,8 +1,9 @@
+
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Proposal } from "@/types";
-import { Calendar, Lock, Unlock, ExternalLink, Trash, PencilLine } from "lucide-react";
+import { Calendar, Eye, Lock, Unlock, ExternalLink, Send, Trash, PencilLine } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "@/components/ui/use-toast";
 import { useState } from "react";
@@ -137,6 +138,19 @@ export function ProposalCard({ proposal }: ProposalCardProps) {
   const handleEdit = () => {
     navigate(`/proposals/edit/${proposal.id}`);
   };
+  
+  const handleView = () => {
+    navigate(`/proposals/view/${proposal.id}`);
+  };
+  
+  const copyPublicLink = () => {
+    const url = `${window.location.origin}/proposta/${proposal.url_token}`;
+    navigator.clipboard.writeText(url);
+    toast({
+      title: "Link copiado!",
+      description: "O link público foi copiado para a área de transferência.",
+    });
+  };
 
   const openPublicLink = () => {
     window.open(`/proposta/${proposal.url_token}`, "_blank");
@@ -194,6 +208,16 @@ export function ProposalCard({ proposal }: ProposalCardProps) {
               >
                 <PencilLine className="h-3.5 w-3.5 mr-1" />
                 Editar
+              </Button>
+              
+              <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={handleView}
+                className="flex-1"
+              >
+                <Eye className="h-3.5 w-3.5 mr-1" />
+                Ver
               </Button>
               
               <Popover>
