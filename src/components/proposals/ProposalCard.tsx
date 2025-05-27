@@ -1,4 +1,3 @@
-
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -138,19 +137,6 @@ export function ProposalCard({ proposal }: ProposalCardProps) {
   const handleEdit = () => {
     navigate(`/proposals/edit/${proposal.id}`);
   };
-  
-  const handleViewProposal = () => {
-    navigate(`/proposals/view/${proposal.id}`);
-  };
-  
-  const copyPublicLink = () => {
-    const url = `${window.location.origin}/proposta/${proposal.url_token}`;
-    navigator.clipboard.writeText(url);
-    toast({
-      title: "Link copiado!",
-      description: "O link público foi copiado para a área de transferência.",
-    });
-  };
 
   const openPublicLink = () => {
     window.open(`/proposta/${proposal.url_token}`, "_blank");
@@ -208,15 +194,6 @@ export function ProposalCard({ proposal }: ProposalCardProps) {
               >
                 <PencilLine className="h-3.5 w-3.5 mr-1" />
                 Editar
-              </Button>
-              
-              <Button 
-                variant="outline" 
-                size="sm" 
-                onClick={handleViewProposal}
-                className="flex-1"
-              >
-                Ver na proposta
               </Button>
               
               <Popover>

@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -6,7 +5,7 @@ import { Proposal } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { Loader2, Check, Clock, CreditCard, FileText } from "lucide-react";
+import { Loader2, Check, Clock, CreditCard, FileText, Star, Shield, Award, Users } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 
 export default function PublicProposalPage() {
@@ -212,35 +211,38 @@ export default function PublicProposalPage() {
   // Password form
   if (needsPassword) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-100 flex flex-col items-center justify-center p-4">
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 flex flex-col items-center justify-center p-4">
         <div className="w-full max-w-md">
           {companyLogo && (
             <div className="flex justify-center mb-8">
-              <img src={companyLogo} alt="Logo da empresa" className="h-16 object-contain" />
+              <img src={companyLogo} alt="Logo da empresa" className="h-20 object-contain" />
             </div>
           )}
           
-          <Card className="border-0 shadow-lg">
-            <CardContent className="pt-6">
-              <h1 className="text-2xl font-bold text-center mb-6">Proposta Protegida</h1>
-              <p className="text-center text-muted-foreground mb-6">
-                Esta proposta está protegida por senha. Por favor, digite a senha fornecida pelo representante da empresa.
-              </p>
+          <Card className="border-0 shadow-2xl backdrop-blur-sm bg-white/90">
+            <CardContent className="pt-8 pb-8 px-8">
+              <div className="text-center mb-8">
+                <Shield className="h-12 w-12 mx-auto mb-4 text-blue-600" />
+                <h1 className="text-2xl font-bold text-gray-900 mb-2">Proposta Protegida</h1>
+                <p className="text-gray-600">
+                  Esta proposta está protegida por senha. Digite a senha fornecida para continuar.
+                </p>
+              </div>
               
-              <form onSubmit={handlePasswordSubmit} className="space-y-4">
+              <form onSubmit={handlePasswordSubmit} className="space-y-6">
                 <input
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Digite a senha"
-                  className="w-full p-3 border rounded-md"
+                  className="w-full p-4 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   required
                 />
                 
-                <Button type="submit" className="w-full" disabled={submitting}>
+                <Button type="submit" className="w-full h-12 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700" disabled={submitting}>
                   {submitting ? (
                     <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      <Loader2 className="mr-2 h-5 w-5 animate-spin" />
                       Verificando...
                     </>
                   ) : (
@@ -258,10 +260,10 @@ export default function PublicProposalPage() {
   // Loading state
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-100 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 flex items-center justify-center">
         <div className="text-center">
-          <Loader2 className="h-10 w-10 animate-spin mx-auto mb-4 text-primary" />
-          <p className="text-lg text-muted-foreground">Carregando proposta...</p>
+          <Loader2 className="h-12 w-12 animate-spin mx-auto mb-4 text-blue-600" />
+          <p className="text-xl text-gray-700">Carregando proposta...</p>
         </div>
       </div>
     );
@@ -270,12 +272,15 @@ export default function PublicProposalPage() {
   // Error state
   if (error) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-100 flex items-center justify-center p-4">
-        <Card className="max-w-md w-full border-0 shadow-lg">
-          <CardContent className="pt-6 text-center">
-            <h1 className="text-2xl font-bold mb-4">Oops!</h1>
-            <p className="text-muted-foreground mb-6">{error}</p>
-            <Button onClick={() => navigate("/")}>
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 flex items-center justify-center p-4">
+        <Card className="max-w-md w-full border-0 shadow-2xl">
+          <CardContent className="pt-8 pb-8 px-8 text-center">
+            <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <FileText className="h-8 w-8 text-red-600" />
+            </div>
+            <h1 className="text-2xl font-bold mb-4 text-gray-900">Oops!</h1>
+            <p className="text-gray-600 mb-6">{error}</p>
+            <Button onClick={() => navigate("/")} className="bg-blue-600 hover:bg-blue-700">
               Voltar para a página inicial
             </Button>
           </CardContent>
@@ -286,156 +291,212 @@ export default function PublicProposalPage() {
 
   // Main proposal display
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-100">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">
       {/* Header with company logo */}
-      <header className="bg-white shadow-sm py-6">
+      <header className="bg-white/80 backdrop-blur-sm shadow-sm py-6 sticky top-0 z-10">
         <div className="container mx-auto px-4 flex justify-center">
           {companyLogo ? (
             <img src={companyLogo} alt="Logo da empresa" className="h-16 object-contain" />
           ) : (
-            <h1 className="text-2xl font-bold">Proposta Comercial</h1>
+            <h1 className="text-2xl font-bold text-gray-900">Proposta Comercial</h1>
           )}
         </div>
       </header>
 
-      {/* Hero section - First fold */}
-      <section className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-20">
-        <div className="container mx-auto px-4 max-w-5xl">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-            <div>
-              <h1 className="text-4xl md:text-5xl font-bold mb-6 tracking-tight">
-                Proposta Comercial
+      {/* Hero section */}
+      <section className="relative py-20 overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-r from-blue-600 via-purple-600 to-blue-800"></div>
+        <div className="absolute inset-0 bg-black/20"></div>
+        <div className="absolute inset-0">
+          <div className="absolute top-10 left-10 w-72 h-72 bg-white/10 rounded-full blur-3xl"></div>
+          <div className="absolute bottom-10 right-10 w-96 h-96 bg-purple-300/20 rounded-full blur-3xl"></div>
+        </div>
+        
+        <div className="relative container mx-auto px-4 max-w-6xl">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            <div className="text-white">
+              <div className="inline-flex items-center bg-white/20 rounded-full px-4 py-2 mb-6">
+                <Star className="h-4 w-4 mr-2" />
+                <span className="text-sm font-medium">Proposta Personalizada</span>
+              </div>
+              
+              <h1 className="text-5xl lg:text-6xl font-bold mb-6 tracking-tight leading-tight">
+                Sua Solução
+                <span className="block bg-gradient-to-r from-yellow-400 to-orange-400 bg-clip-text text-transparent">
+                  Ideal
+                </span>
               </h1>
-              <p className="text-xl md:text-2xl mb-8 opacity-90 leading-relaxed">
-                Preparamos uma solução personalizada para atender às necessidades específicas do seu negócio.
+              
+              <p className="text-xl lg:text-2xl mb-8 opacity-90 leading-relaxed">
+                Criamos uma proposta exclusiva pensada especificamente para as necessidades do seu negócio.
               </p>
               
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
+                <div className="flex items-center text-white/90">
+                  <Award className="h-5 w-5 mr-3 text-yellow-400" />
+                  <span>Qualidade Premium</span>
+                </div>
+                <div className="flex items-center text-white/90">
+                  <Users className="h-5 w-5 mr-3 text-green-400" />
+                  <span>Suporte Dedicado</span>
+                </div>
+                <div className="flex items-center text-white/90">
+                  <Shield className="h-5 w-5 mr-3 text-blue-400" />
+                  <span>Garantia Total</span>
+                </div>
+              </div>
+
               <div className="space-y-4">
-                <div className="flex items-center">
-                  <Clock className="h-5 w-5 mr-3 opacity-75" />
-                  <p>Válido até {new Date(proposal?.valid_until || "").toLocaleDateString("pt-BR")}</p>
+                <div className="flex items-center text-white/90">
+                  <Clock className="h-5 w-5 mr-3" />
+                  <span>Válido até {new Date(proposal?.valid_until || "").toLocaleDateString("pt-BR")}</span>
                 </div>
                 
-                <div className="flex items-center">
-                  <FileText className="h-5 w-5 mr-3 opacity-75" />
-                  <p>Proposta: {proposal?.title}</p>
+                <div className="flex items-center text-white/90">
+                  <FileText className="h-5 w-5 mr-3" />
+                  <span>Proposta: {proposal?.title}</span>
                 </div>
 
                 {proposal?.client && (
-                  <div className="flex items-center">
-                    <CreditCard className="h-5 w-5 mr-3 opacity-75" />
-                    <p>Cliente: {getClientName()}</p>
+                  <div className="flex items-center text-white/90">
+                    <CreditCard className="h-5 w-5 mr-3" />
+                    <span>Cliente: {getClientName()}</span>
                   </div>
                 )}
               </div>
             </div>
             
-            <div className="hidden md:block">
-              <div className="bg-white/10 p-8 rounded-lg backdrop-blur-sm">
-                <h3 className="text-2xl font-bold mb-4">Valor Total</h3>
-                <div className="text-4xl font-bold mb-2">
-                  {new Intl.NumberFormat("pt-BR", {
-                    style: "currency",
-                    currency: "BRL",
-                  }).format(proposal?.total_value || 0)}
+            <div className="lg:block">
+              <Card className="bg-white/95 backdrop-blur-sm border-0 shadow-2xl p-8">
+                <div className="text-center mb-6">
+                  <h3 className="text-2xl font-bold text-gray-900 mb-2">Investimento Total</h3>
+                  <div className="text-4xl lg:text-5xl font-bold text-transparent bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text mb-4">
+                    {new Intl.NumberFormat("pt-BR", {
+                      style: "currency",
+                      currency: "BRL",
+                    }).format(proposal?.total_value || 0)}
+                  </div>
+                  <p className="text-gray-600 mb-6">
+                    {proposal?.payment_terms}
+                  </p>
                 </div>
-                <p className="opacity-75 mb-4">
-                  Forma de pagamento: {proposal?.payment_terms}
-                </p>
+                
                 {proposal?.status !== "accepted" && proposal?.enable_accept_button && (
                   <Button 
                     onClick={handleAcceptProposal} 
                     disabled={submitting}
                     size="lg"
-                    className="w-full bg-white text-indigo-600 hover:bg-white/90"
+                    className="w-full h-14 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-lg font-semibold shadow-lg"
                   >
                     {submitting ? (
                       <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        <Loader2 className="mr-2 h-5 w-5 animate-spin" />
                         Processando...
                       </>
                     ) : (
                       <>
-                        <Check className="mr-2 h-4 w-4" />
+                        <Check className="mr-2 h-5 w-5" />
                         Aceitar Proposta
                       </>
                     )}
                   </Button>
                 )}
+                
                 {proposal?.status === "accepted" && (
-                  <div className="bg-white/20 p-3 rounded text-center">
-                    <Check className="h-5 w-5 mx-auto mb-2" />
-                    <p className="font-medium">Proposta aceita</p>
+                  <div className="bg-green-50 border border-green-200 p-4 rounded-lg text-center">
+                    <Check className="h-6 w-6 mx-auto mb-2 text-green-600" />
+                    <p className="font-semibold text-green-800">Proposta Aceita!</p>
+                    <p className="text-green-600 text-sm">Entraremos em contato em breve</p>
                   </div>
                 )}
-              </div>
+              </Card>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Services and pricing - Second fold */}
-      <section className="py-16 bg-white">
-        <div className="container mx-auto px-4 max-w-4xl">
-          <h2 className="text-3xl font-bold mb-10 text-center">Serviços e Valores</h2>
+      {/* Services and pricing */}
+      <section className="py-20 bg-white">
+        <div className="container mx-auto px-4 max-w-6xl">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl font-bold text-gray-900 mb-4">O que está incluído</h2>
+            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+              Detalhamento completo dos serviços e valores da sua proposta
+            </p>
+          </div>
           
           <div className="space-y-6">
             {proposal?.items && proposal.items.length > 0 ? (
-              proposal.items.map((item) => (
-                <Card key={item.id} className="overflow-hidden border-0 shadow-md">
+              proposal.items.map((item, index) => (
+                <Card key={item.id} className="overflow-hidden border-0 shadow-lg hover:shadow-xl transition-shadow">
                   <CardContent className="p-0">
-                    <div className="grid grid-cols-1 md:grid-cols-4">
-                      <div className="p-6 md:col-span-3">
-                        <h3 className="text-xl font-bold mb-2">{item.name}</h3>
-                        {item.description && (
-                          <p className="text-muted-foreground">{item.description}</p>
-                        )}
+                    <div className="grid grid-cols-1 lg:grid-cols-4">
+                      <div className="lg:col-span-3 p-8">
+                        <div className="flex items-start justify-between mb-4">
+                          <div className="flex items-center">
+                            <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white font-bold text-lg mr-4">
+                              {index + 1}
+                            </div>
+                            <div>
+                              <h3 className="text-2xl font-bold text-gray-900 mb-2">{item.name}</h3>
+                              <p className="text-gray-600 leading-relaxed">{item.description}</p>
+                            </div>
+                          </div>
+                        </div>
                       </div>
-                      <div className="bg-gray-50 p-6 flex flex-col justify-center items-center border-t md:border-t-0 md:border-l">
-                        <p className="text-sm text-muted-foreground mb-1">
-                          {item.quantity} {item.quantity > 1 ? "unidades" : "unidade"} x{" "}
-                          {new Intl.NumberFormat("pt-BR", {
-                            style: "currency",
-                            currency: "BRL",
-                          }).format(item.price)}
-                        </p>
-                        <p className="text-xl font-bold">
-                          {new Intl.NumberFormat("pt-BR", {
-                            style: "currency",
-                            currency: "BRL",
-                          }).format(item.total)}
-                        </p>
+                      <div className="bg-gradient-to-br from-gray-50 to-gray-100 p-8 flex flex-col justify-center items-center border-t lg:border-t-0 lg:border-l">
+                        <div className="text-center">
+                          <p className="text-sm text-gray-500 mb-2">
+                            {item.quantity} {item.quantity > 1 ? "unidades" : "unidade"}
+                          </p>
+                          <p className="text-lg text-gray-700 mb-2">
+                            {new Intl.NumberFormat("pt-BR", {
+                              style: "currency",
+                              currency: "BRL",
+                            }).format(item.price)} cada
+                          </p>
+                          <p className="text-3xl font-bold text-transparent bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text">
+                            {new Intl.NumberFormat("pt-BR", {
+                              style: "currency",
+                              currency: "BRL",
+                            }).format(item.total)}
+                          </p>
+                        </div>
                       </div>
                     </div>
                   </CardContent>
                 </Card>
               ))
             ) : (
-              <div className="text-center py-8 text-muted-foreground">
+              <div className="text-center py-12 text-gray-600">
                 Nenhum item adicionado a esta proposta.
               </div>
             )}
           </div>
 
           {/* Summary */}
-          <div className="mt-10 bg-gray-50 p-6 rounded-lg">
-            <h3 className="text-xl font-semibold mb-4">Resumo</h3>
-            
-            <div className="space-y-2">
-              <div className="flex justify-between">
-                <span>Total de itens:</span>
-                <span>{proposal?.items?.length || 0}</span>
+          <Card className="mt-12 bg-gradient-to-r from-blue-50 to-purple-50 border-0 shadow-lg">
+            <CardContent className="p-8">
+              <h3 className="text-2xl font-semibold mb-6 text-center text-gray-900">Resumo do Investimento</h3>
+              
+              <div className="space-y-4 max-w-md mx-auto">
+                <div className="flex justify-between text-lg">
+                  <span className="text-gray-700">Total de itens:</span>
+                  <span className="font-semibold">{proposal?.items?.length || 0}</span>
+                </div>
+                <Separator />
+                <div className="flex justify-between font-bold text-2xl pt-2">
+                  <span className="text-gray-900">Valor Total:</span>
+                  <span className="text-transparent bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text">
+                    {new Intl.NumberFormat("pt-BR", {
+                      style: "currency",
+                      currency: "BRL",
+                    }).format(proposal?.total_value || 0)}
+                  </span>
+                </div>
               </div>
-              <Separator />
-              <div className="flex justify-between font-bold text-lg pt-2">
-                <span>Valor Total:</span>
-                <span>{new Intl.NumberFormat("pt-BR", {
-                  style: "currency",
-                  currency: "BRL",
-                }).format(proposal?.total_value || 0)}</span>
-              </div>
-            </div>
-          </div>
+            </CardContent>
+          </Card>
         </div>
       </section>
 
@@ -537,10 +598,13 @@ export default function PublicProposalPage() {
       </section>
 
       {/* Footer */}
-      <footer className="bg-gray-900 text-white py-8">
+      <footer className="bg-gray-900 text-white py-12">
         <div className="container mx-auto px-4 text-center">
-          <p className="text-gray-400">
+          <p className="text-gray-400 mb-4">
             Esta proposta é válida até {new Date(proposal?.valid_until || "").toLocaleDateString("pt-BR")}
+          </p>
+          <p className="text-sm text-gray-500">
+            Proposta gerada automaticamente • Todos os direitos reservados
           </p>
         </div>
       </footer>
