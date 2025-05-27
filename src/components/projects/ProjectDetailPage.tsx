@@ -1,8 +1,6 @@
 
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { format } from "date-fns";
-import { ptBR } from "date-fns/locale";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,6 +11,7 @@ import { Project, ProjectTask, ProjectFile } from "@/types";
 import { Briefcase, Calendar, CheckCircle, Edit, FileText, Link, PlusCircle, Trash2, Upload } from "lucide-react";
 import { ProjectDialog } from "./ProjectDialog";
 import { ProjectTaskDialog } from "./ProjectTaskDialog";
+import { formatDate } from "@/helpers/dateUtils";
 
 // Sample data - would come from API in real app
 const initialTasks: ProjectTask[] = [
@@ -68,7 +67,9 @@ const initialFiles: ProjectFile[] = [
     size: 1024,
     uploaded_at: new Date().toISOString(),
     type: 'application/pdf', 
-    url: '#'
+    url: '#',
+    name: 'briefing.pdf',
+    uploadedAt: new Date().toISOString()
   },
   { 
     id: '2', 
@@ -79,7 +80,9 @@ const initialFiles: ProjectFile[] = [
     size: 2048,
     uploaded_at: new Date().toISOString(),
     type: 'image/png', 
-    url: '#'
+    url: '#',
+    name: 'mockup.png',
+    uploadedAt: new Date().toISOString()
   }
 ];
 
@@ -184,6 +187,11 @@ export function ProjectDetailPage() {
     }
   };
 
+  const formatFileDate = (file: ProjectFile): string => {
+    const dateString = file.uploaded_at || file.uploadedAt;
+    return dateString ? formatDate(dateString) : 'Data não disponível';
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -216,16 +224,14 @@ export function ProjectDetailPage() {
               <Calendar className="h-4 w-4 mr-2 text-muted-foreground" />
               <div className="text-sm">
                 <span className="text-muted-foreground">Início: </span>
-                {format(new Date(project.startDate), 'dd/MM/yyyy', { locale: ptBR })}
+                {project.startDate ? formatDate(project.startDate) : 'Não definido'}
               </div>
             </div>
             <div className="flex items-center">
               <Calendar className="h-4 w-4 mr-2 text-muted-foreground" />
               <div className="text-sm">
                 <span className="text-muted-foreground">Previsão: </span>
-                {project.endDate 
-                  ? format(new Date(project.endDate), 'dd/MM/yyyy', { locale: ptBR })
-                  : 'Não definido'}
+                {project.endDate ? formatDate(project.endDate) : 'Não definido'}
               </div>
             </div>
             <div className="flex items-center">
@@ -327,9 +333,9 @@ export function ProjectDetailPage() {
                     <div className="flex items-center space-x-3">
                       <FileText className="h-8 w-8 text-blue-500" />
                       <div>
-                        <p className="font-medium">{file.name}</p>
+                        <p className="font-medium">{file.filename || file.name}</p>
                         <p className="text-xs text-muted-foreground">
-                          {format(new Date(file.uploadedAt), 'dd/MM/yyyy HH:mm', { locale: ptBR })}
+                          {formatFileDate(file)}
                         </p>
                       </div>
                     </div>
