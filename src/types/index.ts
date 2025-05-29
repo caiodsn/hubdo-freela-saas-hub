@@ -2,6 +2,7 @@ export * from './business';
 export * from './clients';
 export * from './contracts';
 export * from './courses';
+export * from './kanban';
 
 export interface User {
   id: string;

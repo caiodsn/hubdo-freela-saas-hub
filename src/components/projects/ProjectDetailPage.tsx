@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Progress } from "@/components/ui/progress";
@@ -12,6 +11,7 @@ import { Briefcase, Calendar, CheckCircle, Edit, FileText, Link, PlusCircle, Tra
 import { ProjectDialog } from "./ProjectDialog";
 import { ProjectTaskDialog } from "./ProjectTaskDialog";
 import { formatDate } from "@/helpers/dateUtils";
+import { useProjectTasksPersistence } from "@/hooks/useProjectTasksPersistence";
 
 // Sample data - would come from API in real app
 const initialTasks: ProjectTask[] = [
@@ -91,11 +91,19 @@ export function ProjectDetailPage() {
   const navigate = useNavigate();
   
   const [project, setProject] = useState<Project | null>(null);
-  const [tasks, setTasks] = useState<ProjectTask[]>([]);
   const [files, setFiles] = useState<ProjectFile[]>([]);
   const [isProjectDialogOpen, setIsProjectDialogOpen] = useState(false);
   const [isTaskDialogOpen, setIsTaskDialogOpen] = useState(false);
   const [taskToEdit, setTaskToEdit] = useState<ProjectTask | null>(null);
+
+  // Use the persistence hook for tasks
+  const {
+    tasks,
+    addTask,
+    updateTask,
+    deleteTask,
+    toggleTaskCompletion,
+  } = useProjectTasksPersistence(id || '1', initialTasks);
 
   // In a real app, fetch project data from API
   useEffect(() => {
@@ -116,7 +124,6 @@ export function ProjectDetailPage() {
     };
     
     setProject(mockProject);
-    setTasks(initialTasks);
     setFiles(initialFiles);
   }, [id]);
 
@@ -134,9 +141,9 @@ export function ProjectDetailPage() {
 
   const handleSaveTask = (task: ProjectTask) => {
     if (taskToEdit) {
-      setTasks(tasks.map(t => t.id === task.id ? task : t));
+      updateTask(task.id, task);
     } else {
-      setTasks([...tasks, task]);
+      addTask(task);
     }
     setIsTaskDialogOpen(false);
     setTaskToEdit(null);
@@ -148,17 +155,11 @@ export function ProjectDetailPage() {
   };
 
   const handleDeleteTask = (taskId: string) => {
-    setTasks(tasks.filter(t => t.id !== taskId));
+    deleteTask(taskId);
   };
 
   const handleToggleTaskStatus = (taskId: string) => {
-    setTasks(
-      tasks.map(task => 
-        task.id === taskId 
-          ? { ...task, completed: !task.completed } 
-          : task
-      )
-    );
+    toggleTaskCompletion(taskId);
   };
 
   const getStatusBadgeColor = (status: string) => {
