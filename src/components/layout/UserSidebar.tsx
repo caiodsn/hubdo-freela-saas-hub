@@ -1,7 +1,7 @@
 
 import { 
   LayoutDashboard, Users, FileText, 
-  Briefcase, Files, Package, Wallet, LogOut, Menu, Building2
+  Briefcase, Files, Package, Wallet, LogOut, Menu, Building2, FolderKanban
 } from "lucide-react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { isSubscriber, isAdmin, logout } from "@/helpers/auth";
@@ -26,6 +26,12 @@ const navItems = [
     name: "Projetos", 
     path: "/projects", 
     icon: Briefcase,
+    requiredRole: ['subscriber', 'limited_access', 'admin']
+  },
+  { 
+    name: "Kanban", 
+    path: "/kanban", 
+    icon: FolderKanban,
     requiredRole: ['subscriber', 'limited_access', 'admin']
   },
   { 

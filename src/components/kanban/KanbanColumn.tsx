@@ -12,7 +12,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { KanbanColumn as KanbanColumnType, KanbanTask } from '@/types/kanban';
+import { KanbanColumn as KanbanColumnType, KanbanTask, KanbanChecklistItem } from '@/types/kanban';
 import { KanbanTaskCard } from './KanbanTaskCard';
 import { AddTaskDialog } from './AddTaskDialog';
 import { EditColumnDialog } from './EditColumnDialog';
@@ -25,6 +25,9 @@ interface KanbanColumnProps {
   onAddTask: (columnId: string, title: string, description?: string) => void;
   onUpdateTask: (taskId: string, updates: Partial<KanbanTask>) => void;
   onDeleteTask: (taskId: string) => void;
+  onAddChecklistItem: (taskId: string, title: string) => void;
+  onUpdateChecklistItem: (taskId: string, itemId: string, updates: Partial<KanbanChecklistItem>) => void;
+  onDeleteChecklistItem: (taskId: string, itemId: string) => void;
 }
 
 export function KanbanColumn({
@@ -35,6 +38,9 @@ export function KanbanColumn({
   onAddTask,
   onUpdateTask,
   onDeleteTask,
+  onAddChecklistItem,
+  onUpdateChecklistItem,
+  onDeleteChecklistItem,
 }: KanbanColumnProps) {
   const [isAddTaskOpen, setIsAddTaskOpen] = useState(false);
   const [isEditColumnOpen, setIsEditColumnOpen] = useState(false);
@@ -91,6 +97,9 @@ export function KanbanColumn({
                   task={task}
                   onUpdate={onUpdateTask}
                   onDelete={onDeleteTask}
+                  onAddChecklistItem={onAddChecklistItem}
+                  onUpdateChecklistItem={onUpdateChecklistItem}
+                  onDeleteChecklistItem={onDeleteChecklistItem}
                 />
               ))}
             </div>

@@ -4,7 +4,6 @@ import {
   DndContext,
   DragEndEvent,
   DragOverEvent,
-  DragOverlay,
   DragStartEvent,
   PointerSensor,
   useSensor,
@@ -15,24 +14,35 @@ import { Plus } from 'lucide-react';
 import { useKanbanData } from '@/hooks/useKanbanData';
 import { KanbanColumn } from '@/components/kanban/KanbanColumn';
 import { KanbanTaskCard } from '@/components/kanban/KanbanTaskCard';
-import { AddColumnDialog } from '@/components/kanban/AddColumnDialog';
+import { AddTaskDialog } from '@/components/kanban/AddTaskDialog';
+import { BoardSelector } from '@/components/kanban/BoardSelector';
+import { ColumnSettings } from '@/components/kanban/ColumnSettings';
 import { KanbanTask } from '@/types/kanban';
 
 export default function KanbanPage() {
   const {
+    boards,
+    currentBoard,
+    currentBoardId,
+    setCurrentBoardId,
     columns,
     tasks,
+    addBoard,
     addColumn,
     updateColumn,
     deleteColumn,
+    reorderColumns,
     addTask,
     updateTask,
     moveTask,
     deleteTask,
+    addChecklistItem,
+    updateChecklistItem,
+    deleteChecklistItem,
   } = useKanbanData();
 
   const [activeTask, setActiveTask] = useState<KanbanTask | null>(null);
-  const [isAddColumnOpen, setIsAddColumnOpen] = useState(false);
+  const [isAddTaskOpen, setIsAddTaskOpen] = useState(false);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -72,15 +82,30 @@ export default function KanbanPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Kanban</h1>
+          <h1 className="text-2xl font-bold">
+            {currentBoard?.name || 'Kanban'}
+          </h1>
           <p className="text-muted-foreground">
-            Gerencie suas tarefas e projetos com o quadro Kanban
+            {currentBoard?.description || 'Gerencie suas tarefas e projetos com o quadro Kanban'}
           </p>
         </div>
-        <Button onClick={() => setIsAddColumnOpen(true)}>
-          <Plus className="mr-2 h-4 w-4" />
-          Nova Coluna
-        </Button>
+        <div className="flex items-center gap-3">
+          <BoardSelector
+            boards={boards}
+            currentBoardId={currentBoardId}
+            onBoardChange={setCurrentBoardId}
+            onAddBoard={addBoard}
+          />
+          <Button onClick={() => setIsAddTaskOpen(true)}>
+            <Plus className="mr-2 h-4 w-4" />
+            Nova Tarefa
+          </Button>
+          <ColumnSettings
+            columns={columns}
+            onAddColumn={addColumn}
+            onReorderColumns={reorderColumns}
+          />
+        </div>
       </div>
 
       <DndContext
@@ -100,25 +125,23 @@ export default function KanbanPage() {
               onAddTask={addTask}
               onUpdateTask={updateTask}
               onDeleteTask={deleteTask}
+              onAddChecklistItem={addChecklistItem}
+              onUpdateChecklistItem={updateChecklistItem}
+              onDeleteChecklistItem={deleteChecklistItem}
             />
           ))}
         </div>
-
-        <DragOverlay>
-          {activeTask ? (
-            <KanbanTaskCard
-              task={activeTask}
-              onUpdate={() => {}}
-              onDelete={() => {}}
-            />
-          ) : null}
-        </DragOverlay>
       </DndContext>
 
-      <AddColumnDialog
-        open={isAddColumnOpen}
-        onClose={() => setIsAddColumnOpen(false)}
-        onAddColumn={addColumn}
+      <AddTaskDialog
+        open={isAddTaskOpen}
+        onClose={() => setIsAddTaskOpen(false)}
+        onAddTask={(title, description) => {
+          const firstColumn = sortedColumns[0];
+          if (firstColumn) {
+            addTask(firstColumn.id, title, description);
+          }
+        }}
       />
     </div>
   );

@@ -1,15 +1,26 @@
 
 import { useState, useEffect } from 'react';
-import { KanbanColumn, KanbanTask, KanbanSubtask } from '@/types/kanban';
+import { KanbanBoard, KanbanColumn, KanbanTask, KanbanChecklistItem } from '@/types/kanban';
 import { ProjectTask } from '@/types';
 
 // Mock data inicial
+const initialBoards: KanbanBoard[] = [
+  {
+    id: 'default-board',
+    name: 'Projeto Principal',
+    description: 'Kanban principal para tarefas gerais',
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  }
+];
+
 const initialColumns: KanbanColumn[] = [
   {
     id: 'todo',
     title: 'A Fazer',
     color: '#ef4444',
     order: 1,
+    board_id: 'default-board',
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
   },
@@ -18,6 +29,7 @@ const initialColumns: KanbanColumn[] = [
     title: 'Em Andamento',
     color: '#f59e0b',
     order: 2,
+    board_id: 'default-board',
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
   },
@@ -26,6 +38,7 @@ const initialColumns: KanbanColumn[] = [
     title: 'Em Revisão',
     color: '#3b82f6',
     order: 3,
+    board_id: 'default-board',
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
   },
@@ -34,16 +47,31 @@ const initialColumns: KanbanColumn[] = [
     title: 'Concluído',
     color: '#10b981',
     order: 4,
+    board_id: 'default-board',
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
   },
 ];
 
 export function useKanbanData() {
+  const [boards, setBoards] = useState<KanbanBoard[]>([]);
+  const [currentBoardId, setCurrentBoardId] = useState<string>('default-board');
   const [columns, setColumns] = useState<KanbanColumn[]>([]);
   const [tasks, setTasks] = useState<KanbanTask[]>([]);
 
   useEffect(() => {
+    // Carregar boards do localStorage ou usar padrão
+    const savedBoards = localStorage.getItem('kanban_boards');
+    if (savedBoards) {
+      const parsedBoards = JSON.parse(savedBoards);
+      setBoards(parsedBoards);
+      if (parsedBoards.length > 0 && !parsedBoards.find((b: KanbanBoard) => b.id === currentBoardId)) {
+        setCurrentBoardId(parsedBoards[0].id);
+      }
+    } else {
+      setBoards(initialBoards);
+    }
+
     // Carregar colunas do localStorage ou usar padrão
     const savedColumns = localStorage.getItem('kanban_columns');
     if (savedColumns) {
@@ -61,6 +89,12 @@ export function useKanbanData() {
 
   // Salvar no localStorage sempre que mudarem
   useEffect(() => {
+    if (boards.length > 0) {
+      localStorage.setItem('kanban_boards', JSON.stringify(boards));
+    }
+  }, [boards]);
+
+  useEffect(() => {
     if (columns.length > 0) {
       localStorage.setItem('kanban_columns', JSON.stringify(columns));
     }
@@ -70,12 +104,46 @@ export function useKanbanData() {
     localStorage.setItem('kanban_tasks', JSON.stringify(tasks));
   }, [tasks]);
 
+  const currentBoard = boards.find(b => b.id === currentBoardId);
+  const currentColumns = columns.filter(c => c.board_id === currentBoardId);
+  const currentTasks = tasks.filter(t => t.board_id === currentBoardId);
+
+  const addBoard = (name: string, description?: string) => {
+    const newBoard: KanbanBoard = {
+      id: `board-${Date.now()}`,
+      name,
+      description,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    };
+    setBoards([...boards, newBoard]);
+    setCurrentBoardId(newBoard.id);
+  };
+
+  const updateBoard = (boardId: string, updates: Partial<KanbanBoard>) => {
+    setBoards(boards.map(board => 
+      board.id === boardId ? { ...board, ...updates, updated_at: new Date().toISOString() } : board
+    ));
+  };
+
+  const deleteBoard = (boardId: string) => {
+    setBoards(boards.filter(board => board.id !== boardId));
+    setColumns(columns.filter(col => col.board_id !== boardId));
+    setTasks(tasks.filter(task => task.board_id !== boardId));
+    
+    if (boardId === currentBoardId && boards.length > 1) {
+      const remainingBoards = boards.filter(board => board.id !== boardId);
+      setCurrentBoardId(remainingBoards[0].id);
+    }
+  };
+
   const addColumn = (title: string, color: string) => {
     const newColumn: KanbanColumn = {
       id: `col-${Date.now()}`,
       title,
       color,
-      order: columns.length + 1,
+      order: currentColumns.length + 1,
+      board_id: currentBoardId,
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     };
@@ -93,17 +161,29 @@ export function useKanbanData() {
     setTasks(tasks.filter(task => task.column_id !== columnId));
   };
 
+  const reorderColumns = (columnIds: string[]) => {
+    const updatedColumns = columns.map(col => {
+      const newOrder = columnIds.indexOf(col.id) + 1;
+      return col.board_id === currentBoardId 
+        ? { ...col, order: newOrder, updated_at: new Date().toISOString() }
+        : col;
+    });
+    setColumns(updatedColumns);
+  };
+
   const addTask = (columnId: string, title: string, description?: string, projectId?: string) => {
     const newTask: KanbanTask = {
       id: `task-${Date.now()}`,
       title,
       description,
       column_id: columnId,
+      board_id: currentBoardId,
       project_id: projectId,
       priority: 'medium',
-      order: tasks.filter(t => t.column_id === columnId).length + 1,
+      order: currentTasks.filter(t => t.column_id === columnId).length + 1,
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
+      checklist: [],
     };
     setTasks([...tasks, newTask]);
   };
@@ -126,33 +206,83 @@ export function useKanbanData() {
     setTasks(tasks.filter(task => task.id !== taskId));
   };
 
-  // Importar tarefas de projeto
+  const addChecklistItem = (taskId: string, title: string) => {
+    const task = tasks.find(t => t.id === taskId);
+    if (!task) return;
+
+    const newItem: KanbanChecklistItem = {
+      id: `checklist-${Date.now()}`,
+      task_id: taskId,
+      title,
+      completed: false,
+      order: (task.checklist?.length || 0) + 1,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    };
+
+    updateTask(taskId, {
+      checklist: [...(task.checklist || []), newItem]
+    });
+  };
+
+  const updateChecklistItem = (taskId: string, itemId: string, updates: Partial<KanbanChecklistItem>) => {
+    const task = tasks.find(t => t.id === taskId);
+    if (!task || !task.checklist) return;
+
+    const updatedChecklist = task.checklist.map(item =>
+      item.id === itemId ? { ...item, ...updates, updated_at: new Date().toISOString() } : item
+    );
+
+    updateTask(taskId, { checklist: updatedChecklist });
+  };
+
+  const deleteChecklistItem = (taskId: string, itemId: string) => {
+    const task = tasks.find(t => t.id === taskId);
+    if (!task || !task.checklist) return;
+
+    const updatedChecklist = task.checklist.filter(item => item.id !== itemId);
+    updateTask(taskId, { checklist: updatedChecklist });
+  };
+
   const importProjectTasks = (projectTasks: ProjectTask[], projectTitle: string) => {
     const importedTasks: KanbanTask[] = projectTasks.map(task => ({
       id: `project-task-${task.id}`,
       title: task.title,
       description: task.description,
       column_id: task.completed ? 'done' : task.status === 'in_progress' ? 'in-progress' : 'todo',
+      board_id: currentBoardId,
       project_id: task.project_id,
       priority: 'medium' as const,
-      order: tasks.length + 1,
+      order: currentTasks.length + 1,
       created_at: task.created_at,
       updated_at: task.updated_at,
+      checklist: [],
     }));
 
     setTasks(prevTasks => [...prevTasks, ...importedTasks]);
   };
 
   return {
-    columns,
-    tasks,
+    boards,
+    currentBoard,
+    currentBoardId,
+    setCurrentBoardId,
+    columns: currentColumns,
+    tasks: currentTasks,
+    addBoard,
+    updateBoard,
+    deleteBoard,
     addColumn,
     updateColumn,
     deleteColumn,
+    reorderColumns,
     addTask,
     updateTask,
     moveTask,
     deleteTask,
+    addChecklistItem,
+    updateChecklistItem,
+    deleteChecklistItem,
     importProjectTasks,
   };
 }

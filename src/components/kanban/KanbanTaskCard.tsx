@@ -4,14 +4,14 @@ import { CSS } from '@dnd-kit/utilities';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Calendar, MoreHorizontal, Edit, Trash2 } from 'lucide-react';
+import { Calendar, MoreHorizontal, Edit, Trash2, CheckSquare } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { KanbanTask } from '@/types/kanban';
+import { KanbanTask, KanbanChecklistItem } from '@/types/kanban';
 import { useState } from 'react';
 import { EditTaskDialog } from './EditTaskDialog';
 
@@ -19,9 +19,19 @@ interface KanbanTaskCardProps {
   task: KanbanTask;
   onUpdate: (taskId: string, updates: Partial<KanbanTask>) => void;
   onDelete: (taskId: string) => void;
+  onAddChecklistItem: (taskId: string, title: string) => void;
+  onUpdateChecklistItem: (taskId: string, itemId: string, updates: Partial<KanbanChecklistItem>) => void;
+  onDeleteChecklistItem: (taskId: string, itemId: string) => void;
 }
 
-export function KanbanTaskCard({ task, onUpdate, onDelete }: KanbanTaskCardProps) {
+export function KanbanTaskCard({ 
+  task, 
+  onUpdate, 
+  onDelete,
+  onAddChecklistItem,
+  onUpdateChecklistItem,
+  onDeleteChecklistItem
+}: KanbanTaskCardProps) {
   const [isEditOpen, setIsEditOpen] = useState(false);
 
   const {
@@ -63,6 +73,9 @@ export function KanbanTaskCard({ task, onUpdate, onDelete }: KanbanTaskCardProps
     }
   };
 
+  const completedItems = task.checklist?.filter(item => item.completed).length || 0;
+  const totalItems = task.checklist?.length || 0;
+
   return (
     <>
       <Card
@@ -103,6 +116,21 @@ export function KanbanTaskCard({ task, onUpdate, onDelete }: KanbanTaskCardProps
             </p>
           )}
 
+          {totalItems > 0 && (
+            <div className="flex items-center gap-2 mb-2">
+              <CheckSquare className="h-3 w-3 text-muted-foreground" />
+              <span className="text-xs text-muted-foreground">
+                {completedItems}/{totalItems}
+              </span>
+              <div className="flex-1 bg-gray-200 rounded-full h-1">
+                <div 
+                  className="bg-green-600 h-1 rounded-full transition-all"
+                  style={{ width: `${totalItems > 0 ? (completedItems / totalItems) * 100 : 0}%` }}
+                />
+              </div>
+            </div>
+          )}
+
           <div className="flex items-center justify-between">
             <Badge variant="secondary" className={getPriorityColor(task.priority)}>
               {getPriorityLabel(task.priority)}
@@ -129,6 +157,9 @@ export function KanbanTaskCard({ task, onUpdate, onDelete }: KanbanTaskCardProps
         onClose={() => setIsEditOpen(false)}
         task={task}
         onUpdateTask={onUpdate}
+        onAddChecklistItem={onAddChecklistItem}
+        onUpdateChecklistItem={onUpdateChecklistItem}
+        onDeleteChecklistItem={onDeleteChecklistItem}
       />
     </>
   );
