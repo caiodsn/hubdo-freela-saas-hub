@@ -77,6 +77,7 @@ export default function KanbanPage() {
   };
 
   const sortedColumns = [...columns].sort((a, b) => a.order - b.order);
+  const isAllTasksView = currentBoardId === 'all-tasks';
 
   return (
     <div className="space-y-6">
@@ -97,17 +98,21 @@ export default function KanbanPage() {
             onAddBoard={addBoard}
             onDeleteBoard={deleteBoard}
           />
-          <Button onClick={() => setIsAddTaskOpen(true)}>
-            <Plus className="mr-2 h-4 w-4" />
-            Nova Tarefa
-          </Button>
-          <ColumnSettings
-            columns={columns}
-            onAddColumn={addColumn}
-            onUpdateColumn={updateColumn}
-            onDeleteColumn={deleteColumn}
-            onReorderColumns={reorderColumns}
-          />
+          {!isAllTasksView && (
+            <>
+              <Button onClick={() => setIsAddTaskOpen(true)}>
+                <Plus className="mr-2 h-4 w-4" />
+                Nova Tarefa
+              </Button>
+              <ColumnSettings
+                columns={columns}
+                onAddColumn={addColumn}
+                onUpdateColumn={updateColumn}
+                onDeleteColumn={deleteColumn}
+                onReorderColumns={reorderColumns}
+              />
+            </>
+          )}
         </div>
       </div>
 
@@ -123,6 +128,7 @@ export default function KanbanPage() {
               key={column.id}
               column={column}
               tasks={tasks.filter(task => task.column_id === column.id)}
+              isAllTasksView={isAllTasksView}
               onUpdateColumn={updateColumn}
               onDeleteColumn={deleteColumn}
               onAddTask={addTask}
@@ -130,22 +136,24 @@ export default function KanbanPage() {
               onDeleteTask={deleteTask}
               onAddChecklistItem={addChecklistItem}
               onUpdateChecklistItem={updateChecklistItem}
-              onDeleteChecklistItem={deleteChecklistItem}
+              onDeleteChecklistItem={onDeleteChecklistItem}
             />
           ))}
         </div>
       </DndContext>
 
-      <AddTaskDialog
-        open={isAddTaskOpen}
-        onClose={() => setIsAddTaskOpen(false)}
-        onAddTask={(title, description) => {
-          const firstColumn = sortedColumns[0];
-          if (firstColumn) {
-            addTask(firstColumn.id, title, description);
-          }
-        }}
-      />
+      {!isAllTasksView && (
+        <AddTaskDialog
+          open={isAddTaskOpen}
+          onClose={() => setIsAddTaskOpen(false)}
+          onAddTask={(title, description) => {
+            const firstColumn = sortedColumns[0];
+            if (firstColumn) {
+              addTask(firstColumn.id, title, description);
+            }
+          }}
+        />
+      )}
     </div>
   );
 }

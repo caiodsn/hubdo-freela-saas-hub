@@ -20,6 +20,7 @@ import { EditColumnDialog } from './EditColumnDialog';
 interface KanbanColumnProps {
   column: KanbanColumnType;
   tasks: KanbanTask[];
+  isAllTasksView?: boolean;
   onUpdateColumn: (columnId: string, updates: Partial<KanbanColumnType>) => void;
   onDeleteColumn: (columnId: string) => void;
   onAddTask: (columnId: string, title: string, description?: string) => void;
@@ -33,6 +34,7 @@ interface KanbanColumnProps {
 export function KanbanColumn({
   column,
   tasks,
+  isAllTasksView = false,
   onUpdateColumn,
   onDeleteColumn,
   onAddTask,
@@ -51,6 +53,13 @@ export function KanbanColumn({
 
   const taskIds = tasks.map(task => task.id);
 
+  const getBoardNameForTask = (task: KanbanTask) => {
+    // Para tarefas do board "Todas as Tarefas", precisamos descobrir o board original
+    if (task.board_id === 'default-board') return 'Tarefas';
+    // Você pode expandir isso para outros boards
+    return task.board_id;
+  };
+
   return (
     <div ref={setNodeRef} className="w-80 flex-shrink-0">
       <Card className="h-full">
@@ -66,26 +75,28 @@ export function KanbanColumn({
                 {tasks.length}
               </Badge>
             </div>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="sm">
-                  <MoreHorizontal className="h-4 w-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={() => setIsEditColumnOpen(true)}>
-                  <Edit className="h-4 w-4 mr-2" />
-                  Editar Coluna
-                </DropdownMenuItem>
-                <DropdownMenuItem 
-                  onClick={() => onDeleteColumn(column.id)}
-                  className="text-red-600"
-                >
-                  <Trash2 className="h-4 w-4 mr-2" />
-                  Excluir Coluna
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            {!isAllTasksView && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="sm">
+                    <MoreHorizontal className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onClick={() => setIsEditColumnOpen(true)}>
+                    <Edit className="h-4 w-4 mr-2" />
+                    Editar Coluna
+                  </DropdownMenuItem>
+                  <DropdownMenuItem 
+                    onClick={() => onDeleteColumn(column.id)}
+                    className="text-red-600"
+                  >
+                    <Trash2 className="h-4 w-4 mr-2" />
+                    Excluir Coluna
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
           </div>
         </CardHeader>
         <CardContent className="pt-0">
@@ -100,35 +111,43 @@ export function KanbanColumn({
                   onAddChecklistItem={onAddChecklistItem}
                   onUpdateChecklistItem={onUpdateChecklistItem}
                   onDeleteChecklistItem={onDeleteChecklistItem}
+                  showBoardLabel={isAllTasksView}
+                  boardName={isAllTasksView ? getBoardNameForTask(task) : undefined}
                 />
               ))}
             </div>
           </SortableContext>
           
-          <Button
-            variant="ghost"
-            size="sm"
-            className="w-full justify-start text-muted-foreground"
-            onClick={() => setIsAddTaskOpen(true)}
-          >
-            <Plus className="h-4 w-4 mr-2" />
-            Adicionar tarefa
-          </Button>
+          {!isAllTasksView && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="w-full justify-start text-muted-foreground"
+              onClick={() => setIsAddTaskOpen(true)}
+            >
+              <Plus className="h-4 w-4 mr-2" />
+              Adicionar tarefa
+            </Button>
+          )}
         </CardContent>
       </Card>
 
-      <AddTaskDialog
-        open={isAddTaskOpen}
-        onClose={() => setIsAddTaskOpen(false)}
-        onAddTask={(title, description) => onAddTask(column.id, title, description)}
-      />
+      {!isAllTasksView && (
+        <>
+          <AddTaskDialog
+            open={isAddTaskOpen}
+            onClose={() => setIsAddTaskOpen(false)}
+            onAddTask={(title, description) => onAddTask(column.id, title, description)}
+          />
 
-      <EditColumnDialog
-        open={isEditColumnOpen}
-        onClose={() => setIsEditColumnOpen(false)}
-        column={column}
-        onUpdateColumn={onUpdateColumn}
-      />
+          <EditColumnDialog
+            open={isEditColumnOpen}
+            onClose={() => setIsEditColumnOpen(false)}
+            column={column}
+            onUpdateColumn={onUpdateColumn}
+          />
+        </>
+      )}
     </div>
   );
 }
