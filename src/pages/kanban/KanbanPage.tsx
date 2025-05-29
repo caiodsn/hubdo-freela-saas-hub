@@ -13,7 +13,6 @@ import { Button } from '@/components/ui/button';
 import { Plus } from 'lucide-react';
 import { useKanbanData } from '@/hooks/useKanbanData';
 import { KanbanColumn } from '@/components/kanban/KanbanColumn';
-import { KanbanTaskCard } from '@/components/kanban/KanbanTaskCard';
 import { AddTaskDialog } from '@/components/kanban/AddTaskDialog';
 import { BoardSelector } from '@/components/kanban/BoardSelector';
 import { ColumnSettings } from '@/components/kanban/ColumnSettings';
@@ -28,6 +27,7 @@ export default function KanbanPage() {
     columns,
     tasks,
     addBoard,
+    deleteBoard,
     addColumn,
     updateColumn,
     deleteColumn,
@@ -95,6 +95,7 @@ export default function KanbanPage() {
             currentBoardId={currentBoardId}
             onBoardChange={setCurrentBoardId}
             onAddBoard={addBoard}
+            onDeleteBoard={deleteBoard}
           />
           <Button onClick={() => setIsAddTaskOpen(true)}>
             <Plus className="mr-2 h-4 w-4" />
@@ -103,6 +104,8 @@ export default function KanbanPage() {
           <ColumnSettings
             columns={columns}
             onAddColumn={addColumn}
+            onUpdateColumn={updateColumn}
+            onDeleteColumn={deleteColumn}
             onReorderColumns={reorderColumns}
           />
         </div>

@@ -46,12 +46,12 @@ export function EditTaskDialog({
   const [newChecklistItem, setNewChecklistItem] = useState('');
 
   useEffect(() => {
-    if (task) {
+    if (task && open) {
       setTitle(task.title);
       setDescription(task.description || '');
       setPriority(task.priority);
     }
-  }, [task]);
+  }, [task, open]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -73,8 +73,14 @@ export function EditTaskDialog({
     }
   };
 
+  const handleChecklistItemChange = (itemId: string, field: string, value: any) => {
+    onUpdateChecklistItem(task.id, itemId, { [field]: value });
+  };
+
   const completedItems = task.checklist?.filter(item => item.completed).length || 0;
   const totalItems = task.checklist?.length || 0;
+
+  if (!task) return null;
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
@@ -139,15 +145,18 @@ export function EditTaskDialog({
                   <Checkbox
                     checked={item.completed}
                     onCheckedChange={(checked) => 
-                      onUpdateChecklistItem(task.id, item.id, { completed: !!checked })
+                      handleChecklistItemChange(item.id, 'completed', !!checked)
                     }
                   />
                   <Input
                     value={item.title}
                     onChange={(e) => 
-                      onUpdateChecklistItem(task.id, item.id, { title: e.target.value })
+                      handleChecklistItemChange(item.id, 'title', e.target.value)
                     }
                     className="flex-1"
+                    onBlur={() => {
+                      // Salvar alterações quando perder o foco
+                    }}
                   />
                   <Button
                     type="button"

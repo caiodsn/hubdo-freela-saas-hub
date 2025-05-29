@@ -7,51 +7,53 @@ import { ProjectTask } from '@/types';
 const initialBoards: KanbanBoard[] = [
   {
     id: 'default-board',
-    name: 'Projeto Principal',
+    name: 'Tarefas',
     description: 'Kanban principal para tarefas gerais',
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
   }
 ];
 
-const initialColumns: KanbanColumn[] = [
+const createDefaultColumns = (boardId: string): KanbanColumn[] => [
   {
-    id: 'todo',
-    title: 'A Fazer',
+    id: `${boardId}-paused`,
+    title: 'Pausado',
     color: '#ef4444',
     order: 1,
-    board_id: 'default-board',
+    board_id: boardId,
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
   },
   {
-    id: 'in-progress',
+    id: `${boardId}-in-progress`,
     title: 'Em Andamento',
     color: '#f59e0b',
     order: 2,
-    board_id: 'default-board',
+    board_id: boardId,
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
   },
   {
-    id: 'review',
-    title: 'Em Revisão',
+    id: `${boardId}-review`,
+    title: 'Revisão',
     color: '#3b82f6',
     order: 3,
-    board_id: 'default-board',
+    board_id: boardId,
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
   },
   {
-    id: 'done',
+    id: `${boardId}-done`,
     title: 'Concluído',
     color: '#10b981',
     order: 4,
-    board_id: 'default-board',
+    board_id: boardId,
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
   },
 ];
+
+const initialColumns: KanbanColumn[] = createDefaultColumns('default-board');
 
 export function useKanbanData() {
   const [boards, setBoards] = useState<KanbanBoard[]>([]);
@@ -116,22 +118,23 @@ export function useKanbanData() {
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     };
+    
+    // Criar colunas padrão para o novo board
+    const newColumns = createDefaultColumns(newBoard.id);
+    
     setBoards([...boards, newBoard]);
+    setColumns([...columns, ...newColumns]);
     setCurrentBoardId(newBoard.id);
   };
 
-  const updateBoard = (boardId: string, updates: Partial<KanbanBoard>) => {
-    setBoards(boards.map(board => 
-      board.id === boardId ? { ...board, ...updates, updated_at: new Date().toISOString() } : board
-    ));
-  };
-
   const deleteBoard = (boardId: string) => {
+    if (boards.length <= 1) return; // Não permitir excluir o último board
+    
     setBoards(boards.filter(board => board.id !== boardId));
     setColumns(columns.filter(col => col.board_id !== boardId));
     setTasks(tasks.filter(task => task.board_id !== boardId));
     
-    if (boardId === currentBoardId && boards.length > 1) {
+    if (boardId === currentBoardId) {
       const remainingBoards = boards.filter(board => board.id !== boardId);
       setCurrentBoardId(remainingBoards[0].id);
     }
@@ -220,9 +223,8 @@ export function useKanbanData() {
       updated_at: new Date().toISOString(),
     };
 
-    updateTask(taskId, {
-      checklist: [...(task.checklist || []), newItem]
-    });
+    const updatedChecklist = [...(task.checklist || []), newItem];
+    updateTask(taskId, { checklist: updatedChecklist });
   };
 
   const updateChecklistItem = (taskId: string, itemId: string, updates: Partial<KanbanChecklistItem>) => {
@@ -270,7 +272,6 @@ export function useKanbanData() {
     columns: currentColumns,
     tasks: currentTasks,
     addBoard,
-    updateBoard,
     deleteBoard,
     addColumn,
     updateColumn,

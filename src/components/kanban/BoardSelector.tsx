@@ -14,10 +14,16 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { Plus } from 'lucide-react';
+import { Plus, MoreHorizontal, Trash2 } from 'lucide-react';
 import { KanbanBoard } from '@/types/kanban';
 
 interface BoardSelectorProps {
@@ -25,9 +31,16 @@ interface BoardSelectorProps {
   currentBoardId: string;
   onBoardChange: (boardId: string) => void;
   onAddBoard: (name: string, description?: string) => void;
+  onDeleteBoard: (boardId: string) => void;
 }
 
-export function BoardSelector({ boards, currentBoardId, onBoardChange, onAddBoard }: BoardSelectorProps) {
+export function BoardSelector({ 
+  boards, 
+  currentBoardId, 
+  onBoardChange, 
+  onAddBoard, 
+  onDeleteBoard 
+}: BoardSelectorProps) {
   const [isAddBoardOpen, setIsAddBoardOpen] = useState(false);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
@@ -41,6 +54,8 @@ export function BoardSelector({ boards, currentBoardId, onBoardChange, onAddBoar
       setIsAddBoardOpen(false);
     }
   };
+
+  const currentBoard = boards.find(b => b.id === currentBoardId);
 
   return (
     <>
@@ -58,14 +73,28 @@ export function BoardSelector({ boards, currentBoardId, onBoardChange, onAddBoar
           </SelectContent>
         </Select>
         
-        <Button 
-          variant="outline" 
-          size="sm" 
-          onClick={() => setIsAddBoardOpen(true)}
-        >
-          <Plus className="h-4 w-4 mr-1" />
-          Novo Kanban
-        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" size="sm">
+              <MoreHorizontal className="h-4 w-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onClick={() => setIsAddBoardOpen(true)}>
+              <Plus className="h-4 w-4 mr-2" />
+              Novo Kanban
+            </DropdownMenuItem>
+            {boards.length > 1 && currentBoard && (
+              <DropdownMenuItem 
+                onClick={() => onDeleteBoard(currentBoardId)}
+                className="text-red-600"
+              >
+                <Trash2 className="h-4 w-4 mr-2" />
+                Excluir "{currentBoard.name}"
+              </DropdownMenuItem>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
 
       <Dialog open={isAddBoardOpen} onOpenChange={setIsAddBoardOpen}>

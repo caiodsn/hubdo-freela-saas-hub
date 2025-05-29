@@ -8,37 +8,55 @@ import {
   DropdownMenuTrigger,
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
-import { Settings, Plus, Edit, Trash2, ArrowLeft, ArrowRight } from 'lucide-react';
+import { Settings, Plus, ArrowUp, ArrowDown, Edit, Trash2 } from 'lucide-react';
 import { AddColumnDialog } from './AddColumnDialog';
+import { EditColumnDialog } from './EditColumnDialog';
 import { KanbanColumn } from '@/types/kanban';
 
 interface ColumnSettingsProps {
   columns: KanbanColumn[];
   onAddColumn: (title: string, color: string) => void;
+  onUpdateColumn: (columnId: string, updates: Partial<KanbanColumn>) => void;
+  onDeleteColumn: (columnId: string) => void;
   onReorderColumns: (columnIds: string[]) => void;
 }
 
-export function ColumnSettings({ columns, onAddColumn, onReorderColumns }: ColumnSettingsProps) {
+export function ColumnSettings({ 
+  columns, 
+  onAddColumn, 
+  onUpdateColumn, 
+  onDeleteColumn, 
+  onReorderColumns 
+}: ColumnSettingsProps) {
   const [isAddColumnOpen, setIsAddColumnOpen] = useState(false);
+  const [isEditColumnOpen, setIsEditColumnOpen] = useState(false);
+  const [editingColumn, setEditingColumn] = useState<KanbanColumn | null>(null);
 
-  const moveColumn = (columnId: string, direction: 'left' | 'right') => {
+  const moveColumn = (columnId: string, direction: 'up' | 'down') => {
     const sortedColumns = [...columns].sort((a, b) => a.order - b.order);
     const currentIndex = sortedColumns.findIndex(col => col.id === columnId);
     
     if (
-      (direction === 'left' && currentIndex === 0) ||
-      (direction === 'right' && currentIndex === sortedColumns.length - 1)
+      (direction === 'up' && currentIndex === 0) ||
+      (direction === 'down' && currentIndex === sortedColumns.length - 1)
     ) {
       return;
     }
 
     const newColumns = [...sortedColumns];
-    const targetIndex = direction === 'left' ? currentIndex - 1 : currentIndex + 1;
+    const targetIndex = direction === 'up' ? currentIndex - 1 : currentIndex + 1;
     
     [newColumns[currentIndex], newColumns[targetIndex]] = [newColumns[targetIndex], newColumns[currentIndex]];
     
     onReorderColumns(newColumns.map(col => col.id));
   };
+
+  const handleEditColumn = (column: KanbanColumn) => {
+    setEditingColumn(column);
+    setIsEditColumnOpen(true);
+  };
+
+  const sortedColumns = [...columns].sort((a, b) => a.order - b.order);
 
   return (
     <>
@@ -49,40 +67,73 @@ export function ColumnSettings({ columns, onAddColumn, onReorderColumns }: Colum
             Configurar Colunas
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-56">
+        <DropdownMenuContent align="end" className="w-80">
           <DropdownMenuItem onClick={() => setIsAddColumnOpen(true)}>
             <Plus className="h-4 w-4 mr-2" />
             Adicionar Coluna
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          {columns.sort((a, b) => a.order - b.order).map((column, index) => (
-            <div key={column.id}>
-              <div className="px-2 py-1.5 text-sm font-medium text-muted-foreground">
-                {column.title}
-              </div>
-              <div className="flex gap-1 px-2 pb-2">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-6 px-2"
-                  onClick={() => moveColumn(column.id, 'left')}
-                  disabled={index === 0}
-                >
-                  <ArrowLeft className="h-3 w-3" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-6 px-2"
-                  onClick={() => moveColumn(column.id, 'right')}
-                  disabled={index === columns.length - 1}
-                >
-                  <ArrowRight className="h-3 w-3" />
-                </Button>
-              </div>
-              {index < columns.length - 1 && <DropdownMenuSeparator />}
+          
+          <div className="p-2">
+            <div className="text-sm font-medium text-muted-foreground mb-2">
+              Organizar Colunas
             </div>
-          ))}
+            <div className="space-y-2">
+              {sortedColumns.map((column, index) => (
+                <div 
+                  key={column.id} 
+                  className="flex items-center justify-between p-2 border rounded-md bg-background"
+                >
+                  <div className="flex items-center gap-2 flex-1">
+                    <div
+                      className="w-3 h-3 rounded-full flex-shrink-0"
+                      style={{ backgroundColor: column.color }}
+                    />
+                    <span className="text-sm font-medium truncate">
+                      {column.title}
+                    </span>
+                  </div>
+                  
+                  <div className="flex items-center gap-1">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-6 w-6 p-0"
+                      onClick={() => moveColumn(column.id, 'up')}
+                      disabled={index === 0}
+                    >
+                      <ArrowUp className="h-3 w-3" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-6 w-6 p-0"
+                      onClick={() => moveColumn(column.id, 'down')}
+                      disabled={index === sortedColumns.length - 1}
+                    >
+                      <ArrowDown className="h-3 w-3" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-6 w-6 p-0"
+                      onClick={() => handleEditColumn(column)}
+                    >
+                      <Edit className="h-3 w-3" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-6 w-6 p-0 text-red-600 hover:text-red-700"
+                      onClick={() => onDeleteColumn(column.id)}
+                    >
+                      <Trash2 className="h-3 w-3" />
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         </DropdownMenuContent>
       </DropdownMenu>
 
@@ -91,6 +142,18 @@ export function ColumnSettings({ columns, onAddColumn, onReorderColumns }: Colum
         onClose={() => setIsAddColumnOpen(false)}
         onAddColumn={onAddColumn}
       />
+
+      {editingColumn && (
+        <EditColumnDialog
+          open={isEditColumnOpen}
+          onClose={() => {
+            setIsEditColumnOpen(false);
+            setEditingColumn(null);
+          }}
+          column={editingColumn}
+          onUpdateColumn={onUpdateColumn}
+        />
+      )}
     </>
   );
 }
