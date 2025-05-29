@@ -23,35 +23,14 @@ export const ClientFormDialog: React.FC<ClientFormDialogProps> = ({
   const [step, setStep] = useState<'type' | 'form'>('type');
   const [clientType, setClientType] = useState<'individual' | 'business'>('individual');
   const isMobile = useMediaQuery("(max-width: 768px)");
-  // Flag to prevent closing dialog until submission is completed
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Reset form state when opening the dialog
   useEffect(() => {
     if (open) {
       setStep('type');
       setClientType('individual');
-      setIsSubmitting(false);
     }
   }, [open]);
-
-  // Handle close attempts - prevent closing if submitting or if on form step
-  const handleCloseAttempt = () => {
-    if (isSubmitting) {
-      // Don't allow closing if submitting
-      return false;
-    }
-
-    // If on the form step, we need to prevent accidental closing
-    if (step === 'form') {
-      // Only allow closing via the back button within the form
-      return false;
-    }
-
-    // Only allow closing when on the initial type selection step
-    onClose();
-    return true;
-  };
 
   const renderTypeSelection = () => (
     <div className="space-y-6">
@@ -108,29 +87,15 @@ export const ClientFormDialog: React.FC<ClientFormDialogProps> = ({
     </div>
   );
 
-  const handleSubmissionStart = () => {
-    setIsSubmitting(true);
-  };
-
-  const handleSubmissionComplete = () => {
-    setIsSubmitting(false);
-    onSuccess();
-  };
-
-  const handleBackToTypeSelection = () => {
-    setStep('type');
-  };
-
   const Content = () => (
     <>
       {step === 'type' ? (
         renderTypeSelection()
       ) : (
         <ClientFormSteps 
-          clientType={clientType}
-          onSuccess={handleSubmissionComplete}
-          onBack={handleBackToTypeSelection}
-          onSubmissionStart={handleSubmissionStart}
+          clientType={clientType} 
+          onSuccess={onSuccess} 
+          onBack={() => setStep('type')} 
         />
       )}
     </>
@@ -138,8 +103,8 @@ export const ClientFormDialog: React.FC<ClientFormDialogProps> = ({
 
   if (isMobile) {
     return (
-      <Drawer open={open} onOpenChange={handleCloseAttempt}>
-        <DrawerContent className="px-4 pt-12 pb-6">
+      <Drawer open={open} onOpenChange={onClose}>
+        <DrawerContent className="px-4 pt-12 pb-6"> {/* Added more top padding */}
           <DrawerHeader className="pb-6">
             <DrawerTitle className="text-xl">Novo Cliente</DrawerTitle>
           </DrawerHeader>
@@ -150,8 +115,8 @@ export const ClientFormDialog: React.FC<ClientFormDialogProps> = ({
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleCloseAttempt}>
-      <DialogContent className="sm:max-w-[600px] pt-12 p-6">
+    <Dialog open={open} onOpenChange={onClose}>
+      <DialogContent className="sm:max-w-[600px] pt-12 p-6"> {/* Added more top padding */}
         <DialogHeader className="pb-6">
           <DialogTitle className="text-xl">Novo Cliente</DialogTitle>
         </DialogHeader>

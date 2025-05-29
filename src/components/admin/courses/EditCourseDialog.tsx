@@ -1,8 +1,9 @@
+
 import { useState, useRef, ChangeEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { extendedSupabase as supabase } from '@/integrations/supabase/extended-client';
+import { supabase } from '@/integrations/supabase/client';
 import { 
   Dialog, DialogContent, DialogHeader, 
   DialogTitle, DialogFooter 
@@ -25,7 +26,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Course } from '@/types/courses';
+import { Course } from '@/types';
 import { useToast } from '@/hooks/use-toast';
 
 interface EditCourseDialogProps {

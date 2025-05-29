@@ -1,10 +1,10 @@
 
-import React, { memo } from 'react';
+import React from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { MainLayout } from '@/components/layout/MainLayout';
 
-const ProtectedRoute: React.FC = () => {
+const ProtectedRoute = () => {
   const { user, loading } = useAuth();
   
   // Show loading state while checking auth
@@ -21,5 +21,4 @@ const ProtectedRoute: React.FC = () => {
   return <MainLayout><Outlet /></MainLayout>;
 };
 
-// Memoize the component to prevent unnecessary re-renders
-export default memo(ProtectedRoute);
+export default ProtectedRoute;

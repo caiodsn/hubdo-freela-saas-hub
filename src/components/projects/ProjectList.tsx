@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Eye, Edit, Trash2 } from 'lucide-react';
@@ -19,12 +19,9 @@ interface ProjectListProps {
   projects: Project[];
   onEdit: (project: Project) => void;
   onDelete: (projectId: string) => void;
-  onView: (projectId: string) => void;
 }
 
-export function ProjectList({ projects, onEdit, onDelete, onView }: ProjectListProps) {
-  const navigate = useNavigate();
-
+export function ProjectList({ projects, onEdit, onDelete }: ProjectListProps) {
   if (projects.length === 0) {
     return (
       <div className="py-10 text-center">
@@ -44,16 +41,6 @@ export function ProjectList({ projects, onEdit, onDelete, onView }: ProjectListP
       default:
         return <Badge className="bg-gray-100 text-gray-800">Não iniciado</Badge>;
     }
-  };
-
-  const handleViewProject = (projectId: string) => {
-    console.log('Navigating to project:', projectId);
-    navigate(`/projects/${projectId}`);
-  };
-
-  const handleDeleteProject = (projectId: string) => {
-    console.log('Deleting project:', projectId);
-    onDelete(projectId);
   };
 
   return (
@@ -82,13 +69,15 @@ export function ProjectList({ projects, onEdit, onDelete, onView }: ProjectListP
               </TableCell>
               <TableCell className="text-right">
                 <div className="flex justify-end gap-2">
-                  <Button variant="outline" size="icon" onClick={() => handleViewProject(project.id)}>
-                    <Eye className="h-4 w-4" />
+                  <Button variant="outline" size="icon" asChild>
+                    <Link to={`/projects/${project.id}`}>
+                      <Eye className="h-4 w-4" />
+                    </Link>
                   </Button>
                   <Button variant="outline" size="icon" onClick={() => onEdit(project)}>
                     <Edit className="h-4 w-4" />
                   </Button>
-                  <Button variant="outline" size="icon" onClick={() => handleDeleteProject(project.id)} className="text-red-500 hover:text-red-600">
+                  <Button variant="outline" size="icon" onClick={() => onDelete(project.id)} className="text-red-500 hover:text-red-600">
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>

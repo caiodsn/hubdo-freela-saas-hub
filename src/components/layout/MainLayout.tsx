@@ -1,16 +1,11 @@
 
-import { ReactNode } from "react";
 import { Outlet } from "react-router-dom";
 import { useLocation } from "react-router-dom";
 import { AdminSidebar } from "./AdminSidebar";
 import { UserSidebar } from "./UserSidebar";
 import { Header } from "./Header";
 
-interface MainLayoutProps {
-  children?: ReactNode;
-}
-
-export function MainLayout({ children }: MainLayoutProps) {
+export function MainLayout({ children }) {
   const location = useLocation();
   const isAdminRoute = location.pathname.startsWith('/admin');
 

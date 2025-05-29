@@ -26,7 +26,6 @@ export const ContactInfoStep: React.FC = () => {
                 placeholder="email@exemplo.com" 
                 {...field} 
                 type="email"
-                required
               />
             </FormControl>
             <FormMessage />
@@ -38,13 +37,9 @@ export const ContactInfoStep: React.FC = () => {
         name="phone"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Telefone/WhatsApp*</FormLabel>
+            <FormLabel>Telefone/WhatsApp</FormLabel>
             <FormControl>
-              <Input 
-                placeholder="+55 (00) 00000-0000" 
-                {...field} 
-                required
-              />
+              <Input placeholder="+55 (00) 00000-0000" {...field} />
             </FormControl>
             <FormMessage />
           </FormItem>

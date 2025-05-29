@@ -1,4 +1,3 @@
-
 import { WelcomeCard } from "@/components/dashboard/WelcomeCard";
 import { StepsList } from "@/components/dashboard/StepsList";
 import { ActionsList } from "@/components/dashboard/ActionsList";
@@ -37,10 +36,9 @@ export default function Dashboard() {
     },
   ];
 
-  const currentDate = new Date();
   const dateRange = {
-    from: new Date(currentDate.getFullYear(), currentDate.getMonth(), 1),
-    to: currentDate
+    from: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
+    to: new Date()
   };
 
   const { financialRecords } = useFinancialData(dateRange);

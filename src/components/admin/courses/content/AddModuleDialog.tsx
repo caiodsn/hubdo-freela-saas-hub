@@ -12,22 +12,22 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { extendedSupabase as supabase } from "@/integrations/supabase/extended-client";
+import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 
 interface AddModuleDialogProps {
   courseId: string;
   open: boolean;
-  onOpenChange: (open: boolean) => void;
-  onModuleAdded: () => void;
+  onClose: () => void;
+  onSuccess: () => void;
   position: number;
 }
 
 export function AddModuleDialog({
   courseId,
   open,
-  onOpenChange,
-  onModuleAdded,
+  onClose,
+  onSuccess,
   position
 }: AddModuleDialogProps) {
   const { toast } = useToast();
@@ -66,12 +66,8 @@ export function AddModuleDialog({
         description: "O módulo foi adicionado com sucesso",
       });
       
-      onModuleAdded();
-      onOpenChange(false);
-      
-      // Reset form
-      setTitle("");
-      setDescription("");
+      onSuccess();
+      onClose();
     } catch (error: any) {
       console.error("Error adding module:", error);
       toast({
@@ -85,7 +81,7 @@ export function AddModuleDialog({
   };
   
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[500px]">
         <form onSubmit={handleSubmit}>
           <DialogHeader>
@@ -123,7 +119,7 @@ export function AddModuleDialog({
             <Button 
               type="button" 
               variant="outline" 
-              onClick={() => onOpenChange(false)}
+              onClick={onClose}
             >
               Cancelar
             </Button>

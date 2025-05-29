@@ -20,15 +20,14 @@ interface ClientFormStepsProps {
   clientType: 'individual' | 'business';
   onSuccess: () => void;
   onBack: () => void;
-  onSubmissionStart?: () => void;
 }
 
 const individualSchema = z.object({
   first_name: z.string().min(1, { message: "Nome é obrigatório" }),
   last_name: z.string().optional(),
   cpf: z.string().min(11, { message: "CPF inválido" }),
-  email: z.string().email({ message: "Email inválido" }).min(1, { message: "Email é obrigatório" }),
-  phone: z.string().min(1, { message: "Telefone é obrigatório" }),
+  email: z.string().email({ message: "Email inválido" }),
+  phone: z.string().optional(),
   address: z.string().optional(),
   instagram: z.string().optional(),
   facebook: z.string().optional(),
@@ -40,8 +39,8 @@ const businessSchema = z.object({
   company_name: z.string().optional(),
   trading_name: z.string().min(1, { message: "Nome Fantasia é obrigatório" }),
   cnpj: z.string().min(14, { message: "CNPJ inválido" }),
-  email: z.string().email({ message: "Email inválido" }).min(1, { message: "Email é obrigatório" }),
-  phone: z.string().min(1, { message: "Telefone é obrigatório" }),
+  email: z.string().email({ message: "Email inválido" }),
+  phone: z.string().optional(),
   address: z.string().optional(),
   partner_name: z.string().optional(),
   partner_cpf: z.string().optional(),
@@ -57,7 +56,6 @@ export const ClientFormSteps: React.FC<ClientFormStepsProps> = ({
   clientType,
   onSuccess,
   onBack,
-  onSubmissionStart,
 }) => {
   const [currentStep, setCurrentStep] = useState<FormStep>(
     clientType === 'individual' ? 'personal' : 'company'
@@ -96,7 +94,7 @@ export const ClientFormSteps: React.FC<ClientFormStepsProps> = ({
           instagram: "",
           facebook: "",
           tiktok: "",
-          password: "", // Start with empty password
+          password: generatePassword(10),
         }
       : {
           company_name: "",
@@ -112,7 +110,7 @@ export const ClientFormSteps: React.FC<ClientFormStepsProps> = ({
           instagram: "",
           facebook: "",
           tiktok: "",
-          password: "", // Start with empty password
+          password: generatePassword(10),
         }
   });
 
@@ -132,40 +130,6 @@ export const ClientFormSteps: React.FC<ClientFormStepsProps> = ({
   }, [clientType, currentStep, onBack]);
 
   const handleNext = useCallback(async () => {
-    let fieldsToValidate: string[] = [];
-    
-    if (clientType === 'individual') {
-      if (currentStep === 'personal') {
-        fieldsToValidate = ['first_name', 'cpf']; // Required fields for personal step
-      } else if (currentStep === 'contact') {
-        fieldsToValidate = ['email', 'phone']; // Required fields for contact step
-      } else if (currentStep === 'social') {
-        // Social fields are optional, so we can proceed without validation
-        fieldsToValidate = [];
-      }
-    } else {
-      if (currentStep === 'company') {
-        fieldsToValidate = ['trading_name', 'cnpj']; // Required fields for company step
-      } else if (currentStep === 'contact') {
-        fieldsToValidate = ['email', 'phone']; // Required fields for contact step
-      } else if (currentStep === 'additional') {
-        // Additional fields are optional
-        fieldsToValidate = [];
-      } else if (currentStep === 'social') {
-        // Social fields are optional
-        fieldsToValidate = [];
-      }
-    }
-    
-    if (fieldsToValidate.length > 0) {
-      const isValid = await methods.trigger(fieldsToValidate as any);
-      
-      if (!isValid) {
-        methods.trigger(); // Trigger validation for all fields to show errors
-        return;
-      }
-    }
-    
     if (clientType === 'individual') {
       if (currentStep === 'personal') setCurrentStep('contact');
       else if (currentStep === 'contact') setCurrentStep('social');
@@ -176,7 +140,7 @@ export const ClientFormSteps: React.FC<ClientFormStepsProps> = ({
       else if (currentStep === 'additional') setCurrentStep('social');
       else if (currentStep === 'social') setCurrentStep('access');
     }
-  }, [clientType, currentStep, methods]);
+  }, [clientType, currentStep]);
 
   const onSubmit = async (data: any) => {
     const isFinalStep = 
@@ -188,21 +152,8 @@ export const ClientFormSteps: React.FC<ClientFormStepsProps> = ({
       return;
     }
 
-    const isPasswordValid = await methods.trigger('password');
-    if (!isPasswordValid) {
-      toast({
-        title: "Erro na validação",
-        description: "Por favor, gere ou insira uma senha válida.",
-        variant: "destructive",
-      });
-      return; // Stop submission if password validation fails
-    }
-    
     try {
       setIsSubmitting(true);
-      if (onSubmissionStart) {
-        onSubmissionStart();
-      }
       
       const { data: { session }, error: sessionError } = await supabase.auth.getSession();
       
@@ -266,21 +217,14 @@ export const ClientFormSteps: React.FC<ClientFormStepsProps> = ({
         description: error.message || "Não foi possível adicionar o cliente. Por favor, tente novamente.",
         variant: "destructive",
       });
+    } finally {
       setIsSubmitting(false);
     }
   };
 
   const handleSetStep = useCallback((step: FormStep) => {
-    const isValidStep = steps.some(s => s.id === step);
-    if (!isValidStep) return;
-    
-    const currentIndex = steps.findIndex(s => s.id === currentStep);
-    const targetIndex = steps.findIndex(s => s.id === step);
-    
-    if (targetIndex <= currentIndex) {
-      setCurrentStep(step);
-    }
-  }, [currentStep, steps]);
+    setCurrentStep(step);
+  }, []);
 
   const renderStepContent = () => {
     if (clientType === 'individual') {
@@ -369,7 +313,6 @@ export const ClientFormSteps: React.FC<ClientFormStepsProps> = ({
             variant="outline"
             onClick={handleBack}
             className="bg-background hover:bg-muted/50"
-            disabled={isSubmitting}
           >
             <ArrowLeft className="h-4 w-4 mr-2" />
             Voltar

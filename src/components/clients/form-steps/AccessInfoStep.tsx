@@ -7,7 +7,6 @@ import {
   FormLabel,
   FormControl,
   FormMessage,
-  FormDescription,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -15,11 +14,7 @@ import { Separator } from "@/components/ui/separator";
 import { generatePassword } from '@/utils/passwordUtils';
 
 export const AccessInfoStep: React.FC = () => {
-  const { control, setValue, formState: { errors } } = useFormContext();
-
-  const handleGeneratePassword = () => {
-    setValue("password", generatePassword(10), { shouldValidate: true });
-  };
+  const { control, setValue } = useFormContext();
 
   return (
     <>
@@ -30,26 +25,20 @@ export const AccessInfoStep: React.FC = () => {
           name="password"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Senha*</FormLabel>
+              <FormLabel>Senha</FormLabel>
               <div className="flex gap-2">
                 <FormControl>
-                  <Input {...field} type="text" placeholder="Senha obrigatória" />
+                  <Input {...field} type="text" />
                 </FormControl>
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={handleGeneratePassword}
+                  onClick={() => setValue("password", generatePassword(10))}
                 >
                   Gerar
                 </Button>
               </div>
-              {errors.password ? (
-                <FormMessage />
-              ) : (
-                <FormDescription>
-                  Senha para acesso do cliente ao sistema. Mínimo de 6 caracteres.
-                </FormDescription>
-              )}
+              <FormMessage />
             </FormItem>
           )}
         />

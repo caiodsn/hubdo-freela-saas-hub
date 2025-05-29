@@ -13,6 +13,7 @@ export interface Course {
   user_id: string;
 }
 
+// Fixed field names and removed 'order' (should be 'position')
 export interface CourseModule {
   id: string;
   title: string;
@@ -40,6 +41,7 @@ export interface CourseLesson {
   caption?: string | null;
 }
 
+// Optionally, CustomButton is not strictly needed for core builds
 export interface CustomButton {
   id: string;
   label: string;
