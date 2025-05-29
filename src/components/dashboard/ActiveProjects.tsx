@@ -11,6 +11,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
+import { Link } from "react-router-dom";
 
 interface Project {
   id: string;
@@ -45,12 +46,12 @@ export const ActiveProjects = ({ projects }: ActiveProjectsProps) => {
       <CardHeader className="flex flex-row items-center justify-between pb-2">
         <CardTitle className="text-xl">Seus projetos ativos</CardTitle>
         <div className="flex items-center gap-2">
-          <a
-            href="/projects"
+          <Link
+            to="/projects"
             className="inline-flex items-center text-sm font-medium text-blue-600 hover:text-blue-800"
           >
             Ver mais <ArrowRightIcon className="ml-1 h-4 w-4" />
-          </a>
+          </Link>
         </div>
       </CardHeader>
       <CardContent>
@@ -90,18 +91,18 @@ export const ActiveProjects = ({ projects }: ActiveProjectsProps) => {
               Você ainda não tem projetos ativos
             </p>
             <Button asChild>
-              <a href="/projects/new">
+              <Link to="/projects">
                 <PlusIcon className="mr-2 h-4 w-4" /> Criar novo projeto
-              </a>
+              </Link>
             </Button>
           </div>
         )}
         {projects.length > 0 && (
           <div className="flex justify-center mt-4">
             <Button asChild variant="outline">
-              <a href="/projects/new">
+              <Link to="/projects">
                 <PlusIcon className="mr-2 h-4 w-4" /> Adicionar novo projeto
-              </a>
+              </Link>
             </Button>
           </div>
         )}

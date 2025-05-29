@@ -1,53 +1,84 @@
-
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { PlusCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { supabase } from '@/integrations/supabase/client';
+import { extendedSupabase as supabase } from '@/integrations/supabase/extended-client';
 import { Course } from '@/types';
 import CourseCard from '@/components/admin/courses/CourseCard';
 import NewCourseDialog from '@/components/admin/courses/NewCourseDialog';
-import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/contexts/AuthContext';
 
 export default function CoursesPage() {
   const [isNewCourseDialogOpen, setIsNewCourseDialogOpen] = useState(false);
   const { toast } = useToast();
+  const { user } = useAuth();
   
-  const { data: courses = [], isLoading, error, refetch } = useQuery({
-    queryKey: ['admin-courses'],
-    queryFn: async () => {
+  const fetchCourses = useCallback(async () => {
+    try {
       console.log('Fetching courses from Supabase...');
       
-      const { data, error } = await supabase
-        .from('courses')
-        .select('*')
-        .order('created_at', { ascending: false });
+      if (user?.role === 'admin') {
+        const { data, error } = await supabase
+          .from('courses')
+          .select('*')
+          .order('created_at', { ascending: false });
         
-      if (error) {
-        console.error('Supabase error fetching courses:', error);
-        throw error;
+        if (error) {
+          console.error('Supabase error fetching courses:', error);
+          throw error;
+        }
+        
+        console.log('Courses fetched successfully:', data);
+        return data as Course[];
+      } else {
+        const { data, error } = await supabase
+          .from('courses')
+          .select('*')
+          .eq('user_id', user?.id)
+          .order('created_at', { ascending: false });
+        
+        if (error) {
+          console.error('Supabase error fetching courses:', error);
+          throw error;
+        }
+        
+        console.log('Courses fetched successfully:', data);
+        return data as Course[];
       }
+    } catch (err) {
+      console.error('Error in courses query:', err);
       
-      console.log('Courses fetched successfully:', data);
-      return data as Course[];
+      setTimeout(() => {
+        toast({
+          title: "Erro ao carregar cursos",
+          description: "Ocorreu um erro ao carregar os cursos. Por favor, tente novamente.",
+          variant: "destructive"
+        });
+      }, 0);
+      
+      return [];
     }
+  }, [user, toast]);
+
+  const { data: courses = [], isLoading, refetch } = useQuery({
+    queryKey: ['admin-courses', user?.id],
+    queryFn: fetchCourses,
+    enabled: !!user,
+    retry: 2,
+    refetchOnWindowFocus: false
   });
 
-  // Handle error outside the query to avoid infinite renders
-  if (error) {
-    console.error('Error in courses query:', error);
-    
-    // Use setTimeout to avoid React state updates during render
-    setTimeout(() => {
-      toast({
-        title: "Erro ao carregar cursos",
-        description: "Ocorreu um erro ao carregar os cursos. Por favor, tente novamente.",
-        variant: "destructive"
-      });
-    }, 0);
-  }
+  useEffect(() => {
+    if (courses.length === 0 && !isLoading && user) {
+      const timer = setTimeout(() => {
+        refetch();
+      }, 2000);
+
+      return () => clearTimeout(timer);
+    }
+  }, [courses.length, isLoading, refetch, user]);
 
   return (
     <div className="space-y-6">

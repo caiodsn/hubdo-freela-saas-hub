@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { 
   AlertDialog, 
@@ -10,7 +9,7 @@ import {
   AlertDialogHeader, 
   AlertDialogTitle 
 } from '@/components/ui/alert-dialog';
-import { supabase } from '@/integrations/supabase/client';
+import { extendedSupabase as supabase } from '@/integrations/supabase/extended-client';
 import { useToast } from '@/hooks/use-toast';
 
 interface DeleteCourseDialogProps {
@@ -35,15 +34,35 @@ export default function DeleteCourseDialog({
     setIsDeleting(true);
     
     try {
-      // Delete course modules and lessons
-      const { error: modulesError } = await supabase
+      // We need to delete course lessons first
+      const { data: modules } = await supabase
+        .from('course_modules')
+        .select('id')
+        .eq('course_id', courseId);
+        
+      if (modules && modules.length > 0) {
+        const moduleIds = modules.map(module => module.id);
+        
+        // Delete lessons associated with these modules
+        await supabase
+          .from('course_lessons')
+          .delete()
+          .in('module_id', moduleIds);
+      }
+      
+      // Delete course modules
+      await supabase
         .from('course_modules')
         .delete()
         .eq('course_id', courseId);
         
-      if (modulesError) throw modulesError;
+      // Delete course enrollments
+      await supabase
+        .from('course_enrollments')
+        .delete()
+        .eq('course_id', courseId);
       
-      // Delete the course
+      // Finally delete the course
       const { error } = await supabase
         .from('courses')
         .delete()

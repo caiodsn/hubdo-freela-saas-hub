@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -29,6 +28,8 @@ import PublicProposalPage from '@/pages/proposals/PublicProposalPage';
 import Welcome from '@/pages/auth/Welcome';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import NotFound from '@/pages/NotFound';
+import { ProjectDetailPage } from '@/components/projects/ProjectDetailPage';
+import KanbanPage from '@/pages/kanban/KanbanPage';
 
 const queryClient = new QueryClient();
 
@@ -58,6 +59,8 @@ function App() {
                   <Route path="/proposals/:id/edit" element={<EditProposalPage />} />
                   <Route path="/proposals/:id" element={<ViewProposalPage />} />
                   <Route path="/projects" element={<ProjectsPage />} />
+                  <Route path="/projects/:id" element={<ProjectDetailPage />} />
+                  <Route path="/kanban" element={<KanbanPage />} />
                   <Route path="/finances" element={<FinancesPage />} />
                   <Route path="/business" element={<BusinessDataPage />} />
                   <Route path="/settings" element={<AppSettingsPage />} />

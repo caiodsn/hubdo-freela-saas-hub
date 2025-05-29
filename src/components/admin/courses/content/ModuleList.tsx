@@ -5,18 +5,11 @@ import { ChevronDown, ChevronUp, Edit, PlusCircle } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { CourseModule, CourseLesson } from '@/types';
-import { supabase } from '@/integrations/supabase/client';
+import { extendedSupabase as supabase } from '@/integrations/supabase/extended-client';
 import { AddLessonDialog } from './AddLessonDialog';
 import { EditModuleDialog } from './EditModuleDialog';
 import LessonItem from './LessonItem';
-
-// Add the missing prop type for EditModuleDialog
-interface EditModuleDialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  module: CourseModule;
-  onUpdate: () => void;
-}
+import { useToast } from '@/hooks/use-toast';
 
 interface ModuleListProps {
   modules: CourseModule[];
@@ -31,25 +24,36 @@ export default function ModuleList({ modules, courseId, onModulesChange }: Modul
   const [currentModule, setCurrentModule] = useState<CourseModule | null>(null);
   const [isAddLessonOpen, setIsAddLessonOpen] = useState(false);
   const [isEditModuleOpen, setIsEditModuleOpen] = useState(false);
+  const { toast } = useToast();
   
   const { data: lessonsMap = {}, refetch: refetchLessons } = useQuery({
     queryKey: ['admin-course-lessons', courseId],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('course_lessons')
-        .select('*')
-        .in('module_id', modules.map(m => m.id))
-        .order('position', { ascending: true });
+      try {
+        const { data, error } = await supabase
+          .from('course_lessons')
+          .select('*')
+          .in('module_id', modules.map(m => m.id))
+          .order('position', { ascending: true });
+          
+        if (error) throw error;
         
-      if (error) throw error;
-      
-      return (data as CourseLesson[]).reduce<Record<string, CourseLesson[]>>((acc, lesson) => {
-        if (!acc[lesson.module_id]) {
-          acc[lesson.module_id] = [];
-        }
-        acc[lesson.module_id].push(lesson);
-        return acc;
-      }, {});
+        return (data as CourseLesson[]).reduce<Record<string, CourseLesson[]>>((acc, lesson) => {
+          if (!acc[lesson.module_id]) {
+            acc[lesson.module_id] = [];
+          }
+          acc[lesson.module_id].push(lesson);
+          return acc;
+        }, {});
+      } catch (err) {
+        console.error('Error fetching lessons:', err);
+        toast({
+          title: "Erro ao carregar aulas",
+          description: "Ocorreu um erro ao carregar as aulas dos módulos.",
+          variant: "destructive"
+        });
+        return {};
+      }
     },
   });
 

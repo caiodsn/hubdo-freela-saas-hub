@@ -1,9 +1,9 @@
 
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, PlusCircle } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
+import { extendedSupabase as supabase } from '@/integrations/supabase/extended-client';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -11,24 +11,20 @@ import { Course, CourseModule } from '@/types';
 import { AddModuleDialog } from '@/components/admin/courses/content/AddModuleDialog';
 import ModuleList from '@/components/admin/courses/content/ModuleList';
 import { Badge } from '@/components/ui/badge';
-
-// Add the missing prop type for AddModuleDialog
-interface AddModuleDialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  courseId: string;
-  onModuleAdded: () => void;
-  position: number;
-}
+import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/contexts/AuthContext';
 
 export default function CourseDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { toast } = useToast();
+  const { user } = useAuth();
   const [isAddModuleOpen, setIsAddModuleOpen] = useState(false);
   
-  const { data: course, isLoading: isLoadingCourse } = useQuery({
-    queryKey: ['admin-course', id],
-    queryFn: async () => {
+  const fetchCourse = useCallback(async () => {
+    try {
+      if (!id) throw new Error("Course ID is required");
+      
       const { data, error } = await supabase
         .from('courses')
         .select('*')
@@ -37,12 +33,21 @@ export default function CourseDetailPage() {
         
       if (error) throw error;
       return data as Course;
-    },
-  });
+    } catch (err: any) {
+      console.error('Error fetching course:', err);
+      toast({
+        title: "Erro ao carregar curso",
+        description: "Ocorreu um erro ao carregar os dados do curso.",
+        variant: "destructive"
+      });
+      return null;
+    }
+  }, [id, toast]);
   
-  const { data: modules = [], isLoading: isLoadingModules, refetch: refetchModules } = useQuery({
-    queryKey: ['admin-course-modules', id],
-    queryFn: async () => {
+  const fetchModules = useCallback(async () => {
+    try {
+      if (!id) throw new Error("Course ID is required");
+      
       const { data, error } = await supabase
         .from('course_modules')
         .select('*')
@@ -51,7 +56,31 @@ export default function CourseDetailPage() {
         
       if (error) throw error;
       return data as CourseModule[];
-    },
+    } catch (err: any) {
+      console.error('Error fetching modules:', err);
+      toast({
+        title: "Erro ao carregar módulos",
+        description: "Ocorreu um erro ao carregar os módulos do curso.",
+        variant: "destructive"
+      });
+      return [];
+    }
+  }, [id, toast]);
+
+  const { data: course, isLoading: isLoadingCourse } = useQuery({
+    queryKey: ['admin-course', id],
+    queryFn: fetchCourse,
+    enabled: !!id && !!user,
+  });
+  
+  const { 
+    data: modules = [], 
+    isLoading: isLoadingModules, 
+    refetch: refetchModules 
+  } = useQuery({
+    queryKey: ['admin-course-modules', id],
+    queryFn: fetchModules,
+    enabled: !!id && !!user,
   });
 
   const getAccessTypeBadge = (type: Course['access_type']) => {
@@ -107,6 +136,10 @@ export default function CourseDetailPage() {
     );
   }
 
+  const handleModuleAdded = () => {
+    refetchModules();
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -116,21 +149,23 @@ export default function CourseDetailPage() {
         </Button>
       </div>
       
-      <div className="flex items-center justify-between">
-        <div className="space-y-1">
-          <h1 className="text-3xl font-bold tracking-tight flex items-center gap-3">
-            {course.title}
-            {getAccessTypeBadge(course.access_type)}
-          </h1>
-          {course.description && (
-            <p className="text-muted-foreground">{course.description}</p>
-          )}
+      {course && (
+        <div className="flex items-center justify-between">
+          <div className="space-y-1">
+            <h1 className="text-3xl font-bold tracking-tight flex items-center gap-3">
+              {course.title}
+              {getAccessTypeBadge(course.access_type)}
+            </h1>
+            {course.description && (
+              <p className="text-muted-foreground">{course.description}</p>
+            )}
+          </div>
+          <Button onClick={() => setIsAddModuleOpen(true)}>
+            <PlusCircle className="h-4 w-4 mr-2" />
+            Novo Módulo
+          </Button>
         </div>
-        <Button onClick={() => setIsAddModuleOpen(true)}>
-          <PlusCircle className="h-4 w-4 mr-2" />
-          Novo Módulo
-        </Button>
-      </div>
+      )}
       
       {isLoadingModules ? (
         <div className="space-y-4">
@@ -148,7 +183,7 @@ export default function CourseDetailPage() {
           ))}
         </div>
       ) : modules.length > 0 ? (
-        <ModuleList modules={modules} courseId={course.id} onModulesChange={() => refetchModules()} />
+        <ModuleList modules={modules} courseId={id!} onModulesChange={refetchModules} />
       ) : (
         <Card>
           <CardContent className="py-12 text-center">
@@ -165,13 +200,15 @@ export default function CourseDetailPage() {
         </Card>
       )}
       
-      <AddModuleDialog 
-        open={isAddModuleOpen} 
-        onOpenChange={setIsAddModuleOpen}
-        courseId={course.id}
-        onModuleAdded={() => refetchModules()}
-        position={modules.length}
-      />
+      {id && (
+        <AddModuleDialog 
+          open={isAddModuleOpen} 
+          onOpenChange={setIsAddModuleOpen}
+          courseId={id}
+          onModuleAdded={handleModuleAdded}
+          position={modules.length}
+        />
+      )}
     </div>
   );
 }
