@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import {
@@ -73,7 +72,7 @@ export function EditTaskDialog({
     }
   };
 
-  const handleChecklistItemChange = (itemId: string, field: string, value: any) => {
+  const handleChecklistItemChange = (itemId: string, field: keyof KanbanChecklistItem, value: any) => {
     onUpdateChecklistItem(task.id, itemId, { [field]: value });
   };
 
@@ -88,43 +87,52 @@ export function EditTaskDialog({
         <DialogHeader>
           <DialogTitle>Editar Tarefa</DialogTitle>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="grid grid-cols-2 gap-4">
+        <div className="space-y-6">
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="title">Título</Label>
+                <Input
+                  id="title"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="Digite o título da tarefa"
+                  required
+                />
+              </div>
+              <div>
+                <Label htmlFor="priority">Prioridade</Label>
+                <Select value={priority} onValueChange={(value: 'low' | 'medium' | 'high') => setPriority(value)}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="low">Baixa</SelectItem>
+                    <SelectItem value="medium">Média</SelectItem>
+                    <SelectItem value="high">Alta</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
             <div>
-              <Label htmlFor="title">Título</Label>
-              <Input
-                id="title"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="Digite o título da tarefa"
-                required
+              <Label htmlFor="description">Descrição</Label>
+              <Textarea
+                id="description"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Digite uma descrição (opcional)"
+                rows={3}
               />
             </div>
-            <div>
-              <Label htmlFor="priority">Prioridade</Label>
-              <Select value={priority} onValueChange={(value: 'low' | 'medium' | 'high') => setPriority(value)}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="low">Baixa</SelectItem>
-                  <SelectItem value="medium">Média</SelectItem>
-                  <SelectItem value="high">Alta</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
 
-          <div>
-            <Label htmlFor="description">Descrição</Label>
-            <Textarea
-              id="description"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Digite uma descrição (opcional)"
-              rows={3}
-            />
-          </div>
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="outline" onClick={onClose}>
+                Cancelar
+              </Button>
+              <Button type="submit">Salvar Alterações</Button>
+            </div>
+          </form>
 
           <div>
             <div className="flex items-center justify-between mb-3">
@@ -154,9 +162,6 @@ export function EditTaskDialog({
                       handleChecklistItemChange(item.id, 'title', e.target.value)
                     }
                     className="flex-1"
-                    onBlur={() => {
-                      // Salvar alterações quando perder o foco
-                    }}
                   />
                   <Button
                     type="button"
@@ -182,14 +187,7 @@ export function EditTaskDialog({
               </Button>
             </form>
           </div>
-
-          <div className="flex justify-end gap-2">
-            <Button type="button" variant="outline" onClick={onClose}>
-              Cancelar
-            </Button>
-            <Button type="submit">Salvar Alterações</Button>
-          </div>
-        </form>
+        </div>
       </DialogContent>
     </Dialog>
   );

@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { KanbanBoard, KanbanColumn, KanbanTask, KanbanChecklistItem } from '@/types/kanban';
 import { ProjectTask } from '@/types';
@@ -77,7 +76,16 @@ export function useKanbanData() {
     // Carregar colunas do localStorage ou usar padrão
     const savedColumns = localStorage.getItem('kanban_columns');
     if (savedColumns) {
-      setColumns(JSON.parse(savedColumns));
+      const parsedColumns = JSON.parse(savedColumns);
+      setColumns(parsedColumns);
+      
+      // Verificar se o board default tem colunas, se não tiver, criar
+      const defaultBoardColumns = parsedColumns.filter((c: KanbanColumn) => c.board_id === 'default-board');
+      if (defaultBoardColumns.length === 0) {
+        const newColumns = [...parsedColumns, ...initialColumns];
+        setColumns(newColumns);
+        localStorage.setItem('kanban_columns', JSON.stringify(newColumns));
+      }
     } else {
       setColumns(initialColumns);
     }
@@ -223,27 +231,40 @@ export function useKanbanData() {
       updated_at: new Date().toISOString(),
     };
 
-    const updatedChecklist = [...(task.checklist || []), newItem];
-    updateTask(taskId, { checklist: updatedChecklist });
+    const updatedTasks = tasks.map(t => 
+      t.id === taskId 
+        ? { ...t, checklist: [...(t.checklist || []), newItem], updated_at: new Date().toISOString() }
+        : t
+    );
+    setTasks(updatedTasks);
   };
 
   const updateChecklistItem = (taskId: string, itemId: string, updates: Partial<KanbanChecklistItem>) => {
-    const task = tasks.find(t => t.id === taskId);
-    if (!task || !task.checklist) return;
-
-    const updatedChecklist = task.checklist.map(item =>
-      item.id === itemId ? { ...item, ...updates, updated_at: new Date().toISOString() } : item
+    const updatedTasks = tasks.map(task => 
+      task.id === taskId && task.checklist
+        ? {
+            ...task,
+            checklist: task.checklist.map(item =>
+              item.id === itemId ? { ...item, ...updates, updated_at: new Date().toISOString() } : item
+            ),
+            updated_at: new Date().toISOString()
+          }
+        : task
     );
-
-    updateTask(taskId, { checklist: updatedChecklist });
+    setTasks(updatedTasks);
   };
 
   const deleteChecklistItem = (taskId: string, itemId: string) => {
-    const task = tasks.find(t => t.id === taskId);
-    if (!task || !task.checklist) return;
-
-    const updatedChecklist = task.checklist.filter(item => item.id !== itemId);
-    updateTask(taskId, { checklist: updatedChecklist });
+    const updatedTasks = tasks.map(task => 
+      task.id === taskId && task.checklist
+        ? {
+            ...task,
+            checklist: task.checklist.filter(item => item.id !== itemId),
+            updated_at: new Date().toISOString()
+          }
+        : task
+    );
+    setTasks(updatedTasks);
   };
 
   const importProjectTasks = (projectTasks: ProjectTask[], projectTitle: string) => {

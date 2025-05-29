@@ -29,7 +29,7 @@ const navItems = [
     requiredRole: ['subscriber', 'limited_access', 'admin']
   },
   { 
-    name: "Kanban", 
+    name: "Tarefas", 
     path: "/kanban", 
     icon: FolderKanban,
     requiredRole: ['subscriber', 'limited_access', 'admin']

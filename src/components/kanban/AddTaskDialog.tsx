@@ -10,30 +10,64 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Plus, Trash2 } from 'lucide-react';
+
+interface ChecklistItem {
+  id: string;
+  title: string;
+  completed: boolean;
+}
 
 interface AddTaskDialogProps {
   open: boolean;
   onClose: () => void;
-  onAddTask: (title: string, description?: string) => void;
+  onAddTask: (title: string, description?: string, checklist?: ChecklistItem[]) => void;
 }
 
 export function AddTaskDialog({ open, onClose, onAddTask }: AddTaskDialogProps) {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
+  const [checklist, setChecklist] = useState<ChecklistItem[]>([]);
+  const [newChecklistItem, setNewChecklistItem] = useState('');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (title.trim()) {
-      onAddTask(title.trim(), description.trim() || undefined);
+      onAddTask(title.trim(), description.trim() || undefined, checklist);
       setTitle('');
       setDescription('');
+      setChecklist([]);
       onClose();
     }
   };
 
+  const handleAddChecklistItem = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (newChecklistItem.trim()) {
+      const newItem: ChecklistItem = {
+        id: `temp-${Date.now()}`,
+        title: newChecklistItem.trim(),
+        completed: false,
+      };
+      setChecklist([...checklist, newItem]);
+      setNewChecklistItem('');
+    }
+  };
+
+  const updateChecklistItem = (id: string, field: keyof ChecklistItem, value: any) => {
+    setChecklist(checklist.map(item => 
+      item.id === id ? { ...item, [field]: value } : item
+    ));
+  };
+
+  const removeChecklistItem = (id: string) => {
+    setChecklist(checklist.filter(item => item.id !== id));
+  };
+
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent>
+      <DialogContent className="max-w-2xl">
         <DialogHeader>
           <DialogTitle>Nova Tarefa</DialogTitle>
         </DialogHeader>
@@ -58,6 +92,50 @@ export function AddTaskDialog({ open, onClose, onAddTask }: AddTaskDialogProps) 
               rows={3}
             />
           </div>
+
+          <div>
+            <Label>Checklist (opcional)</Label>
+            <div className="space-y-2 mb-3 max-h-40 overflow-y-auto">
+              {checklist.map((item) => (
+                <div key={item.id} className="flex items-center gap-2 p-2 border rounded">
+                  <Checkbox
+                    checked={item.completed}
+                    onCheckedChange={(checked) => 
+                      updateChecklistItem(item.id, 'completed', !!checked)
+                    }
+                  />
+                  <Input
+                    value={item.title}
+                    onChange={(e) => 
+                      updateChecklistItem(item.id, 'title', e.target.value)
+                    }
+                    className="flex-1"
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => removeChecklistItem(item.id)}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+              ))}
+            </div>
+
+            <form onSubmit={handleAddChecklistItem} className="flex gap-2">
+              <Input
+                value={newChecklistItem}
+                onChange={(e) => setNewChecklistItem(e.target.value)}
+                placeholder="Adicionar item ao checklist"
+                className="flex-1"
+              />
+              <Button type="submit" size="sm">
+                <Plus className="h-4 w-4" />
+              </Button>
+            </form>
+          </div>
+
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={onClose}>
               Cancelar
