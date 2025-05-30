@@ -305,6 +305,21 @@ export function useKanbanData() {
     // Combinar tarefas do kanban com tarefas de projetos
     const allTasks = [...kanbanTasks, ...projectTasks];
     setTasks(allTasks);
+
+    // Escutar mudanças nas tarefas de projeto
+    const handleProjectTasksUpdate = () => {
+      const updatedProjectTasks = loadProjectTasks();
+      setTasks(prevTasks => {
+        const nonProjectTasks = prevTasks.filter(task => !task.isProjectTask);
+        return [...nonProjectTasks, ...updatedProjectTasks];
+      });
+    };
+
+    window.addEventListener('projectTasksUpdated', handleProjectTasksUpdate);
+
+    return () => {
+      window.removeEventListener('projectTasksUpdated', handleProjectTasksUpdate);
+    };
   }, []);
 
   // Salvar no localStorage sempre que mudarem (exceto para tarefas que incluem tarefas de projeto)

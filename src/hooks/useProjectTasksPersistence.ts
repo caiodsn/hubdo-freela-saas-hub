@@ -34,6 +34,11 @@ export function useProjectTasksPersistence(projectId: string, initialTasks: Proj
   useEffect(() => {
     const storageKey = `project_tasks_${projectId}`;
     localStorage.setItem(storageKey, JSON.stringify(tasks));
+    
+    // Disparar evento customizado para notificar o Kanban sobre mudanças
+    window.dispatchEvent(new CustomEvent('projectTasksUpdated', { 
+      detail: { projectId, tasks } 
+    }));
   }, [tasks, projectId]);
 
   const updateTask = (taskId: string, updates: Partial<ProjectTask>) => {
@@ -52,7 +57,7 @@ export function useProjectTasksPersistence(projectId: string, initialTasks: Proj
           if (updates.completed !== undefined) {
             updatedTask.completed = updates.completed;
             updatedTask.status = updates.completed ? 'done' : 'todo';
-            updatedTask.kanban_status = updatedTask.status === 'in_progress' ? 'in-progress' : updatedTask.status;
+            updatedTask.kanban_status = updatedTask.status;
           }
           
           return updatedTask;
