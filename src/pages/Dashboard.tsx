@@ -4,6 +4,7 @@ import { StepsList } from "@/components/dashboard/StepsList";
 import { ActionsList } from "@/components/dashboard/ActionsList";
 import { FinanceSummary } from "@/components/dashboard/FinanceSummary";
 import { ActiveProjects } from "@/components/dashboard/ActiveProjects";
+import { Card, CardContent } from "@/components/ui/card";
 import { useFinancialData } from '@/hooks/useFinancialData';
 
 export default function Dashboard() {
