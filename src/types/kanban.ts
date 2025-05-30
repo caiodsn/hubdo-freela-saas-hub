@@ -30,6 +30,8 @@ export interface KanbanTask {
   created_at: string;
   updated_at: string;
   checklist?: KanbanChecklistItem[];
+  sourceBoardName?: string;
+  isProjectTask?: boolean;
 }
 
 export interface KanbanChecklistItem {

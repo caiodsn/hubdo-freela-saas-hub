@@ -4,7 +4,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Calendar, MoreHorizontal, Edit, Trash2, CheckSquare } from 'lucide-react';
+import { Calendar, MoreHorizontal, Edit, Trash2, CheckSquare, FolderKanban } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -81,7 +81,10 @@ export function KanbanTaskCard({
   const totalItems = task.checklist?.length || 0;
 
   // Para tarefas no Hub, usar o sourceBoardName se disponível
-  const displayBoardName = (task as any).sourceBoardName || boardName;
+  const displayBoardName = task.sourceBoardName || boardName;
+
+  // Verificar se é uma tarefa de projeto
+  const isProjectTask = task.isProjectTask || task.id.startsWith('project-');
 
   return (
     <>
@@ -95,26 +98,28 @@ export function KanbanTaskCard({
         <CardContent className="p-3">
           <div className="flex items-start justify-between mb-2">
             <h4 className="text-sm font-medium line-clamp-2">{task.title}</h4>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
-                <Button variant="ghost" size="sm" className="h-6 w-6 p-0">
-                  <MoreHorizontal className="h-3 w-3" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={() => setIsEditOpen(true)}>
-                  <Edit className="h-4 w-4 mr-2" />
-                  Editar
-                </DropdownMenuItem>
-                <DropdownMenuItem 
-                  onClick={() => onDelete(task.id)}
-                  className="text-red-600"
-                >
-                  <Trash2 className="h-4 w-4 mr-2" />
-                  Excluir
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            {!isProjectTask && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
+                  <Button variant="ghost" size="sm" className="h-6 w-6 p-0">
+                    <MoreHorizontal className="h-3 w-3" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onClick={() => setIsEditOpen(true)}>
+                    <Edit className="h-4 w-4 mr-2" />
+                    Editar
+                  </DropdownMenuItem>
+                  <DropdownMenuItem 
+                    onClick={() => onDelete(task.id)}
+                    className="text-red-600"
+                  >
+                    <Trash2 className="h-4 w-4 mr-2" />
+                    Excluir
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
           </div>
           
           {task.description && (
@@ -154,12 +159,13 @@ export function KanbanTaskCard({
           <div className="flex flex-wrap gap-1">
             {showBoardLabel && displayBoardName && (
               <Badge variant="outline" className="text-xs">
+                <FolderKanban className="h-3 w-3 mr-1" />
                 {displayBoardName}
               </Badge>
             )}
             
-            {task.project_id && (
-              <Badge variant="outline" className="text-xs">
+            {isProjectTask && (
+              <Badge variant="secondary" className="text-xs bg-blue-100 text-blue-800">
                 Projeto
               </Badge>
             )}
@@ -167,15 +173,17 @@ export function KanbanTaskCard({
         </CardContent>
       </Card>
 
-      <EditTaskDialog
-        open={isEditOpen}
-        onClose={() => setIsEditOpen(false)}
-        task={task}
-        onUpdateTask={onUpdate}
-        onAddChecklistItem={onAddChecklistItem}
-        onUpdateChecklistItem={onUpdateChecklistItem}
-        onDeleteChecklistItem={onDeleteChecklistItem}
-      />
+      {!isProjectTask && (
+        <EditTaskDialog
+          open={isEditOpen}
+          onClose={() => setIsEditOpen(false)}
+          task={task}
+          onUpdateTask={onUpdate}
+          onAddChecklistItem={onAddChecklistItem}
+          onUpdateChecklistItem={onUpdateChecklistItem}
+          onDeleteChecklistItem={onDeleteChecklistItem}
+        />
+      )}
     </>
   );
 }

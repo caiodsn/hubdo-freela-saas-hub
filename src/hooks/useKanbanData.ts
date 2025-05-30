@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { KanbanBoard, KanbanColumn, KanbanTask, KanbanChecklistItem } from '@/types/kanban';
 import { ProjectTask } from '@/types';
@@ -111,14 +110,77 @@ export function useKanbanData() {
   const [columns, setColumns] = useState<KanbanColumn[]>([]);
   const [tasks, setTasks] = useState<KanbanTask[]>([]);
 
+  // Função para carregar tarefas de projetos do localStorage
+  const loadProjectTasks = (): KanbanTask[] => {
+    try {
+      const projectsData = localStorage.getItem('projects');
+      if (!projectsData) return [];
+
+      const projects = JSON.parse(projectsData);
+      const projectTasks: KanbanTask[] = [];
+
+      projects.forEach((project: any) => {
+        if (project.tasks && project.tasks.length > 0) {
+          project.tasks.forEach((task: any) => {
+            const kanbanTask: KanbanTask = {
+              id: `project-${project.id}-task-${task.id}`,
+              title: task.title,
+              description: task.description || `Tarefa do projeto: ${project.title}`,
+              column_id: task.completed ? 'all-done' : task.status === 'in_progress' ? 'all-in-progress' : 'all-todo',
+              board_id: 'all-tasks',
+              project_id: project.id,
+              priority: 'medium' as const,
+              order: 0,
+              created_at: task.created_at || new Date().toISOString(),
+              updated_at: task.updated_at || new Date().toISOString(),
+              checklist: [],
+              sourceBoardName: project.title,
+              isProjectTask: true,
+            };
+            projectTasks.push(kanbanTask);
+          });
+        }
+      });
+
+      return projectTasks;
+    } catch (error) {
+      console.error('Error loading project tasks:', error);
+      return [];
+    }
+  };
+
   useEffect(() => {
     // Carregar boards do localStorage ou usar padrão
     const savedBoards = localStorage.getItem('kanban_boards');
     if (savedBoards) {
-      const parsedBoards = JSON.parse(savedBoards);
-      setBoards(parsedBoards);
-      if (parsedBoards.length > 0 && !parsedBoards.find((b: KanbanBoard) => b.id === currentBoardId)) {
-        setCurrentBoardId(parsedBoards[0].id);
+      try {
+        const parsedBoards = JSON.parse(savedBoards);
+        // Filtrar apenas boards válidos (que existem realmente)
+        const validBoards = parsedBoards.filter((board: KanbanBoard) => 
+          board && board.id && board.name
+        );
+        
+        // Garantir que os boards padrão sempre existam
+        const hasAllTasks = validBoards.find((b: KanbanBoard) => b.id === 'all-tasks');
+        const hasDefaultBoard = validBoards.find((b: KanbanBoard) => b.id === 'default-board');
+        
+        let finalBoards = [...validBoards];
+        if (!hasAllTasks) {
+          finalBoards.unshift(initialBoards[0]);
+        }
+        if (!hasDefaultBoard) {
+          finalBoards.push(initialBoards[1]);
+        }
+        
+        setBoards(finalBoards);
+        
+        // Verificar se o board atual ainda existe
+        if (!finalBoards.find((b: KanbanBoard) => b.id === currentBoardId)) {
+          setCurrentBoardId('all-tasks');
+        }
+      } catch (error) {
+        console.error('Error loading boards:', error);
+        setBoards(initialBoards);
       }
     } else {
       setBoards(initialBoards);
@@ -127,19 +189,24 @@ export function useKanbanData() {
     // Carregar colunas do localStorage ou usar padrão
     const savedColumns = localStorage.getItem('kanban_columns');
     if (savedColumns) {
-      const parsedColumns = JSON.parse(savedColumns);
-      setColumns(parsedColumns);
-      
-      // Verificar se os boards padrão têm colunas
-      const allTasksColumns = parsedColumns.filter((c: KanbanColumn) => c.board_id === 'all-tasks');
-      const defaultBoardColumns = parsedColumns.filter((c: KanbanColumn) => c.board_id === 'default-board');
-      
-      if (allTasksColumns.length === 0 || defaultBoardColumns.length === 0) {
-        const newColumns = [...parsedColumns, ...initialColumns.filter(col => 
-          !parsedColumns.find((existing: KanbanColumn) => existing.id === col.id)
-        )];
-        setColumns(newColumns);
-        localStorage.setItem('kanban_columns', JSON.stringify(newColumns));
+      try {
+        const parsedColumns = JSON.parse(savedColumns);
+        setColumns(parsedColumns);
+        
+        // Verificar se os boards padrão têm colunas
+        const allTasksColumns = parsedColumns.filter((c: KanbanColumn) => c.board_id === 'all-tasks');
+        const defaultBoardColumns = parsedColumns.filter((c: KanbanColumn) => c.board_id === 'default-board');
+        
+        if (allTasksColumns.length === 0 || defaultBoardColumns.length === 0) {
+          const newColumns = [...parsedColumns, ...initialColumns.filter(col => 
+            !parsedColumns.find((existing: KanbanColumn) => existing.id === col.id)
+          )];
+          setColumns(newColumns);
+          localStorage.setItem('kanban_columns', JSON.stringify(newColumns));
+        }
+      } catch (error) {
+        console.error('Error loading columns:', error);
+        setColumns(initialColumns);
       }
     } else {
       setColumns(initialColumns);
@@ -147,12 +214,25 @@ export function useKanbanData() {
 
     // Carregar tarefas do localStorage
     const savedTasks = localStorage.getItem('kanban_tasks');
+    let kanbanTasks: KanbanTask[] = [];
+    
     if (savedTasks) {
-      setTasks(JSON.parse(savedTasks));
+      try {
+        kanbanTasks = JSON.parse(savedTasks);
+      } catch (error) {
+        console.error('Error loading tasks:', error);
+      }
     }
+
+    // Carregar tarefas de projetos
+    const projectTasks = loadProjectTasks();
+    
+    // Combinar tarefas do kanban com tarefas de projetos
+    const allTasks = [...kanbanTasks, ...projectTasks];
+    setTasks(allTasks);
   }, []);
 
-  // Salvar no localStorage sempre que mudarem
+  // Salvar no localStorage sempre que mudarem (exceto para tarefas que incluem tarefas de projeto)
   useEffect(() => {
     if (boards.length > 0) {
       localStorage.setItem('kanban_boards', JSON.stringify(boards));
@@ -166,7 +246,9 @@ export function useKanbanData() {
   }, [columns]);
 
   useEffect(() => {
-    localStorage.setItem('kanban_tasks', JSON.stringify(tasks));
+    // Salvar apenas tarefas do kanban (não de projetos)
+    const kanbanOnlyTasks = tasks.filter(task => !task.isProjectTask);
+    localStorage.setItem('kanban_tasks', JSON.stringify(kanbanOnlyTasks));
   }, [tasks]);
 
   const currentBoard = boards.find(b => b.id === currentBoardId);
@@ -181,18 +263,22 @@ export function useKanbanData() {
     return 'all-todo'; // Default
   };
 
-  // Para o Hub de Tarefas, mostrar todas as tarefas de outros boards
+  // Para o Hub de Tarefas, mostrar todas as tarefas de outros boards + tarefas de projetos
   const currentTasks = currentBoardId === 'all-tasks' 
-    ? tasks.filter(t => t.board_id !== 'all-tasks').map(task => {
+    ? tasks.filter(t => t.board_id !== 'all-tasks' || t.isProjectTask).map(task => {
+        if (task.isProjectTask) {
+          // Tarefas de projeto já vêm com o sourceBoardName correto
+          return task;
+        }
+        
         const sourceBoard = boards.find(b => b.id === task.board_id);
         return {
           ...task,
           column_id: mapColumnToHub(task.column_id),
-          // Adicionar informação do board de origem
           sourceBoardName: sourceBoard?.name || 'Board Desconhecido'
         };
       })
-    : tasks.filter(t => t.board_id === currentBoardId);
+    : tasks.filter(t => t.board_id === currentBoardId && !t.isProjectTask);
 
   const addBoard = (name: string, description?: string) => {
     const newBoard: KanbanBoard = {
@@ -206,9 +292,16 @@ export function useKanbanData() {
     // Criar colunas padrão para o novo board
     const newColumns = createDefaultColumns(newBoard.id);
     
-    setBoards([...boards, newBoard]);
-    setColumns([...columns, ...newColumns]);
+    const updatedBoards = [...boards, newBoard];
+    const updatedColumns = [...columns, ...newColumns];
+    
+    setBoards(updatedBoards);
+    setColumns(updatedColumns);
     setCurrentBoardId(newBoard.id);
+    
+    // Forçar salvamento imediato
+    localStorage.setItem('kanban_boards', JSON.stringify(updatedBoards));
+    localStorage.setItem('kanban_columns', JSON.stringify(updatedColumns));
   };
 
   const deleteBoard = (boardId: string) => {
@@ -217,9 +310,18 @@ export function useKanbanData() {
       return;
     }
     
-    setBoards(boards.filter(board => board.id !== boardId));
-    setColumns(columns.filter(col => col.board_id !== boardId));
-    setTasks(tasks.filter(task => task.board_id !== boardId));
+    const updatedBoards = boards.filter(board => board.id !== boardId);
+    const updatedColumns = columns.filter(col => col.board_id !== boardId);
+    const updatedTasks = tasks.filter(task => task.board_id !== boardId);
+    
+    setBoards(updatedBoards);
+    setColumns(updatedColumns);
+    setTasks(updatedTasks);
+    
+    // Forçar salvamento imediato
+    localStorage.setItem('kanban_boards', JSON.stringify(updatedBoards));
+    localStorage.setItem('kanban_columns', JSON.stringify(updatedColumns));
+    localStorage.setItem('kanban_tasks', JSON.stringify(updatedTasks.filter(t => !t.isProjectTask)));
     
     if (boardId === currentBoardId) {
       setCurrentBoardId('all-tasks');
