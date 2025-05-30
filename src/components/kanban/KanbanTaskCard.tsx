@@ -80,6 +80,9 @@ export function KanbanTaskCard({
   const completedItems = task.checklist?.filter(item => item.completed).length || 0;
   const totalItems = task.checklist?.length || 0;
 
+  // Para tarefas no Hub, usar o sourceBoardName se disponível
+  const displayBoardName = (task as any).sourceBoardName || boardName;
+
   return (
     <>
       <Card
@@ -149,9 +152,9 @@ export function KanbanTaskCard({
           </div>
 
           <div className="flex flex-wrap gap-1">
-            {showBoardLabel && boardName && (
+            {showBoardLabel && displayBoardName && (
               <Badge variant="outline" className="text-xs">
-                {boardName}
+                {displayBoardName}
               </Badge>
             )}
             

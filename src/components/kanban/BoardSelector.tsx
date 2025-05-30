@@ -55,7 +55,18 @@ export function BoardSelector({
     }
   };
 
+  const handleDeleteBoard = () => {
+    // Não permitir excluir os boards essenciais
+    if (currentBoardId === 'all-tasks' || currentBoardId === 'default-board') {
+      console.log('Não é possível excluir este Kanban');
+      return;
+    }
+    
+    onDeleteBoard(currentBoardId);
+  };
+
   const currentBoard = boards.find(b => b.id === currentBoardId);
+  const canDelete = currentBoardId !== 'all-tasks' && currentBoardId !== 'default-board' && boards.length > 2;
 
   return (
     <>
@@ -84,9 +95,9 @@ export function BoardSelector({
               <Plus className="h-4 w-4 mr-2" />
               Novo Kanban
             </DropdownMenuItem>
-            {boards.length > 1 && currentBoard && (
+            {canDelete && currentBoard && (
               <DropdownMenuItem 
-                onClick={() => onDeleteBoard(currentBoardId)}
+                onClick={handleDeleteBoard}
                 className="text-red-600"
               >
                 <Trash2 className="h-4 w-4 mr-2" />

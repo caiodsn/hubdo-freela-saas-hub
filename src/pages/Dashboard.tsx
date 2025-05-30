@@ -38,12 +38,15 @@ export default function Dashboard() {
   ];
 
   const currentDate = new Date();
+  const currentMonth = currentDate.getMonth();
+  const currentYear = currentDate.getFullYear();
+  
   const dateRange = {
-    from: new Date(currentDate.getFullYear(), currentDate.getMonth(), 1),
-    to: currentDate
+    from: new Date(currentYear, currentMonth, 1),
+    to: new Date(currentYear, currentMonth + 1, 0)
   };
 
-  const { financialRecords } = useFinancialData(dateRange);
+  const { financialRecords, loading } = useFinancialData(dateRange);
 
   const calculateFinancialSummary = () => {
     if (!financialRecords?.length) return { revenue: 0, expenses: 0, profit: 0 };
@@ -69,6 +72,14 @@ export default function Dashboard() {
 
   const areAllStepsCompleted = onboardingSteps.every(step => step.completed);
 
+  const getMonthName = () => {
+    const monthNames = [
+      'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+      'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
+    ];
+    return monthNames[currentMonth];
+  };
+
   return (
     <div className="space-y-6">
       <WelcomeCard userName="Usuário" />
@@ -85,11 +96,19 @@ export default function Dashboard() {
         </div>
 
         <div className="md:col-span-3">
-          <FinanceSummary 
-            revenue={financialSummary.revenue} 
-            expenses={financialSummary.expenses} 
-            profit={financialSummary.profit} 
-          />
+          {loading ? (
+            <Card className="bg-white border-none shadow-sm">
+              <CardContent className="flex items-center justify-center h-48">
+                <p>Carregando dados financeiros...</p>
+              </CardContent>
+            </Card>
+          ) : (
+            <FinanceSummary 
+              revenue={financialSummary.revenue} 
+              expenses={financialSummary.expenses} 
+              profit={financialSummary.profit} 
+            />
+          )}
         </div>
 
         <div className="md:col-span-3">

@@ -16,6 +16,16 @@ export const FinanceSummary = ({ revenue, expenses, profit }: FinanceSummaryProp
     }).format(value);
   };
 
+  const getMonthName = () => {
+    const monthNames = [
+      'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+      'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
+    ];
+    return monthNames[new Date().getMonth()];
+  };
+
+  const currentMonth = getMonthName();
+
   return (
     <Card className="bg-white border-none shadow-sm">
       <CardHeader className="flex flex-row items-center justify-between pb-2">
@@ -31,7 +41,7 @@ export const FinanceSummary = ({ revenue, expenses, profit }: FinanceSummaryProp
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-2">
           <div className="rounded-lg bg-green-50 p-4">
             <div className="text-sm font-medium text-gray-500 mb-1">
-              Receita em Maio
+              Receita em {currentMonth}
             </div>
             <div className="text-2xl font-bold text-gray-900">
               {formatCurrency(revenue)}
@@ -39,7 +49,7 @@ export const FinanceSummary = ({ revenue, expenses, profit }: FinanceSummaryProp
           </div>
           <div className="rounded-lg bg-red-50 p-4">
             <div className="text-sm font-medium text-gray-500 mb-1">
-              Despesas em Maio
+              Despesas em {currentMonth}
             </div>
             <div className="text-2xl font-bold text-gray-900">
               {formatCurrency(expenses)}
@@ -47,7 +57,7 @@ export const FinanceSummary = ({ revenue, expenses, profit }: FinanceSummaryProp
           </div>
           <div className="rounded-lg bg-blue-50 p-4">
             <div className="text-sm font-medium text-gray-500 mb-1">
-              Lucro em Maio
+              Lucro em {currentMonth}
             </div>
             <div className="text-2xl font-bold text-gray-900">
               {formatCurrency(profit)}

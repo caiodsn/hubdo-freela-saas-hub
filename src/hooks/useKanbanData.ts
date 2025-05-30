@@ -7,14 +7,14 @@ import { ProjectTask } from '@/types';
 const initialBoards: KanbanBoard[] = [
   {
     id: 'all-tasks',
-    name: 'Todas as Tarefas',
-    description: 'Visualização unificada de todas as tarefas',
+    name: 'Hub de Tarefas',
+    description: 'Visualização unificada de todas as tarefas de todos os Kanbans',
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
   },
   {
     id: 'default-board',
-    name: 'Tarefas',
+    name: 'Tarefas Gerais',
     description: 'Kanban principal para tarefas gerais',
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
@@ -23,9 +23,9 @@ const initialBoards: KanbanBoard[] = [
 
 const createDefaultColumns = (boardId: string): KanbanColumn[] => [
   {
-    id: `${boardId}-paused`,
-    title: 'Pausado',
-    color: '#ef4444',
+    id: `${boardId}-todo`,
+    title: 'A Fazer',
+    color: '#6b7280',
     order: 1,
     board_id: boardId,
     created_at: new Date().toISOString(),
@@ -60,12 +60,12 @@ const createDefaultColumns = (boardId: string): KanbanColumn[] => [
   },
 ];
 
-// Colunas para o board "Todas as Tarefas"
+// Colunas para o Hub de Tarefas
 const createAllTasksColumns = (): KanbanColumn[] => [
   {
-    id: 'all-paused',
-    title: 'Pausado',
-    color: '#ef4444',
+    id: 'all-todo',
+    title: 'A Fazer',
+    color: '#6b7280',
     order: 1,
     board_id: 'all-tasks',
     created_at: new Date().toISOString(),
@@ -172,16 +172,26 @@ export function useKanbanData() {
   const currentBoard = boards.find(b => b.id === currentBoardId);
   const currentColumns = columns.filter(c => c.board_id === currentBoardId);
   
-  // Para o board "Todas as Tarefas", mostrar todas as tarefas de outros boards
+  // Função para mapear coluna original para equivalente no Hub
+  const mapColumnToHub = (originalColumnId: string): string => {
+    if (originalColumnId.includes('todo') || originalColumnId.includes('pending')) return 'all-todo';
+    if (originalColumnId.includes('in-progress') || originalColumnId.includes('doing')) return 'all-in-progress';
+    if (originalColumnId.includes('review') || originalColumnId.includes('testing')) return 'all-review';
+    if (originalColumnId.includes('done') || originalColumnId.includes('completed')) return 'all-done';
+    return 'all-todo'; // Default
+  };
+
+  // Para o Hub de Tarefas, mostrar todas as tarefas de outros boards
   const currentTasks = currentBoardId === 'all-tasks' 
-    ? tasks.filter(t => t.board_id !== 'all-tasks').map(task => ({
-        ...task,
-        // Mapear a coluna para a equivalente no board "Todas as Tarefas"
-        column_id: task.column_id.includes('paused') ? 'all-paused' :
-                  task.column_id.includes('in-progress') ? 'all-in-progress' :
-                  task.column_id.includes('review') ? 'all-review' :
-                  task.column_id.includes('done') ? 'all-done' : 'all-paused'
-      }))
+    ? tasks.filter(t => t.board_id !== 'all-tasks').map(task => {
+        const sourceBoard = boards.find(b => b.id === task.board_id);
+        return {
+          ...task,
+          column_id: mapColumnToHub(task.column_id),
+          // Adicionar informação do board de origem
+          sourceBoardName: sourceBoard?.name || 'Board Desconhecido'
+        };
+      })
     : tasks.filter(t => t.board_id === currentBoardId);
 
   const addBoard = (name: string, description?: string) => {
@@ -202,7 +212,10 @@ export function useKanbanData() {
   };
 
   const deleteBoard = (boardId: string) => {
-    if (boards.length <= 2 || boardId === 'all-tasks' || boardId === 'default-board') return; // Não permitir excluir boards essenciais
+    if (boards.length <= 2 || boardId === 'all-tasks' || boardId === 'default-board') {
+      console.log('Não é possível excluir este Kanban');
+      return;
+    }
     
     setBoards(boards.filter(board => board.id !== boardId));
     setColumns(columns.filter(col => col.board_id !== boardId));
@@ -214,7 +227,7 @@ export function useKanbanData() {
   };
 
   const addColumn = (title: string, color: string) => {
-    if (currentBoardId === 'all-tasks') return; // Não permitir adicionar colunas no board "Todas as Tarefas"
+    if (currentBoardId === 'all-tasks') return; // Não permitir adicionar colunas no Hub
     
     const newColumn: KanbanColumn = {
       id: `col-${Date.now()}`,
@@ -235,14 +248,14 @@ export function useKanbanData() {
   };
 
   const deleteColumn = (columnId: string) => {
-    if (currentBoardId === 'all-tasks') return; // Não permitir excluir colunas do board "Todas as Tarefas"
+    if (currentBoardId === 'all-tasks') return; // Não permitir excluir colunas do Hub
     
     setColumns(columns.filter(col => col.id !== columnId));
     setTasks(tasks.filter(task => task.column_id !== columnId));
   };
 
   const reorderColumns = (columnIds: string[]) => {
-    if (currentBoardId === 'all-tasks') return; // Não permitir reordenar colunas do board "Todas as Tarefas"
+    if (currentBoardId === 'all-tasks') return; // Não permitir reordenar colunas do Hub
     
     const updatedColumns = columns.map(col => {
       const newOrder = columnIds.indexOf(col.id) + 1;
@@ -254,7 +267,7 @@ export function useKanbanData() {
   };
 
   const addTask = (columnId: string, title: string, description?: string, projectId?: string) => {
-    if (currentBoardId === 'all-tasks') return; // Não permitir adicionar tarefas no board "Todas as Tarefas"
+    if (currentBoardId === 'all-tasks') return; // Não permitir adicionar tarefas no Hub
     
     const newTask: KanbanTask = {
       id: `task-${Date.now()}`,
@@ -279,7 +292,7 @@ export function useKanbanData() {
   };
 
   const moveTask = (taskId: string, newColumnId: string) => {
-    if (currentBoardId === 'all-tasks') return; // Não permitir mover tarefas no board "Todas as Tarefas"
+    if (currentBoardId === 'all-tasks') return; // Não permitir mover tarefas no Hub
     
     setTasks(tasks.map(task => 
       task.id === taskId 
