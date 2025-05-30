@@ -136,7 +136,7 @@ export default function KanbanPage() {
               onDeleteTask={deleteTask}
               onAddChecklistItem={addChecklistItem}
               onUpdateChecklistItem={updateChecklistItem}
-              onDeleteChecklistItem={onDeleteChecklistItem}
+              onDeleteChecklistItem={deleteChecklistItem}
             />
           ))}
         </div>
