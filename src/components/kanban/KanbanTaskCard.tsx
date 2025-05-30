@@ -22,6 +22,8 @@ interface KanbanTaskCardProps {
   onAddChecklistItem: (taskId: string, title: string) => void;
   onUpdateChecklistItem: (taskId: string, itemId: string, updates: Partial<KanbanChecklistItem>) => void;
   onDeleteChecklistItem: (taskId: string, itemId: string) => void;
+  showBoardLabel?: boolean;
+  boardName?: string;
 }
 
 export function KanbanTaskCard({ 
@@ -30,7 +32,9 @@ export function KanbanTaskCard({
   onDelete,
   onAddChecklistItem,
   onUpdateChecklistItem,
-  onDeleteChecklistItem
+  onDeleteChecklistItem,
+  showBoardLabel = false,
+  boardName
 }: KanbanTaskCardProps) {
   const [isEditOpen, setIsEditOpen] = useState(false);
 
@@ -131,7 +135,7 @@ export function KanbanTaskCard({
             </div>
           )}
 
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between mb-2">
             <Badge variant="secondary" className={getPriorityColor(task.priority)}>
               {getPriorityLabel(task.priority)}
             </Badge>
@@ -144,11 +148,19 @@ export function KanbanTaskCard({
             )}
           </div>
 
-          {task.project_id && (
-            <Badge variant="outline" className="mt-2 text-xs">
-              Projeto
-            </Badge>
-          )}
+          <div className="flex flex-wrap gap-1">
+            {showBoardLabel && boardName && (
+              <Badge variant="outline" className="text-xs">
+                {boardName}
+              </Badge>
+            )}
+            
+            {task.project_id && (
+              <Badge variant="outline" className="text-xs">
+                Projeto
+              </Badge>
+            )}
+          </div>
         </CardContent>
       </Card>
 

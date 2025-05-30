@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import {
@@ -66,6 +67,8 @@ export function EditTaskDialog({
 
   const handleAddChecklistItem = (e: React.FormEvent) => {
     e.preventDefault();
+    e.stopPropagation();
+    
     if (newChecklistItem.trim()) {
       onAddChecklistItem(task.id, newChecklistItem.trim());
       setNewChecklistItem('');
@@ -175,17 +178,27 @@ export function EditTaskDialog({
               ))}
             </div>
 
-            <form onSubmit={handleAddChecklistItem} className="flex gap-2">
+            <div className="flex gap-2">
               <Input
                 value={newChecklistItem}
                 onChange={(e) => setNewChecklistItem(e.target.value)}
                 placeholder="Adicionar item ao checklist"
                 className="flex-1"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleAddChecklistItem(e);
+                  }
+                }}
               />
-              <Button type="submit" size="sm">
+              <Button 
+                type="button" 
+                size="sm"
+                onClick={handleAddChecklistItem}
+              >
                 <Plus className="h-4 w-4" />
               </Button>
-            </form>
+            </div>
           </div>
         </div>
       </DialogContent>
