@@ -1,3 +1,4 @@
+
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Progress } from "@/components/ui/progress";
@@ -21,7 +22,7 @@ export function ProjectCard({ project, onEdit, onDelete }: ProjectCardProps) {
       projectId: project.id,
       title: 'Setup inicial', 
       description: 'Configurar ambiente de trabalho', 
-      status: 'completed', 
+      status: 'done', 
       completed: true,
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString()
@@ -32,7 +33,7 @@ export function ProjectCard({ project, onEdit, onDelete }: ProjectCardProps) {
       projectId: project.id,
       title: 'Design de UI', 
       description: 'Criar wireframes e protótipos', 
-      status: 'completed', 
+      status: 'done', 
       completed: true,
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString()
@@ -54,7 +55,7 @@ export function ProjectCard({ project, onEdit, onDelete }: ProjectCardProps) {
       projectId: project.id,
       title: 'Testes', 
       description: 'Realizar testes de usabilidade', 
-      status: 'pending', 
+      status: 'todo', 
       completed: false,
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString()

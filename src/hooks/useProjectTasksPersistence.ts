@@ -45,14 +45,14 @@ export function useProjectTasksPersistence(projectId: string, initialTasks: Proj
           // Sincronizar status e completed
           if (updates.status) {
             updatedTask.status = updates.status;
-            updatedTask.kanban_status = updates.status;
+            updatedTask.kanban_status = updates.status === 'in_progress' ? 'in-progress' : updates.status;
             updatedTask.completed = updates.status === 'done';
           }
           
           if (updates.completed !== undefined) {
             updatedTask.completed = updates.completed;
             updatedTask.status = updates.completed ? 'done' : 'todo';
-            updatedTask.kanban_status = updatedTask.status;
+            updatedTask.kanban_status = updatedTask.status === 'in_progress' ? 'in-progress' : updatedTask.status;
           }
           
           return updatedTask;
@@ -67,7 +67,7 @@ export function useProjectTasksPersistence(projectId: string, initialTasks: Proj
       ...newTask,
       status: newTask.status || 'todo',
       completed: newTask.status === 'done',
-      kanban_status: newTask.status || 'todo'
+      kanban_status: newTask.status === 'in_progress' ? 'in-progress' : (newTask.status || 'todo')
     };
     setTasks(prevTasks => [...prevTasks, taskWithDefaults]);
   };
