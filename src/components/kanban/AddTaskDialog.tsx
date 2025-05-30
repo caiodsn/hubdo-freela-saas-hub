@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -11,7 +11,9 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Plus, Trash2 } from 'lucide-react';
+import { Project } from '@/types';
 
 interface ChecklistItem {
   id: string;
@@ -22,22 +24,46 @@ interface ChecklistItem {
 interface AddTaskDialogProps {
   open: boolean;
   onClose: () => void;
-  onAddTask: (title: string, description?: string, checklist?: ChecklistItem[]) => void;
+  onAddTask: (title: string, description?: string, checklist?: ChecklistItem[], projectId?: string) => void;
+  isProjectBoard?: boolean;
 }
 
-export function AddTaskDialog({ open, onClose, onAddTask }: AddTaskDialogProps) {
+export function AddTaskDialog({ open, onClose, onAddTask, isProjectBoard = false }: AddTaskDialogProps) {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [checklist, setChecklist] = useState<ChecklistItem[]>([]);
   const [newChecklistItem, setNewChecklistItem] = useState('');
+  const [selectedProjectId, setSelectedProjectId] = useState<string>('');
+  const [projects, setProjects] = useState<Project[]>([]);
+
+  // Carregar projetos do localStorage
+  useEffect(() => {
+    if (isProjectBoard) {
+      try {
+        const savedProjects = localStorage.getItem('projects');
+        if (savedProjects) {
+          const parsedProjects = JSON.parse(savedProjects);
+          setProjects(parsedProjects);
+        }
+      } catch (error) {
+        console.error('Error loading projects:', error);
+      }
+    }
+  }, [isProjectBoard, open]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (title.trim()) {
-      onAddTask(title.trim(), description.trim() || undefined, checklist);
+      onAddTask(
+        title.trim(), 
+        description.trim() || undefined, 
+        checklist,
+        isProjectBoard ? selectedProjectId : undefined
+      );
       setTitle('');
       setDescription('');
       setChecklist([]);
+      setSelectedProjectId('');
       onClose();
     }
   };
@@ -82,6 +108,25 @@ export function AddTaskDialog({ open, onClose, onAddTask }: AddTaskDialogProps) 
               required
             />
           </div>
+
+          {isProjectBoard && (
+            <div>
+              <Label htmlFor="project">Projeto</Label>
+              <Select value={selectedProjectId} onValueChange={setSelectedProjectId} required>
+                <SelectTrigger>
+                  <SelectValue placeholder="Selecione um projeto" />
+                </SelectTrigger>
+                <SelectContent>
+                  {projects.map((project) => (
+                    <SelectItem key={project.id} value={project.id}>
+                      {project.title}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+
           <div>
             <Label htmlFor="description">Descrição</Label>
             <Textarea

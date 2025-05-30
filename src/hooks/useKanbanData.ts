@@ -122,15 +122,26 @@ export function useKanbanData() {
   const mapProjectStatusToColumn = (status: string, boardId: string): string => {
     const prefix = boardId === 'all-tasks' ? 'all' : boardId;
     switch (status) {
-      case 'pending':
+      case 'todo':
         return `${prefix}-todo`;
       case 'in_progress':
         return `${prefix}-in-progress`;
-      case 'completed':
+      case 'review':
+        return `${prefix}-review`;
+      case 'done':
         return `${prefix}-done`;
       default:
         return `${prefix}-todo`;
     }
+  };
+
+  // Função para mapear coluna para status de projeto
+  const mapColumnToProjectStatus = (columnId: string): 'todo' | 'in_progress' | 'review' | 'done' => {
+    if (columnId.includes('todo')) return 'todo';
+    if (columnId.includes('in-progress')) return 'in_progress';
+    if (columnId.includes('review')) return 'review';
+    if (columnId.includes('done')) return 'done';
+    return 'todo';
   };
 
   // Função para carregar tarefas de projetos do localStorage
@@ -155,7 +166,7 @@ export function useKanbanData() {
                 id: `project-${project.id}-task-${task.id}`,
                 title: task.title,
                 description: task.description || `Tarefa do projeto: ${project.title}`,
-                column_id: mapProjectStatusToColumn(task.status || 'pending', 'projects-board'),
+                column_id: mapProjectStatusToColumn(task.status || 'todo', 'projects-board'),
                 board_id: 'projects-board',
                 project_id: project.id,
                 priority: 'medium' as const,
@@ -178,6 +189,39 @@ export function useKanbanData() {
     } catch (error) {
       console.error('Error loading project tasks:', error);
       return [];
+    }
+  };
+
+  // Função para salvar tarefa no projeto
+  const saveTaskToProject = (projectId: string, task: KanbanTask) => {
+    try {
+      const projectTasksKey = `project_tasks_${projectId}`;
+      const savedProjectTasks = localStorage.getItem(projectTasksKey);
+      let projectTasks = [];
+      
+      if (savedProjectTasks) {
+        projectTasks = JSON.parse(savedProjectTasks);
+      }
+
+      const newProjectTask: ProjectTask = {
+        id: `task-${Date.now()}`,
+        project_id: projectId,
+        projectId: projectId,
+        title: task.title,
+        description: task.description,
+        status: mapColumnToProjectStatus(task.column_id),
+        completed: task.column_id.includes('done'),
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      };
+
+      projectTasks.push(newProjectTask);
+      localStorage.setItem(projectTasksKey, JSON.stringify(projectTasks));
+      
+      return newProjectTask.id;
+    } catch (error) {
+      console.error('Error saving task to project:', error);
+      return null;
     }
   };
 
@@ -417,6 +461,16 @@ export function useKanbanData() {
       updated_at: new Date().toISOString(),
       checklist: [],
     };
+
+    // Se for no board de projetos e tem projectId, salvar no projeto também
+    if (currentBoardId === 'projects-board' && projectId) {
+      const projectTaskId = saveTaskToProject(projectId, newTask);
+      if (projectTaskId) {
+        newTask.isProjectTask = true;
+        newTask.id = `project-${projectId}-task-${projectTaskId}`;
+      }
+    }
+
     setTasks([...tasks, newTask]);
   };
 
@@ -444,14 +498,12 @@ export function useKanbanData() {
             
             const updatedProjectTasks = projectTasks.map((pt: any) => {
               if (pt.id === originalTaskId) {
-                let newStatus = 'pending';
-                if (newColumnId.includes('in-progress')) newStatus = 'in_progress';
-                else if (newColumnId.includes('done')) newStatus = 'completed';
+                const newStatus = mapColumnToProjectStatus(newColumnId);
                 
                 return {
                   ...pt,
                   status: newStatus,
-                  completed: newStatus === 'completed',
+                  completed: newStatus === 'done',
                   updated_at: new Date().toISOString()
                 };
               }
@@ -474,6 +526,25 @@ export function useKanbanData() {
   };
 
   const deleteTask = (taskId: string) => {
+    const task = tasks.find(t => t.id === taskId);
+    
+    // Se for uma tarefa de projeto, remover também do localStorage do projeto
+    if (task && task.isProjectTask && task.project_id) {
+      const projectTasksKey = `project_tasks_${task.project_id}`;
+      const savedProjectTasks = localStorage.getItem(projectTasksKey);
+      
+      if (savedProjectTasks) {
+        try {
+          const projectTasks = JSON.parse(savedProjectTasks);
+          const originalTaskId = task.id.replace(`project-${task.project_id}-task-`, '');
+          const updatedProjectTasks = projectTasks.filter((pt: any) => pt.id !== originalTaskId);
+          localStorage.setItem(projectTasksKey, JSON.stringify(updatedProjectTasks));
+        } catch (error) {
+          console.error('Error deleting project task:', error);
+        }
+      }
+    }
+    
     setTasks(tasks.filter(task => task.id !== taskId));
   };
 

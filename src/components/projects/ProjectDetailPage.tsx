@@ -20,7 +20,7 @@ const initialTasks: ProjectTask[] = [
     project_id: '1', 
     title: 'Setup inicial', 
     description: 'Configurar ambiente de trabalho', 
-    status: 'completed',
+    status: 'done',
     completed: true,
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString()
@@ -30,7 +30,7 @@ const initialTasks: ProjectTask[] = [
     project_id: '1', 
     title: 'Design de UI', 
     description: 'Criar wireframes e protótipos', 
-    status: 'completed', 
+    status: 'done', 
     completed: true,
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString()
@@ -50,7 +50,7 @@ const initialTasks: ProjectTask[] = [
     project_id: '1', 
     title: 'Testes', 
     description: 'Realizar testes de usabilidade', 
-    status: 'pending',
+    status: 'todo',
     completed: false,
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString()
@@ -190,11 +190,13 @@ export function ProjectDetailPage() {
 
   const getTaskStatusBadgeColor = (status: string) => {
     switch(status) {
-      case 'pending':
+      case 'todo':
         return 'bg-gray-100 text-gray-800';
       case 'in_progress':
         return 'bg-blue-100 text-blue-800';
-      case 'completed':
+      case 'review':
+        return 'bg-yellow-100 text-yellow-800';
+      case 'done':
         return 'bg-green-100 text-green-800';
       default:
         return 'bg-gray-100 text-gray-800';
@@ -203,11 +205,13 @@ export function ProjectDetailPage() {
 
   const getTaskStatusText = (status: string) => {
     switch(status) {
-      case 'pending':
+      case 'todo':
         return 'A Fazer';
       case 'in_progress':
         return 'Em Andamento';
-      case 'completed':
+      case 'review':
+        return 'Revisão';
+      case 'done':
         return 'Concluído';
       default:
         return 'A Fazer';

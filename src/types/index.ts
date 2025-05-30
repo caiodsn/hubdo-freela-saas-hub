@@ -1,3 +1,4 @@
+
 export * from './business';
 export * from './clients';
 export * from './contracts';
@@ -90,7 +91,7 @@ export interface ProjectTask {
   projectId?: string;
   title: string;
   description?: string;
-  status: 'pending' | 'in_progress' | 'completed';
+  status: 'todo' | 'in_progress' | 'review' | 'done';
   due_date?: string;
   created_at: string;
   updated_at: string;

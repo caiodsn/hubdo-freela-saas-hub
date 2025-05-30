@@ -78,6 +78,7 @@ export default function KanbanPage() {
 
   const sortedColumns = [...columns].sort((a, b) => a.order - b.order);
   const isAllTasksView = currentBoardId === 'all-tasks';
+  const isProjectBoard = currentBoardId === 'projects-board';
 
   return (
     <div className="space-y-6">
@@ -146,12 +147,13 @@ export default function KanbanPage() {
         <AddTaskDialog
           open={isAddTaskOpen}
           onClose={() => setIsAddTaskOpen(false)}
-          onAddTask={(title, description) => {
+          onAddTask={(title, description, checklist, projectId) => {
             const firstColumn = sortedColumns[0];
             if (firstColumn) {
-              addTask(firstColumn.id, title, description);
+              addTask(firstColumn.id, title, description, projectId);
             }
           }}
+          isProjectBoard={isProjectBoard}
         />
       )}
     </div>

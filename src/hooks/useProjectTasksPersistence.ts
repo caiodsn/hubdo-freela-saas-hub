@@ -16,8 +16,9 @@ export function useProjectTasksPersistence(projectId: string, initialTasks: Proj
         // Garantir que todas as tarefas tenham um status válido
         const tasksWithStatus = parsedTasks.map((task: any) => ({
           ...task,
-          status: task.status || (task.completed ? 'completed' : 'pending'),
-          kanban_status: task.kanban_status || (task.completed ? 'done' : 'todo')
+          status: task.status || 'todo',
+          kanban_status: task.kanban_status || task.status || 'todo',
+          completed: task.status === 'done' || task.completed
         }));
         setTasks(tasksWithStatus);
       } catch (error) {
@@ -42,16 +43,16 @@ export function useProjectTasksPersistence(projectId: string, initialTasks: Proj
           const updatedTask = { ...task, ...updates };
           
           // Sincronizar status e completed
-          if (updates.status && updates.status === 'completed') {
-            updatedTask.completed = true;
-          } else if (updates.status && updates.status !== 'completed') {
-            updatedTask.completed = false;
+          if (updates.status) {
+            updatedTask.status = updates.status;
+            updatedTask.kanban_status = updates.status;
+            updatedTask.completed = updates.status === 'done';
           }
           
-          if (updates.completed === true) {
-            updatedTask.status = 'completed';
-          } else if (updates.completed === false && updatedTask.status === 'completed') {
-            updatedTask.status = 'pending';
+          if (updates.completed !== undefined) {
+            updatedTask.completed = updates.completed;
+            updatedTask.status = updates.completed ? 'done' : 'todo';
+            updatedTask.kanban_status = updatedTask.status;
           }
           
           return updatedTask;
@@ -62,22 +63,11 @@ export function useProjectTasksPersistence(projectId: string, initialTasks: Proj
   };
 
   const addTask = (newTask: ProjectTask) => {
-    const getKanbanStatus = (status: string): 'todo' | 'in-progress' | 'review' | 'done' => {
-      switch (status) {
-        case 'completed':
-          return 'done';
-        case 'in_progress':
-          return 'in-progress';
-        default:
-          return 'todo';
-      }
-    };
-
     const taskWithDefaults: ProjectTask = {
       ...newTask,
-      status: newTask.status || 'pending',
-      completed: newTask.completed || newTask.status === 'completed',
-      kanban_status: getKanbanStatus(newTask.status || 'pending')
+      status: newTask.status || 'todo',
+      completed: newTask.status === 'done',
+      kanban_status: newTask.status || 'todo'
     };
     setTasks(prevTasks => [...prevTasks, taskWithDefaults]);
   };
@@ -93,7 +83,7 @@ export function useProjectTasksPersistence(projectId: string, initialTasks: Proj
           ? { 
               ...task, 
               completed: !task.completed,
-              status: !task.completed ? 'completed' : 'pending',
+              status: !task.completed ? 'done' : 'todo',
               kanban_status: !task.completed ? 'done' : 'todo'
             }
           : task

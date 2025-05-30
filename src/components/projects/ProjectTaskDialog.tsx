@@ -21,34 +21,34 @@ export function ProjectTaskDialog({ isOpen, onClose, onSave, task, projectId }: 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [completed, setCompleted] = useState(false);
-  const [status, setStatus] = useState<'pending' | 'in_progress' | 'completed'>('pending');
+  const [status, setStatus] = useState<'todo' | 'in_progress' | 'review' | 'done'>('todo');
 
   useEffect(() => {
     if (task) {
       setTitle(task.title);
       setDescription(task.description || "");
       setCompleted(task.completed || false);
-      setStatus(task.status || 'pending');
+      setStatus(task.status || 'todo');
     } else {
       setTitle("");
       setDescription("");
       setCompleted(false);
-      setStatus('pending');
+      setStatus('todo');
     }
   }, [task, isOpen]);
 
   // Quando o checkbox de concluído muda, atualizar o status
   useEffect(() => {
     if (completed) {
-      setStatus('completed');
-    } else if (status === 'completed') {
-      setStatus('pending');
+      setStatus('done');
+    } else if (status === 'done') {
+      setStatus('todo');
     }
   }, [completed]);
 
-  // Quando o status muda para completed, marcar como concluído
+  // Quando o status muda para done, marcar como concluído
   useEffect(() => {
-    if (status === 'completed') {
+    if (status === 'done') {
       setCompleted(true);
     } else {
       setCompleted(false);
@@ -64,7 +64,7 @@ export function ProjectTaskDialog({ isOpen, onClose, onSave, task, projectId }: 
       projectId: projectId,
       title,
       description,
-      completed: status === 'completed',
+      completed: status === 'done',
       status,
       created_at: task?.created_at || new Date().toISOString(),
       updated_at: new Date().toISOString(),
@@ -75,11 +75,13 @@ export function ProjectTaskDialog({ isOpen, onClose, onSave, task, projectId }: 
 
   const getStatusLabel = (status: string) => {
     switch (status) {
-      case 'pending':
+      case 'todo':
         return 'A Fazer';
       case 'in_progress':
         return 'Em Andamento';
-      case 'completed':
+      case 'review':
+        return 'Revisão';
+      case 'done':
         return 'Concluído';
       default:
         return 'A Fazer';
@@ -117,14 +119,15 @@ export function ProjectTaskDialog({ isOpen, onClose, onSave, task, projectId }: 
 
             <div className="grid gap-2">
               <Label htmlFor="task-status">Status</Label>
-              <Select value={status} onValueChange={(value: 'pending' | 'in_progress' | 'completed') => setStatus(value)}>
+              <Select value={status} onValueChange={(value: 'todo' | 'in_progress' | 'review' | 'done') => setStatus(value)}>
                 <SelectTrigger>
                   <SelectValue placeholder="Selecione o status" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="pending">{getStatusLabel('pending')}</SelectItem>
+                  <SelectItem value="todo">{getStatusLabel('todo')}</SelectItem>
                   <SelectItem value="in_progress">{getStatusLabel('in_progress')}</SelectItem>
-                  <SelectItem value="completed">{getStatusLabel('completed')}</SelectItem>
+                  <SelectItem value="review">{getStatusLabel('review')}</SelectItem>
+                  <SelectItem value="done">{getStatusLabel('done')}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -136,7 +139,7 @@ export function ProjectTaskDialog({ isOpen, onClose, onSave, task, projectId }: 
                 onCheckedChange={(checked) => {
                   setCompleted(checked as boolean);
                   if (checked) {
-                    setStatus('completed');
+                    setStatus('done');
                   }
                 }}
               />
