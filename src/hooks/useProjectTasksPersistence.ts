@@ -50,7 +50,7 @@ export function useProjectTasksPersistence(projectId: string, initialTasks: Proj
           
           if (updates.completed === true) {
             updatedTask.status = 'completed';
-          } else if (updates.completed === false && task.status === 'completed') {
+          } else if (updates.completed === false && updatedTask.status === 'completed') {
             updatedTask.status = 'pending';
           }
           
@@ -62,12 +62,22 @@ export function useProjectTasksPersistence(projectId: string, initialTasks: Proj
   };
 
   const addTask = (newTask: ProjectTask) => {
-    const taskWithDefaults = {
+    const getKanbanStatus = (status: string): 'todo' | 'in-progress' | 'review' | 'done' => {
+      switch (status) {
+        case 'completed':
+          return 'done';
+        case 'in_progress':
+          return 'in-progress';
+        default:
+          return 'todo';
+      }
+    };
+
+    const taskWithDefaults: ProjectTask = {
       ...newTask,
       status: newTask.status || 'pending',
       completed: newTask.completed || newTask.status === 'completed',
-      kanban_status: newTask.status === 'completed' ? 'done' : 
-                    newTask.status === 'in_progress' ? 'in-progress' : 'todo'
+      kanban_status: getKanbanStatus(newTask.status || 'pending')
     };
     setTasks(prevTasks => [...prevTasks, taskWithDefaults]);
   };
