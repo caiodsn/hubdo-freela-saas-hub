@@ -188,6 +188,32 @@ export function ProjectDetailPage() {
     }
   };
 
+  const getTaskStatusBadgeColor = (status: string) => {
+    switch(status) {
+      case 'pending':
+        return 'bg-gray-100 text-gray-800';
+      case 'in_progress':
+        return 'bg-blue-100 text-blue-800';
+      case 'completed':
+        return 'bg-green-100 text-green-800';
+      default:
+        return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  const getTaskStatusText = (status: string) => {
+    switch(status) {
+      case 'pending':
+        return 'A Fazer';
+      case 'in_progress':
+        return 'Em Andamento';
+      case 'completed':
+        return 'Concluído';
+      default:
+        return 'A Fazer';
+    }
+  };
+
   const formatFileDate = (file: ProjectFile): string => {
     const dateString = file.uploaded_at || file.uploadedAt;
     return dateString ? formatDate(dateString) : 'Data não disponível';
@@ -286,10 +312,15 @@ export function ProjectDetailPage() {
                         checked={task.completed} 
                         onCheckedChange={() => handleToggleTaskStatus(task.id)}
                       />
-                      <div>
-                        <p className={`font-medium ${task.completed ? 'line-through text-muted-foreground' : ''}`}>
-                          {task.title}
-                        </p>
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-1">
+                          <p className={`font-medium ${task.completed ? 'line-through text-muted-foreground' : ''}`}>
+                            {task.title}
+                          </p>
+                          <Badge variant="outline" className={getTaskStatusBadgeColor(task.status)}>
+                            {getTaskStatusText(task.status)}
+                          </Badge>
+                        </div>
                         {task.description && (
                           <p className="text-sm text-muted-foreground">{task.description}</p>
                         )}

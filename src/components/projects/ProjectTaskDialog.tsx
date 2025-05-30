@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ProjectTask } from "@/types";
 
 interface ProjectTaskDialogProps {
@@ -20,18 +21,39 @@ export function ProjectTaskDialog({ isOpen, onClose, onSave, task, projectId }: 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [completed, setCompleted] = useState(false);
+  const [status, setStatus] = useState<'pending' | 'in_progress' | 'completed'>('pending');
 
   useEffect(() => {
     if (task) {
       setTitle(task.title);
       setDescription(task.description || "");
       setCompleted(task.completed || false);
+      setStatus(task.status || 'pending');
     } else {
       setTitle("");
       setDescription("");
       setCompleted(false);
+      setStatus('pending');
     }
   }, [task, isOpen]);
+
+  // Quando o checkbox de concluído muda, atualizar o status
+  useEffect(() => {
+    if (completed) {
+      setStatus('completed');
+    } else if (status === 'completed') {
+      setStatus('pending');
+    }
+  }, [completed]);
+
+  // Quando o status muda para completed, marcar como concluído
+  useEffect(() => {
+    if (status === 'completed') {
+      setCompleted(true);
+    } else {
+      setCompleted(false);
+    }
+  }, [status]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -42,13 +64,26 @@ export function ProjectTaskDialog({ isOpen, onClose, onSave, task, projectId }: 
       projectId: projectId,
       title,
       description,
-      completed,
-      status: completed ? 'completed' : 'pending',
+      completed: status === 'completed',
+      status,
       created_at: task?.created_at || new Date().toISOString(),
       updated_at: new Date().toISOString(),
     };
     
     onSave(updatedTask);
+  };
+
+  const getStatusLabel = (status: string) => {
+    switch (status) {
+      case 'pending':
+        return 'A Fazer';
+      case 'in_progress':
+        return 'Em Andamento';
+      case 'completed':
+        return 'Concluído';
+      default:
+        return 'A Fazer';
+    }
   };
 
   return (
@@ -79,12 +114,31 @@ export function ProjectTaskDialog({ isOpen, onClose, onSave, task, projectId }: 
                 rows={3}
               />
             </div>
+
+            <div className="grid gap-2">
+              <Label htmlFor="task-status">Status</Label>
+              <Select value={status} onValueChange={(value: 'pending' | 'in_progress' | 'completed') => setStatus(value)}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Selecione o status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="pending">{getStatusLabel('pending')}</SelectItem>
+                  <SelectItem value="in_progress">{getStatusLabel('in_progress')}</SelectItem>
+                  <SelectItem value="completed">{getStatusLabel('completed')}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
             
             <div className="flex items-center space-x-2">
               <Checkbox 
                 id="task-completed" 
                 checked={completed} 
-                onCheckedChange={(checked) => setCompleted(checked as boolean)}
+                onCheckedChange={(checked) => {
+                  setCompleted(checked as boolean);
+                  if (checked) {
+                    setStatus('completed');
+                  }
+                }}
               />
               <Label htmlFor="task-completed">Tarefa concluída</Label>
             </div>

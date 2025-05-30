@@ -95,6 +95,7 @@ export interface ProjectTask {
   created_at: string;
   updated_at: string;
   completed?: boolean;
+  kanban_status?: 'todo' | 'in-progress' | 'review' | 'done';
 }
 
 export interface ProjectFile {
