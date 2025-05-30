@@ -42,7 +42,7 @@ export function useProjectTasksPersistence(projectId: string, initialTasks: Proj
           const updatedTask = { ...task, ...updates };
           
           // Sincronizar status e completed
-          if (updates.status === 'completed') {
+          if (updates.status && updates.status === 'completed') {
             updatedTask.completed = true;
           } else if (updates.status && updates.status !== 'completed') {
             updatedTask.completed = false;
