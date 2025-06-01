@@ -56,17 +56,12 @@ export function BoardSelector({
   };
 
   const handleDeleteBoard = () => {
-    // Não permitir excluir os boards essenciais
-    if (currentBoardId === 'all-tasks' || currentBoardId === 'default-board') {
-      console.log('Não é possível excluir este Kanban');
-      return;
-    }
-    
     onDeleteBoard(currentBoardId);
   };
 
   const currentBoard = boards.find(b => b.id === currentBoardId);
-  const canDelete = currentBoardId !== 'all-tasks' && currentBoardId !== 'default-board' && boards.length > 2;
+  // Apenas o Hub de Tarefas e o board de Projetos não podem ser excluídos
+  const canDelete = currentBoardId !== 'all-tasks' && currentBoardId !== 'projects-board' && boards.length > 2;
 
   return (
     <>

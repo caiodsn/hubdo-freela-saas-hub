@@ -397,8 +397,15 @@ export function useKanbanData() {
   };
 
   const deleteBoard = (boardId: string) => {
-    if (boards.length <= 3 || boardId === 'all-tasks' || boardId === 'default-board' || boardId === 'projects-board') {
+    // Apenas o Hub de Tarefas e o board de Projetos não podem ser excluídos
+    if (boardId === 'all-tasks' || boardId === 'projects-board') {
       console.log('Não é possível excluir este Kanban');
+      return;
+    }
+    
+    // Verificar se há pelo menos 2 boards após a exclusão (Hub + Projetos)
+    if (boards.length <= 2) {
+      console.log('Deve existir pelo menos um board além do Hub e Projetos');
       return;
     }
     
