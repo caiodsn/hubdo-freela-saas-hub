@@ -6,8 +6,9 @@ import { Proposal } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { Loader2, Check, Clock, CreditCard, FileText } from "lucide-react";
+import { Loader2, Check, Clock, CreditCard, FileText, Star, Shield, Zap } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
+import { formatCurrency } from "@/lib/utils";
 
 export default function PublicProposalPage() {
   const { token } = useParams();
@@ -209,42 +210,60 @@ export default function PublicProposalPage() {
       : `${proposal.client.first_name} ${proposal.client.last_name}`;
   };
 
+  const calculateInstallmentValue = () => {
+    if (!proposal?.total_value) return 0;
+    return proposal.total_value / 12; // Assuming 12 installments for the pricing trigger
+  };
+
+  const getOriginalPrice = () => {
+    if (!proposal?.total_value) return 0;
+    return proposal.total_value * 1.3; // 30% increase for "from" price
+  };
+
   // Password form
   if (needsPassword) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-100 flex flex-col items-center justify-center p-4">
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 flex flex-col items-center justify-center p-4">
         <div className="w-full max-w-md">
           {companyLogo && (
             <div className="flex justify-center mb-8">
-              <img src={companyLogo} alt="Logo da empresa" className="h-16 object-contain" />
+              <img src={companyLogo} alt="Logo da empresa" className="h-20 object-contain" />
             </div>
           )}
           
-          <Card className="border-0 shadow-lg">
-            <CardContent className="pt-6">
-              <h1 className="text-2xl font-bold text-center mb-6">Proposta Protegida</h1>
-              <p className="text-center text-muted-foreground mb-6">
-                Esta proposta está protegida por senha. Por favor, digite a senha fornecida pelo representante da empresa.
-              </p>
+          <Card className="border-0 shadow-2xl backdrop-blur-sm bg-white/90">
+            <CardContent className="pt-8 pb-8 px-8">
+              <div className="text-center mb-6">
+                <Shield className="h-16 w-16 mx-auto mb-4 text-blue-600" />
+                <h1 className="text-2xl font-bold text-gray-900 mb-2">Proposta Protegida</h1>
+                <p className="text-gray-600">
+                  Esta proposta está protegida por senha. Digite a senha fornecida para acessar.
+                </p>
+              </div>
               
-              <form onSubmit={handlePasswordSubmit} className="space-y-4">
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Digite a senha"
-                  className="w-full p-3 border rounded-md"
-                  required
-                />
+              <form onSubmit={handlePasswordSubmit} className="space-y-6">
+                <div>
+                  <input
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Digite a senha"
+                    className="w-full p-4 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:outline-none transition-colors"
+                    required
+                  />
+                </div>
                 
-                <Button type="submit" className="w-full" disabled={submitting}>
+                <Button type="submit" className="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl shadow-lg" disabled={submitting}>
                   {submitting ? (
                     <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      <Loader2 className="mr-2 h-5 w-5 animate-spin" />
                       Verificando...
                     </>
                   ) : (
-                    "Acessar Proposta"
+                    <>
+                      <Shield className="mr-2 h-5 w-5" />
+                      Acessar Proposta
+                    </>
                   )}
                 </Button>
               </form>
@@ -258,10 +277,10 @@ export default function PublicProposalPage() {
   // Loading state
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-100 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 flex items-center justify-center">
         <div className="text-center">
-          <Loader2 className="h-10 w-10 animate-spin mx-auto mb-4 text-primary" />
-          <p className="text-lg text-muted-foreground">Carregando proposta...</p>
+          <Loader2 className="h-12 w-12 animate-spin mx-auto mb-6 text-blue-600" />
+          <p className="text-xl text-gray-600">Carregando sua proposta personalizada...</p>
         </div>
       </div>
     );
@@ -270,13 +289,16 @@ export default function PublicProposalPage() {
   // Error state
   if (error) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-100 flex items-center justify-center p-4">
-        <Card className="max-w-md w-full border-0 shadow-lg">
-          <CardContent className="pt-6 text-center">
-            <h1 className="text-2xl font-bold mb-4">Oops!</h1>
-            <p className="text-muted-foreground mb-6">{error}</p>
-            <Button onClick={() => navigate("/")}>
-              Voltar para a página inicial
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 flex items-center justify-center p-4">
+        <Card className="max-w-md w-full border-0 shadow-2xl backdrop-blur-sm bg-white/90">
+          <CardContent className="pt-8 pb-8 px-8 text-center">
+            <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-6">
+              <FileText className="h-8 w-8 text-red-600" />
+            </div>
+            <h1 className="text-2xl font-bold text-gray-900 mb-4">Oops!</h1>
+            <p className="text-gray-600 mb-6">{error}</p>
+            <Button onClick={() => navigate("/")} className="bg-blue-600 hover:bg-blue-700">
+              Voltar ao início
             </Button>
           </CardContent>
         </Card>
@@ -284,199 +306,179 @@ export default function PublicProposalPage() {
     );
   }
 
-  // Main proposal display
+  // Main proposal display - Landing Page
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-100">
-      {/* Header with company logo */}
-      <header className="bg-white shadow-sm py-6">
-        <div className="container mx-auto px-4 flex justify-center">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">
+      {/* Header */}
+      <header className="bg-white/80 backdrop-blur-md shadow-sm sticky top-0 z-50">
+        <div className="container mx-auto px-4 py-6 flex justify-center">
           {companyLogo ? (
-            <img src={companyLogo} alt="Logo da empresa" className="h-16 object-contain" />
+            <img src={companyLogo} alt="Logo da empresa" className="h-12 md:h-16 object-contain" />
           ) : (
-            <h1 className="text-2xl font-bold">Proposta Comercial</h1>
+            <h1 className="text-2xl font-bold text-gray-900">Proposta Comercial</h1>
           )}
         </div>
       </header>
 
-      {/* Hero section - First fold */}
-      <section className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-20">
-        <div className="container mx-auto px-4 max-w-5xl">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-            <div>
-              <h1 className="text-4xl md:text-5xl font-bold mb-6 tracking-tight">
-                Proposta Comercial
-              </h1>
-              <p className="text-xl md:text-2xl mb-8 opacity-90 leading-relaxed">
-                Preparamos uma solução personalizada para atender às necessidades específicas do seu negócio.
-              </p>
-              
-              <div className="space-y-4">
-                <div className="flex items-center">
-                  <Clock className="h-5 w-5 mr-3 opacity-75" />
-                  <p>Válido até {new Date(proposal?.valid_until || "").toLocaleDateString("pt-BR")}</p>
-                </div>
-                
-                <div className="flex items-center">
-                  <FileText className="h-5 w-5 mr-3 opacity-75" />
-                  <p>Proposta: {proposal?.title}</p>
-                </div>
-
-                {proposal?.client && (
-                  <div className="flex items-center">
-                    <CreditCard className="h-5 w-5 mr-3 opacity-75" />
-                    <p>Cliente: {getClientName()}</p>
-                  </div>
-                )}
-              </div>
+      {/* Hero Section */}
+      <section className="relative overflow-hidden bg-gradient-to-r from-blue-600 via-blue-700 to-purple-700 text-white">
+        <div className="absolute inset-0 bg-black/10"></div>
+        <div className="relative container mx-auto px-4 py-16 md:py-24">
+          <div className="max-w-4xl mx-auto text-center">
+            <div className="inline-flex items-center bg-white/20 backdrop-blur-sm rounded-full px-4 py-2 mb-6">
+              <Star className="h-4 w-4 mr-2 text-yellow-300" />
+              <span className="text-sm font-medium">Proposta Exclusiva</span>
             </div>
             
-            <div className="hidden md:block">
-              <div className="bg-white/10 p-8 rounded-lg backdrop-blur-sm">
-                <h3 className="text-2xl font-bold mb-4">Valor Total</h3>
-                <div className="text-4xl font-bold mb-2">
-                  {new Intl.NumberFormat("pt-BR", {
-                    style: "currency",
-                    currency: "BRL",
-                  }).format(proposal?.total_value || 0)}
+            <h1 className="text-4xl md:text-6xl font-bold mb-6 leading-tight">
+              {proposal?.title}
+            </h1>
+            
+            <p className="text-xl md:text-2xl mb-8 opacity-90 max-w-2xl mx-auto leading-relaxed">
+              Uma solução personalizada criada especialmente para {getClientName() || "você"}
+            </p>
+
+            {/* Urgency indicators */}
+            <div className="flex flex-wrap justify-center gap-6 mb-8">
+              <div className="flex items-center bg-white/20 backdrop-blur-sm rounded-lg px-4 py-3">
+                <Clock className="h-5 w-5 mr-3 text-yellow-300" />
+                <div className="text-left">
+                  <p className="text-sm opacity-80">Válido até</p>
+                  <p className="font-semibold">{new Date(proposal?.valid_until || "").toLocaleDateString("pt-BR")}</p>
                 </div>
-                <p className="opacity-75 mb-4">
-                  Forma de pagamento: {proposal?.payment_terms}
-                </p>
-                {proposal?.status !== "accepted" && proposal?.enable_accept_button && (
-                  <Button 
-                    onClick={handleAcceptProposal} 
-                    disabled={submitting}
-                    size="lg"
-                    className="w-full bg-white text-indigo-600 hover:bg-white/90"
-                  >
-                    {submitting ? (
-                      <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        Processando...
-                      </>
-                    ) : (
-                      <>
-                        <Check className="mr-2 h-4 w-4" />
-                        Aceitar Proposta
-                      </>
-                    )}
-                  </Button>
-                )}
-                {proposal?.status === "accepted" && (
-                  <div className="bg-white/20 p-3 rounded text-center">
-                    <Check className="h-5 w-5 mx-auto mb-2" />
-                    <p className="font-medium">Proposta aceita</p>
-                  </div>
-                )}
+              </div>
+              
+              <div className="flex items-center bg-white/20 backdrop-blur-sm rounded-lg px-4 py-3">
+                <CreditCard className="h-5 w-5 mr-3 text-green-300" />
+                <div className="text-left">
+                  <p className="text-sm opacity-80">Pagamento</p>
+                  <p className="font-semibold">{proposal?.payment_terms}</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Price Section with triggers */}
+            <div className="bg-white/20 backdrop-blur-md rounded-2xl p-8 max-w-md mx-auto">
+              <div className="text-center">
+                <p className="text-lg mb-2 opacity-90">De <span className="line-through">{formatCurrency(getOriginalPrice())}</span></p>
+                <div className="mb-4">
+                  <p className="text-3xl md:text-4xl font-bold mb-2">
+                    {formatCurrency(proposal?.total_value || 0)}
+                  </p>
+                  <p className="text-lg opacity-90">à vista</p>
+                </div>
+                
+                <div className="border-t border-white/30 pt-4">
+                  <p className="text-lg mb-1">ou apenas</p>
+                  <p className="text-2xl md:text-3xl font-bold">
+                    12x de {formatCurrency(calculateInstallmentValue())}
+                  </p>
+                  <p className="text-sm opacity-80 mt-1">sem juros no cartão</p>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Services and pricing - Second fold */}
-      <section className="py-16 bg-white">
-        <div className="container mx-auto px-4 max-w-4xl">
-          <h2 className="text-3xl font-bold mb-10 text-center">Serviços e Valores</h2>
+      {/* Services Section */}
+      <section className="py-16 md:py-24 bg-white">
+        <div className="container mx-auto px-4 max-w-6xl">
+          <div className="text-center mb-16">
+            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+              O que está incluído
+            </h2>
+            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+              Todos os serviços necessários para o sucesso do seu projeto
+            </p>
+          </div>
           
-          <div className="space-y-6">
+          <div className="grid gap-8 md:gap-12">
             {proposal?.items && proposal.items.length > 0 ? (
-              proposal.items.map((item) => (
-                <Card key={item.id} className="overflow-hidden border-0 shadow-md">
+              proposal.items.map((item, index) => (
+                <Card key={item.id} className="overflow-hidden border-0 shadow-lg hover:shadow-xl transition-shadow duration-300">
                   <CardContent className="p-0">
-                    <div className="grid grid-cols-1 md:grid-cols-4">
-                      <div className="p-6 md:col-span-3">
-                        <h3 className="text-xl font-bold mb-2">{item.name}</h3>
-                        {item.description && (
-                          <p className="text-muted-foreground">{item.description}</p>
-                        )}
+                    <div className="grid grid-cols-1 lg:grid-cols-5 items-center">
+                      <div className="lg:col-span-4 p-8">
+                        <div className="flex items-start gap-4">
+                          <div className="flex-shrink-0 w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                            <Zap className="h-6 w-6 text-blue-600" />
+                          </div>
+                          <div className="flex-1">
+                            <h3 className="text-2xl font-bold text-gray-900 mb-3">{item.name}</h3>
+                            {item.description && (
+                              <p className="text-gray-600 text-lg leading-relaxed">{item.description}</p>
+                            )}
+                            <div className="mt-4 flex items-center text-sm text-gray-500">
+                              <Check className="h-4 w-4 mr-2 text-green-500" />
+                              <span>{item.quantity} {item.quantity > 1 ? "unidades" : "unidade"} incluída(s)</span>
+                            </div>
+                          </div>
+                        </div>
                       </div>
-                      <div className="bg-gray-50 p-6 flex flex-col justify-center items-center border-t md:border-t-0 md:border-l">
-                        <p className="text-sm text-muted-foreground mb-1">
-                          {item.quantity} {item.quantity > 1 ? "unidades" : "unidade"} x{" "}
-                          {new Intl.NumberFormat("pt-BR", {
-                            style: "currency",
-                            currency: "BRL",
-                          }).format(item.price)}
-                        </p>
-                        <p className="text-xl font-bold">
-                          {new Intl.NumberFormat("pt-BR", {
-                            style: "currency",
-                            currency: "BRL",
-                          }).format(item.total)}
-                        </p>
+                      <div className="lg:col-span-1 bg-gradient-to-br from-blue-50 to-purple-50 p-8 h-full flex flex-col justify-center items-center border-t lg:border-t-0 lg:border-l">
+                        <div className="text-center">
+                          <p className="text-sm text-gray-500 mb-1">Valor unitário</p>
+                          <p className="text-lg font-semibold text-gray-700 mb-3">
+                            {formatCurrency(item.price)}
+                          </p>
+                          <div className="w-full h-px bg-gray-300 mb-3"></div>
+                          <p className="text-sm text-gray-500 mb-1">Total</p>
+                          <p className="text-2xl font-bold text-blue-600">
+                            {formatCurrency(item.total)}
+                          </p>
+                        </div>
                       </div>
                     </div>
                   </CardContent>
                 </Card>
               ))
             ) : (
-              <div className="text-center py-8 text-muted-foreground">
-                Nenhum item adicionado a esta proposta.
+              <div className="text-center py-12 text-gray-500">
+                <FileText className="h-16 w-16 mx-auto mb-4 opacity-50" />
+                <p className="text-xl">Nenhum serviço especificado nesta proposta.</p>
               </div>
             )}
           </div>
 
-          {/* Summary */}
-          <div className="mt-10 bg-gray-50 p-6 rounded-lg">
-            <h3 className="text-xl font-semibold mb-4">Resumo</h3>
-            
-            <div className="space-y-2">
-              <div className="flex justify-between">
-                <span>Total de itens:</span>
-                <span>{proposal?.items?.length || 0}</span>
-              </div>
-              <Separator />
-              <div className="flex justify-between font-bold text-lg pt-2">
-                <span>Valor Total:</span>
-                <span>{new Intl.NumberFormat("pt-BR", {
-                  style: "currency",
-                  currency: "BRL",
-                }).format(proposal?.total_value || 0)}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Payment Terms */}
-      <section className="py-16 bg-gray-50">
-        <div className="container mx-auto px-4 max-w-4xl">
-          <h2 className="text-3xl font-bold mb-10 text-center">Formas de Pagamento</h2>
-          
-          <Card className="border-0 shadow-md overflow-hidden">
+          {/* Summary Card */}
+          <Card className="mt-16 border-0 shadow-2xl bg-gradient-to-r from-gray-50 to-blue-50">
             <CardContent className="p-8">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
                 <div>
-                  <h3 className="font-semibold text-lg mb-2">Forma de Pagamento</h3>
-                  <p>{proposal?.payment_terms}</p>
+                  <h3 className="text-2xl font-bold text-gray-900 mb-4">Resumo do Investimento</h3>
+                  <div className="space-y-3">
+                    <div className="flex justify-between items-center">
+                      <span className="text-gray-600">Total de serviços:</span>
+                      <span className="font-semibold">{proposal?.items?.length || 0}</span>
+                    </div>
+                    <Separator />
+                    <div className="flex justify-between items-center text-lg">
+                      <span className="font-semibold text-gray-900">Investimento Total:</span>
+                      <span className="text-2xl font-bold text-blue-600">
+                        {formatCurrency(proposal?.total_value || 0)}
+                      </span>
+                    </div>
+                  </div>
                 </div>
                 
-                {proposal?.installment_period && (
-                  <div>
-                    <h3 className="font-semibold text-lg mb-2">Período de Parcelamento</h3>
-                    <p>{proposal?.installment_period}</p>
+                <div className="text-center">
+                  <div className="bg-white rounded-xl p-6 shadow-lg">
+                    <h4 className="text-lg font-semibold text-gray-900 mb-4">Formas de Pagamento</h4>
+                    <div className="space-y-3">
+                      <div className="p-3 bg-green-50 rounded-lg">
+                        <p className="font-semibold text-green-800">À Vista</p>
+                        <p className="text-2xl font-bold text-green-600">{formatCurrency(proposal?.total_value || 0)}</p>
+                      </div>
+                      <div className="p-3 bg-blue-50 rounded-lg">
+                        <p className="font-semibold text-blue-800">Parcelado</p>
+                        <p className="text-xl font-bold text-blue-600">12x de {formatCurrency(calculateInstallmentValue())}</p>
+                        <p className="text-sm text-blue-600">sem juros</p>
+                      </div>
+                    </div>
                   </div>
-                )}
-                
-                {proposal?.interest_rate && (
-                  <div>
-                    <h3 className="font-semibold text-lg mb-2">Taxa de Juros</h3>
-                    <p>{proposal?.interest_rate}% ao mês</p>
-                  </div>
-                )}
+                </div>
               </div>
-              
-              {proposal?.fifty_fifty && (
-                <div className="mt-6 pt-6 border-t">
-                  <p className="font-medium">
-                    Esta proposta pode ser paga em duas vezes de {new Intl.NumberFormat("pt-BR", {
-                      style: "currency",
-                      currency: "BRL",
-                    }).format((proposal?.total_value || 0) / 2)}, sendo 50% no início e 50% na entrega.
-                  </p>
-                </div>
-              )}
             </CardContent>
           </Card>
         </div>
@@ -484,14 +486,16 @@ export default function PublicProposalPage() {
 
       {/* Notes section */}
       {proposal?.notes && (
-        <section className="py-16 bg-white">
+        <section className="py-16 bg-gray-50">
           <div className="container mx-auto px-4 max-w-4xl">
-            <h2 className="text-3xl font-bold mb-10 text-center">Observações</h2>
+            <div className="text-center mb-12">
+              <h2 className="text-3xl font-bold text-gray-900 mb-4">Informações Importantes</h2>
+            </div>
             
-            <Card className="border-0 shadow-md">
+            <Card className="border-0 shadow-lg">
               <CardContent className="p-8">
-                <div className="prose max-w-none">
-                  <p className="whitespace-pre-line">{proposal.notes}</p>
+                <div className="prose prose-lg max-w-none">
+                  <p className="whitespace-pre-line text-gray-700 leading-relaxed">{proposal.notes}</p>
                 </div>
               </CardContent>
             </Card>
@@ -499,48 +503,78 @@ export default function PublicProposalPage() {
         </section>
       )}
 
-      {/* CTA Section (mobile display and bottom CTA) */}
-      <section className="py-16 bg-gradient-to-r from-indigo-600 to-purple-600 text-white">
-        <div className="container mx-auto px-4 max-w-4xl text-center">
-          <h2 className="text-3xl font-bold mb-6">Pronto para avançar?</h2>
-          <p className="text-xl mb-8 max-w-xl mx-auto">
-            Aceite nossa proposta e inicie uma parceria de sucesso para o seu negócio.
-          </p>
+      {/* CTA Section */}
+      <section className="py-20 bg-gradient-to-r from-blue-600 via-blue-700 to-purple-700 text-white relative overflow-hidden">
+        <div className="absolute inset-0 bg-black/10"></div>
+        <div className="relative container mx-auto px-4 max-w-4xl text-center">
+          <div className="mb-8">
+            <h2 className="text-4xl md:text-5xl font-bold mb-6">Pronto para começar?</h2>
+            <p className="text-xl md:text-2xl mb-8 max-w-2xl mx-auto opacity-90">
+              Aceite nossa proposta agora e dê o primeiro passo rumo ao sucesso do seu projeto.
+            </p>
+          </div>
+          
+          <div className="bg-white/20 backdrop-blur-md rounded-2xl p-8 max-w-md mx-auto mb-8">
+            <div className="flex items-center justify-center mb-4">
+              <Clock className="h-6 w-6 mr-2 text-yellow-300" />
+              <span className="font-semibold">Oferta válida até {new Date(proposal?.valid_until || "").toLocaleDateString("pt-BR")}</span>
+            </div>
+          </div>
           
           {proposal?.status !== "accepted" && proposal?.enable_accept_button && (
             <Button 
               onClick={handleAcceptProposal} 
               disabled={submitting}
               size="lg"
-              className="bg-white text-indigo-600 hover:bg-white/90"
+              className="bg-white text-blue-700 hover:bg-gray-100 font-bold py-6 px-12 text-xl rounded-xl shadow-2xl transform hover:scale-105 transition-all duration-200"
             >
               {submitting ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <Loader2 className="mr-3 h-6 w-6 animate-spin" />
                   Processando...
                 </>
               ) : (
                 <>
-                  <Check className="mr-2 h-4 w-4" />
-                  Aceitar Proposta
+                  <Check className="mr-3 h-6 w-6" />
+                  Aceitar Proposta Agora
                 </>
               )}
             </Button>
           )}
+          
           {proposal?.status === "accepted" && (
-            <div className="bg-white/20 p-4 rounded max-w-sm mx-auto">
-              <Check className="h-6 w-6 mx-auto mb-2" />
-              <p className="font-medium">Proposta aceita! Entraremos em contato em breve.</p>
+            <div className="bg-green-500/20 backdrop-blur-md border-2 border-green-300 p-6 rounded-2xl max-w-sm mx-auto">
+              <Check className="h-8 w-8 mx-auto mb-3 text-green-300" />
+              <p className="font-bold text-lg">Proposta Aceita!</p>
+              <p className="text-green-200 mt-2">Entraremos em contato em breve para dar início ao seu projeto.</p>
             </div>
           )}
+          
+          <div className="mt-8 flex flex-wrap justify-center gap-8 text-sm opacity-80">
+            <div className="flex items-center">
+              <Shield className="h-4 w-4 mr-2" />
+              <span>100% Seguro</span>
+            </div>
+            <div className="flex items-center">
+              <Star className="h-4 w-4 mr-2" />
+              <span>Garantia de Qualidade</span>
+            </div>
+            <div className="flex items-center">
+              <Zap className="h-4 w-4 mr-2" />
+              <span>Resultados Comprovados</span>
+            </div>
+          </div>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="bg-gray-900 text-white py-8">
+      <footer className="bg-gray-900 text-white py-12">
         <div className="container mx-auto px-4 text-center">
-          <p className="text-gray-400">
+          <p className="text-gray-400 text-lg">
             Esta proposta é válida até {new Date(proposal?.valid_until || "").toLocaleDateString("pt-BR")}
+          </p>
+          <p className="text-gray-500 mt-2 text-sm">
+            Proposta gerada automaticamente • Todos os direitos reservados
           </p>
         </div>
       </footer>
