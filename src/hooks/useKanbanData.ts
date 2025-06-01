@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { KanbanBoard, KanbanColumn, KanbanTask, KanbanChecklistItem } from '@/types/kanban';
 import { ProjectTask } from '@/types';
@@ -362,9 +361,18 @@ export function useKanbanData() {
     setColumns(updatedColumns);
   };
 
-  const addTask = (columnId: string, title: string, description?: string, projectId?: string) => {
+  const addTask = (columnId: string, title: string, description?: string, projectId?: string, checklist?: KanbanChecklistItem[]) => {
+    const taskId = `task-${Date.now()}`;
+    
+    // Process checklist items to have the correct task_id
+    const processedChecklist = checklist?.map(item => ({
+      ...item,
+      id: item.id.startsWith('checklist-temp-') ? `checklist-${Date.now()}-${Math.random()}` : item.id,
+      task_id: taskId,
+    })) || [];
+
     const newTask: KanbanTask = {
-      id: `task-${Date.now()}`,
+      id: taskId,
       title,
       description,
       column_id: columnId,
@@ -374,7 +382,7 @@ export function useKanbanData() {
       order: currentTasks.filter(t => t.column_id === columnId).length + 1,
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
-      checklist: [],
+      checklist: processedChecklist,
     };
 
     // Se tem projectId, salvar no projeto também
@@ -386,6 +394,7 @@ export function useKanbanData() {
       }
     }
 
+    console.log('Adding task with checklist:', newTask);
     setTasks([...tasks, newTask]);
   };
 

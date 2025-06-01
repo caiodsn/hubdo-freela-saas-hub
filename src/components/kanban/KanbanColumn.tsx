@@ -23,7 +23,7 @@ interface KanbanColumnProps {
   isAllTasksView?: boolean;
   onUpdateColumn: (columnId: string, updates: Partial<KanbanColumnType>) => void;
   onDeleteColumn: (columnId: string) => void;
-  onAddTask: (columnId: string, title: string, description?: string) => void;
+  onAddTask: (columnId: string, title: string, description?: string, checklist?: KanbanChecklistItem[]) => void;
   onUpdateTask: (taskId: string, updates: Partial<KanbanTask>) => void;
   onDeleteTask: (taskId: string) => void;
   onAddChecklistItem: (taskId: string, title: string) => void;
@@ -137,7 +137,7 @@ export function KanbanColumn({
           <AddTaskDialog
             open={isAddTaskOpen}
             onClose={() => setIsAddTaskOpen(false)}
-            onAddTask={(title, description) => onAddTask(column.id, title, description)}
+            onAddTask={(title, description, checklist) => onAddTask(column.id, title, description, checklist)}
           />
 
           <EditColumnDialog

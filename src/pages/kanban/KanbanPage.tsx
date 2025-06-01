@@ -126,7 +126,9 @@ export default function KanbanPage() {
               isAllTasksView={false}
               onUpdateColumn={updateColumn}
               onDeleteColumn={deleteColumn}
-              onAddTask={addTask}
+              onAddTask={(columnId, title, description, checklist) => {
+                addTask(columnId, title, description, undefined, checklist);
+              }}
               onUpdateTask={updateTask}
               onDeleteTask={deleteTask}
               onAddChecklistItem={addChecklistItem}
@@ -143,7 +145,7 @@ export default function KanbanPage() {
         onAddTask={(title, description, checklist, projectId) => {
           const firstColumn = sortedColumns[0];
           if (firstColumn) {
-            addTask(firstColumn.id, title, description, projectId);
+            addTask(firstColumn.id, title, description, projectId, checklist);
           }
         }}
         isProjectBoard={false}
