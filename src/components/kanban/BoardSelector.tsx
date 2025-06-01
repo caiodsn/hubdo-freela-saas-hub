@@ -61,12 +61,8 @@ export function BoardSelector({
 
   const currentBoard = boards.find(b => b.id === currentBoardId);
   
-  // Apenas o Hub de Tarefas e o board de Projetos não podem ser excluídos
-  // E deve ter pelo menos um board além desses dois essenciais
-  const protectedBoards = ['all-tasks', 'projects-board'];
-  const isProtectedBoard = protectedBoards.includes(currentBoardId);
-  const deletableBoards = boards.filter(b => !protectedBoards.includes(b.id));
-  const canDelete = !isProtectedBoard && deletableBoards.length > 1;
+  // Todos os boards podem ser excluídos sem exceção
+  const canDelete = true;
 
   return (
     <>

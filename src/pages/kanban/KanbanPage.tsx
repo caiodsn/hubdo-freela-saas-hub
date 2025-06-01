@@ -77,8 +77,6 @@ export default function KanbanPage() {
   };
 
   const sortedColumns = [...columns].sort((a, b) => a.order - b.order);
-  const isAllTasksView = currentBoardId === 'all-tasks';
-  const isProjectBoard = currentBoardId === 'projects-board';
 
   return (
     <div className="space-y-6">
@@ -88,7 +86,7 @@ export default function KanbanPage() {
             {currentBoard?.name || 'Kanban'}
           </h1>
           <p className="text-muted-foreground">
-            {currentBoard?.description || 'Gerencie suas tarefas e projetos com o quadro Kanban'}
+            {currentBoard?.description || 'Gerencie suas tarefas com o quadro Kanban'}
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -99,21 +97,17 @@ export default function KanbanPage() {
             onAddBoard={addBoard}
             onDeleteBoard={deleteBoard}
           />
-          {!isAllTasksView && (
-            <>
-              <Button onClick={() => setIsAddTaskOpen(true)}>
-                <Plus className="mr-2 h-4 w-4" />
-                Nova Tarefa
-              </Button>
-              <ColumnSettings
-                columns={columns}
-                onAddColumn={addColumn}
-                onUpdateColumn={updateColumn}
-                onDeleteColumn={deleteColumn}
-                onReorderColumns={reorderColumns}
-              />
-            </>
-          )}
+          <Button onClick={() => setIsAddTaskOpen(true)}>
+            <Plus className="mr-2 h-4 w-4" />
+            Nova Tarefa
+          </Button>
+          <ColumnSettings
+            columns={columns}
+            onAddColumn={addColumn}
+            onUpdateColumn={updateColumn}
+            onDeleteColumn={deleteColumn}
+            onReorderColumns={reorderColumns}
+          />
         </div>
       </div>
 
@@ -129,7 +123,7 @@ export default function KanbanPage() {
               key={column.id}
               column={column}
               tasks={tasks.filter(task => task.column_id === column.id)}
-              isAllTasksView={isAllTasksView}
+              isAllTasksView={false}
               onUpdateColumn={updateColumn}
               onDeleteColumn={deleteColumn}
               onAddTask={addTask}
@@ -143,19 +137,17 @@ export default function KanbanPage() {
         </div>
       </DndContext>
 
-      {!isAllTasksView && (
-        <AddTaskDialog
-          open={isAddTaskOpen}
-          onClose={() => setIsAddTaskOpen(false)}
-          onAddTask={(title, description, checklist, projectId) => {
-            const firstColumn = sortedColumns[0];
-            if (firstColumn) {
-              addTask(firstColumn.id, title, description, projectId);
-            }
-          }}
-          isProjectBoard={isProjectBoard}
-        />
-      )}
+      <AddTaskDialog
+        open={isAddTaskOpen}
+        onClose={() => setIsAddTaskOpen(false)}
+        onAddTask={(title, description, checklist, projectId) => {
+          const firstColumn = sortedColumns[0];
+          if (firstColumn) {
+            addTask(firstColumn.id, title, description, projectId);
+          }
+        }}
+        isProjectBoard={false}
+      />
     </div>
   );
 }
