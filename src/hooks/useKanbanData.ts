@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { KanbanBoard, KanbanColumn, KanbanTask, KanbanChecklistItem } from '@/types/kanban';
 import { ProjectTask } from '@/types';
@@ -397,18 +398,23 @@ export function useKanbanData() {
   };
 
   const deleteBoard = (boardId: string) => {
-    // Apenas o Hub de Tarefas e o board de Projetos não podem ser excluídos
-    if (boardId === 'all-tasks' || boardId === 'projects-board') {
-      console.log('Não é possível excluir este Kanban');
+    // Definir boards protegidos
+    const protectedBoards = ['all-tasks', 'projects-board'];
+    
+    // Não permitir excluir boards protegidos
+    if (protectedBoards.includes(boardId)) {
+      console.log('Não é possível excluir este Kanban - é um board essencial');
       return;
     }
     
-    // Verificar se há pelo menos 2 boards após a exclusão (Hub + Projetos)
-    if (boards.length <= 2) {
-      console.log('Deve existir pelo menos um board além do Hub e Projetos');
+    // Verificar se há pelo menos um board além dos protegidos
+    const deletableBoards = boards.filter(board => !protectedBoards.includes(board.id));
+    if (deletableBoards.length <= 1) {
+      console.log('Deve existir pelo menos um board além dos boards essenciais');
       return;
     }
     
+    // Remover board, colunas e tarefas relacionadas
     const updatedBoards = boards.filter(board => board.id !== boardId);
     const updatedColumns = columns.filter(col => col.board_id !== boardId);
     const updatedTasks = tasks.filter(task => task.board_id !== boardId);
@@ -417,14 +423,17 @@ export function useKanbanData() {
     setColumns(updatedColumns);
     setTasks(updatedTasks);
     
-    // Forçar salvamento imediato
+    // Forçar salvamento imediato no localStorage
     localStorage.setItem('kanban_boards', JSON.stringify(updatedBoards));
     localStorage.setItem('kanban_columns', JSON.stringify(updatedColumns));
     localStorage.setItem('kanban_tasks', JSON.stringify(updatedTasks.filter(t => !t.isProjectTask)));
     
+    // Se o board atual foi excluído, mudar para o Hub
     if (boardId === currentBoardId) {
       setCurrentBoardId('all-tasks');
     }
+    
+    console.log(`Board ${boardId} excluído com sucesso`);
   };
 
   const addColumn = (title: string, color: string) => {
