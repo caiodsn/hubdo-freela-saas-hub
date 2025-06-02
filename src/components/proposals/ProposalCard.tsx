@@ -1,4 +1,3 @@
-
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -136,11 +135,11 @@ export function ProposalCard({ proposal }: ProposalCardProps) {
   };
 
   const handleEdit = () => {
-    navigate(`/proposals/edit/${proposal.id}`);
+    navigate(`/proposals/${proposal.id}/edit`);
   };
   
   const handleView = () => {
-    navigate(`/proposals/view/${proposal.id}`);
+    navigate(`/proposals/${proposal.id}`);
   };
   
   const copyPublicLink = () => {
@@ -195,7 +194,7 @@ export function ProposalCard({ proposal }: ProposalCardProps) {
               <span className="text-sm text-muted-foreground">Validade:</span>
               <div className="flex items-center text-sm">
                 <Calendar className="h-4 w-4 mr-1" />
-                {new Date(proposal.valid_until).toLocaleDateString("pt-BR")}
+                {new Date(proposal.valid_until || "").toLocaleDateString("pt-BR")}
               </div>
             </div>
 
