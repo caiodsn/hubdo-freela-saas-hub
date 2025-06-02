@@ -4,18 +4,28 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Check, Calendar, CreditCard, Sparkles, Shield, Award } from "lucide-react";
+import { ArrowLeft, Check, Sparkles, Shield, Award } from "lucide-react";
 import { Proposal } from "@/types";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/use-toast";
 import { formatCurrency } from "@/lib/utils";
 import { useState } from "react";
+import { useAppSettings } from "@/contexts/AppSettingsContext";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
 export default function ViewProposalPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [accepting, setAccepting] = useState(false);
+  const { settings } = useAppSettings();
 
   const { data: proposal, isLoading } = useQuery({
     queryKey: ["proposal", id],
@@ -146,25 +156,58 @@ export default function ViewProposalPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-white">
-      {/* Header */}
-      <header className="bg-white/80 backdrop-blur-md border-b border-gray-200/50 sticky top-0 z-50">
-        <div className="max-w-4xl mx-auto px-6 py-4">
-          <Button 
-            variant="ghost" 
-            size="sm" 
-            onClick={() => navigate("/proposals")}
-            className="text-gray-600 hover:text-gray-900"
-          >
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Voltar
-          </Button>
+      {/* Header with Logo and Navigation */}
+      <header className="bg-white/95 backdrop-blur-md border-b border-gray-200/50 sticky top-0 z-50">
+        <div className="max-w-6xl mx-auto px-6 py-4">
+          <div className="flex items-center justify-between">
+            {/* Logo */}
+            <div className="flex items-center space-x-4">
+              {settings.logo_url ? (
+                <img 
+                  src={settings.logo_url} 
+                  alt="Logo" 
+                  className="h-10 w-auto object-contain"
+                />
+              ) : (
+                <div className="h-10 w-32 bg-gradient-to-r from-blue-600 to-purple-600 rounded-lg flex items-center justify-center">
+                  <span className="text-white font-bold text-sm">{settings.login_title}</span>
+                </div>
+              )}
+            </div>
+
+            {/* Anchor Navigation Menu */}
+            <nav className="hidden md:flex items-center space-x-8">
+              <a href="#proposta" className="text-gray-600 hover:text-blue-600 transition-colors font-medium">
+                Proposta
+              </a>
+              <a href="#servicos" className="text-gray-600 hover:text-blue-600 transition-colors font-medium">
+                Serviços
+              </a>
+              <a href="#investimento" className="text-gray-600 hover:text-blue-600 transition-colors font-medium">
+                Investimento
+              </a>
+              <a href="#termos" className="text-gray-600 hover:text-blue-600 transition-colors font-medium">
+                Termos
+              </a>
+            </nav>
+
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              onClick={() => navigate("/proposals")}
+              className="text-gray-600 hover:text-gray-900"
+            >
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Voltar
+            </Button>
+          </div>
         </div>
       </header>
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden">
+      <section id="proposta" className="relative overflow-hidden py-20">
         <div className="absolute inset-0 bg-gradient-to-r from-blue-600/5 to-purple-600/5"></div>
-        <div className="relative max-w-4xl mx-auto px-6 py-16 text-center">
+        <div className="relative max-w-4xl mx-auto px-6 text-center">
           <div className="inline-flex items-center bg-blue-50 text-blue-700 rounded-full px-4 py-2 mb-8">
             <Sparkles className="h-4 w-4 mr-2" />
             <span className="text-sm font-medium">Proposta Exclusiva</span>
@@ -181,33 +224,12 @@ export default function ViewProposalPage() {
           <h2 className="text-2xl md:text-3xl font-semibold text-gray-800 mb-12">
             {proposal.title}
           </h2>
-
-          {/* Urgency Indicators */}
-          <div className="flex flex-wrap justify-center gap-6 mb-12">
-            <div className="flex items-center bg-white rounded-2xl px-6 py-4 shadow-sm border border-gray-100">
-              <Calendar className="h-5 w-5 mr-3 text-orange-500" />
-              <div className="text-left">
-                <p className="text-sm text-gray-500">Válido até</p>
-                <p className="font-semibold text-gray-900">
-                  {new Date(proposal.valid_until || "").toLocaleDateString("pt-BR")}
-                </p>
-              </div>
-            </div>
-            
-            <div className="flex items-center bg-white rounded-2xl px-6 py-4 shadow-sm border border-gray-100">
-              <CreditCard className="h-5 w-5 mr-3 text-green-500" />
-              <div className="text-left">
-                <p className="text-sm text-gray-500">Pagamento</p>
-                <p className="font-semibold text-gray-900">{proposal.payment_terms}</p>
-              </div>
-            </div>
-          </div>
         </div>
       </section>
 
-      {/* Services Section */}
-      <section className="py-16 bg-white">
-        <div className="max-w-4xl mx-auto px-6">
+      {/* Services Section with Table */}
+      <section id="servicos" className="py-16 bg-white">
+        <div className="max-w-6xl mx-auto px-6">
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
               O que está incluído
@@ -217,94 +239,137 @@ export default function ViewProposalPage() {
             </p>
           </div>
           
-          <div className="space-y-6">
-            {proposal.items && proposal.items.length > 0 ? (
-              proposal.items.map((item, index) => (
-                <Card key={item.id} className="overflow-hidden border-0 shadow-lg hover:shadow-xl transition-all duration-300 bg-gradient-to-r from-white to-gray-50/50">
-                  <CardContent className="p-8">
-                    <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 items-center">
-                      <div className="lg:col-span-3">
-                        <div className="flex items-start gap-4">
-                          <div className="flex-shrink-0 w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center">
-                            <Award className="h-6 w-6 text-white" />
-                          </div>
-                          <div className="flex-1">
-                            <h3 className="text-xl md:text-2xl font-bold text-gray-900 mb-2">{item.name}</h3>
+          {proposal.items && proposal.items.length > 0 ? (
+            <Card className="overflow-hidden border-0 shadow-xl">
+              <CardContent className="p-0">
+                <Table>
+                  <TableHeader>
+                    <TableRow className="bg-gradient-to-r from-gray-50 to-blue-50/30">
+                      <TableHead className="font-bold text-gray-900 text-lg">Serviço</TableHead>
+                      <TableHead className="font-bold text-gray-900 text-lg text-center">Quantidade</TableHead>
+                      <TableHead className="font-bold text-gray-900 text-lg text-center">Valor Original</TableHead>
+                      <TableHead className="font-bold text-gray-900 text-lg text-center">Valor Final</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {proposal.items.map((item, index) => (
+                      <TableRow key={item.id} className="border-b border-gray-100 hover:bg-gray-50/50 transition-colors">
+                        <TableCell className="py-6">
+                          <div className="space-y-2">
+                            <h3 className="text-lg font-semibold text-gray-900">{item.name}</h3>
                             {item.description && (
-                              <p className="text-gray-600 text-lg leading-relaxed mb-4">{item.description}</p>
+                              <p className="text-gray-600 text-sm leading-relaxed">{item.description}</p>
                             )}
-                            <div className="flex items-center text-sm text-gray-500">
-                              <Check className="h-4 w-4 mr-2 text-green-500" />
-                              <span>{item.quantity} {item.quantity > 1 ? "unidades" : "unidade"} incluída(s)</span>
-                            </div>
                           </div>
-                        </div>
-                      </div>
-                      
-                      <div className="lg:col-span-1 text-center lg:text-right">
-                        <div className="space-y-2">
+                        </TableCell>
+                        <TableCell className="text-center py-6">
+                          <span className="text-lg font-medium text-gray-700">{item.quantity}</span>
+                        </TableCell>
+                        <TableCell className="text-center py-6">
                           <p className="text-lg text-gray-500 line-through">
                             {formatCurrency(getAnchoredPrice(item.total))}
                           </p>
-                          <p className="text-2xl md:text-3xl font-bold text-blue-600">
+                        </TableCell>
+                        <TableCell className="text-center py-6">
+                          <p className="text-2xl font-bold text-green-600">
                             {formatCurrency(item.total)}
                           </p>
-                          <p className="text-sm text-gray-500">valor final</p>
-                        </div>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))
-            ) : (
-              <div className="text-center py-12 text-gray-500">
-                <Award className="h-16 w-16 mx-auto mb-4 opacity-50" />
-                <p className="text-xl">Nenhum serviço especificado nesta proposta.</p>
-              </div>
-            )}
-          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="text-center py-12 text-gray-500">
+              <Award className="h-16 w-16 mx-auto mb-4 opacity-50" />
+              <p className="text-xl">Nenhum serviço especificado nesta proposta.</p>
+            </div>
+          )}
         </div>
       </section>
 
-      {/* Pricing Section */}
-      <section className="py-20 bg-gradient-to-br from-gray-50 to-blue-50/30">
-        <div className="max-w-4xl mx-auto px-6 text-center">
-          <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-12">
-            Investimento
-          </h2>
+      {/* Investment Summary Section */}
+      <section id="investimento" className="py-20 bg-gradient-to-br from-gray-50 to-blue-50/30">
+        <div className="max-w-4xl mx-auto px-6">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+              Resumo do Investimento
+            </h2>
+            <p className="text-lg text-gray-600">
+              Condições especiais para você
+            </p>
+          </div>
           
-          <div className="bg-white rounded-3xl p-8 md:p-12 shadow-2xl border border-gray-100 max-w-2xl mx-auto">
-            <div className="mb-8">
-              <p className="text-lg text-gray-500 mb-2">
-                De <span className="line-through">{formatCurrency(getAnchoredPrice(proposal.total_value))}</span>
-              </p>
-              <div className="space-y-4">
-                <div className="p-6 bg-blue-50 rounded-2xl">
-                  <p className="text-lg text-blue-800 mb-2">Parcelado em</p>
-                  <p className="text-3xl md:text-4xl font-bold text-blue-600">
-                    12x de {formatCurrency(calculateInstallmentValue())}
-                  </p>
-                  <p className="text-blue-600 mt-1">sem juros</p>
-                </div>
-                
-                <div className="text-gray-500 font-medium">ou</div>
-                
-                <div className="p-6 bg-green-50 rounded-2xl">
-                  <p className="text-lg text-green-800 mb-2">À vista</p>
-                  <p className="text-3xl md:text-4xl font-bold text-green-600">
-                    {formatCurrency(proposal.total_value)}
-                  </p>
-                  <p className="text-green-600 mt-1">valor total</p>
+          <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+            {/* Installment Option */}
+            <Card className="relative overflow-hidden bg-gradient-to-br from-blue-500 to-blue-600 text-white border-0 shadow-2xl transform hover:scale-105 transition-all duration-300">
+              <div className="absolute top-4 right-4">
+                <div className="bg-white/20 backdrop-blur-md rounded-full px-3 py-1">
+                  <span className="text-xs font-medium">RECOMENDADO</span>
                 </div>
               </div>
-            </div>
+              <CardContent className="p-8">
+                <div className="text-center space-y-6">
+                  <div>
+                    <p className="text-blue-100 text-lg mb-2">De</p>
+                    <p className="text-2xl line-through text-blue-200 mb-4">
+                      {formatCurrency(getAnchoredPrice(proposal.total_value))}
+                    </p>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <p className="text-white/90 text-xl">Por apenas</p>
+                    <p className="text-4xl md:text-5xl font-bold">
+                      12x de {formatCurrency(calculateInstallmentValue())}
+                    </p>
+                    <p className="text-blue-100 text-lg">sem juros</p>
+                  </div>
+                  
+                  <div className="pt-4">
+                    <p className="text-sm text-blue-100">
+                      Total: {formatCurrency(proposal.total_value)}
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Cash Option */}
+            <Card className="relative overflow-hidden bg-gradient-to-br from-green-500 to-green-600 text-white border-0 shadow-2xl transform hover:scale-105 transition-all duration-300">
+              <CardContent className="p-8">
+                <div className="text-center space-y-6">
+                  <div>
+                    <p className="text-green-100 text-lg mb-2">De</p>
+                    <p className="text-2xl line-through text-green-200 mb-4">
+                      {formatCurrency(getAnchoredPrice(proposal.total_value))}
+                    </p>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <p className="text-white/90 text-xl">À vista por</p>
+                    <p className="text-4xl md:text-5xl font-bold">
+                      {formatCurrency(proposal.total_value)}
+                    </p>
+                    <p className="text-green-100 text-lg">pagamento único</p>
+                  </div>
+                  
+                  <div className="pt-4">
+                    <p className="text-sm text-green-100">
+                      {proposal.payment_terms}
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           </div>
         </div>
       </section>
 
       {/* Terms Section */}
       {proposal.notes && (
-        <section className="py-16 bg-white">
+        <section id="termos" className="py-16 bg-white">
           <div className="max-w-4xl mx-auto px-6">
             <div className="text-center mb-12">
               <h2 className="text-3xl font-bold text-gray-900 mb-4">Termos e Condições</h2>
@@ -378,7 +443,7 @@ export default function ViewProposalPage() {
         </div>
       </section>
 
-      {/* Footer */}
+      {/* Footer with Validity */}
       <footer className="bg-gray-900 text-white py-12">
         <div className="max-w-4xl mx-auto px-6 text-center">
           <p className="text-gray-400 text-lg">
