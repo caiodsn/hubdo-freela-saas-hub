@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -24,7 +25,7 @@ import PlansPage from '@/pages/admin/PlansPage';
 import ContractTemplatesPage from '@/pages/admin/ContractTemplatesPage';
 import CoursesPage from '@/pages/admin/CoursesPage';
 import CourseDetailPage from '@/pages/admin/CourseDetailPage';
-import PublicProposalPage from '@/pages/proposals/PublicProposalPage';
+import PublicProposalPage from '@/pages/PublicProposalPage';
 import Welcome from '@/pages/auth/Welcome';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import NotFound from '@/pages/NotFound';
