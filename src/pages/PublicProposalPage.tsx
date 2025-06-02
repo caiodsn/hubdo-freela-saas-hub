@@ -202,13 +202,9 @@ export default function PublicProposalPage() {
             Olá {getClientName()}!
           </h1>
           
-          <p className="text-xl md:text-2xl text-gray-600 mb-4 max-w-2xl mx-auto">
+          <p className="text-xl md:text-2xl text-gray-600 mb-12 max-w-2xl mx-auto">
             Aqui está a sua proposta personalizada
           </p>
-          
-          <h2 className="text-2xl md:text-3xl font-semibold text-gray-800 mb-12">
-            {proposal.title}
-          </h2>
         </div>
       </section>
 
@@ -275,80 +271,68 @@ export default function PublicProposalPage() {
         </div>
       </section>
 
-      {/* Investment Summary Section */}
+      {/* Investment Summary Section - Vertical Layout */}
       <section id="investimento" className="py-20 bg-gradient-to-br from-gray-50 to-blue-50/30">
         <div className="max-w-4xl mx-auto px-6">
           <div className="text-center mb-12">
             <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
               Resumo do Investimento
             </h2>
-            <p className="text-lg text-gray-600">
-              Condições especiais para você
-            </p>
           </div>
           
-          <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-            {/* Installment Option */}
-            <Card className="relative overflow-hidden bg-gradient-to-br from-blue-500 to-blue-600 text-white border-0 shadow-2xl transform hover:scale-105 transition-all duration-300">
-              <div className="absolute top-4 right-4">
-                <div className="bg-white/20 backdrop-blur-md rounded-full px-3 py-1">
-                  <span className="text-xs font-medium">RECOMENDADO</span>
-                </div>
-              </div>
-              <CardContent className="p-8">
-                <div className="text-center space-y-6">
+          <div className="max-w-2xl mx-auto">
+            <Card className="relative overflow-hidden bg-gradient-to-br from-blue-600 to-purple-700 text-white border-0 shadow-2xl">
+              <CardContent className="p-12 text-center">
+                <div className="space-y-8">
+                  {/* Anchored Price */}
                   <div>
-                    <p className="text-blue-100 text-lg mb-2">De</p>
-                    <p className="text-2xl line-through text-blue-200 mb-4">
+                    <p className="text-blue-200 text-lg mb-2">De</p>
+                    <p className="text-3xl line-through text-blue-200 mb-6">
                       {formatCurrency(getAnchoredPrice(proposal.total_value))}
                     </p>
                   </div>
                   
-                  <div className="space-y-2">
+                  {/* Main Offer */}
+                  <div className="space-y-4">
                     <p className="text-white/90 text-xl">Por apenas</p>
-                    <p className="text-4xl md:text-5xl font-bold">
-                      12x de {formatCurrency(calculateInstallmentValue())}
-                    </p>
-                    <p className="text-blue-100 text-lg">sem juros</p>
-                  </div>
-                  
-                  <div className="pt-4">
-                    <p className="text-sm text-blue-100">
-                      Total: {formatCurrency(proposal.total_value)}
-                    </p>
+                    <div className="space-y-3">
+                      <p className="text-5xl md:text-6xl font-bold">
+                        12x de {formatCurrency(calculateInstallmentValue())}
+                      </p>
+                      <p className="text-blue-200 text-lg">sem juros</p>
+                    </div>
+                    
+                    <div className="text-white/80 text-lg my-6">ou</div>
+                    
+                    <div className="space-y-2">
+                      <p className="text-4xl md:text-5xl font-bold text-green-300">
+                        {formatCurrency(proposal.total_value)}
+                      </p>
+                      <p className="text-green-200 text-lg">à vista</p>
+                    </div>
                   </div>
                 </div>
               </CardContent>
             </Card>
+          </div>
 
-            {/* Cash Option */}
-            <Card className="relative overflow-hidden bg-gradient-to-br from-green-500 to-green-600 text-white border-0 shadow-2xl transform hover:scale-105 transition-all duration-300">
-              <CardContent className="p-8">
-                <div className="text-center space-y-6">
-                  <div>
-                    <p className="text-green-100 text-lg mb-2">De</p>
-                    <p className="text-2xl line-through text-green-200 mb-4">
-                      {formatCurrency(getAnchoredPrice(proposal.total_value))}
-                    </p>
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <p className="text-white/90 text-xl">À vista por</p>
-                    <p className="text-4xl md:text-5xl font-bold">
-                      {formatCurrency(proposal.total_value)}
-                    </p>
-                    <p className="text-green-100 text-lg">pagamento único</p>
-                  </div>
-                  
-                  <div className="pt-4">
-                    <p className="text-sm text-green-100">
+          {/* Additional Information Section */}
+          {proposal.payment_terms && (
+            <div className="mt-12 max-w-3xl mx-auto">
+              <Card className="border-0 shadow-lg bg-white">
+                <CardContent className="p-8">
+                  <h3 className="text-xl font-bold text-gray-900 mb-6 text-center">
+                    Informações Importantes
+                  </h3>
+                  <div className="prose prose-lg max-w-none text-gray-700">
+                    <p className="whitespace-pre-line leading-relaxed text-center">
                       {proposal.payment_terms}
                     </p>
                   </div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
+                </CardContent>
+              </Card>
+            </div>
+          )}
         </div>
       </section>
 
