@@ -69,8 +69,13 @@ export function ProposalStepForm({ onSuccess, initialData, isEditing = false }: 
   });
 
   const onSubmit = async (values: ProposalFormValues) => {
-    // Só executa se estivermos no passo final
+    console.log("Form submitted with values:", values);
+    console.log("Active step:", activeStep);
+    console.log("Is editing:", isEditing);
+
+    // Para edição, só executa se estivermos no passo final
     if (activeStep !== "step4") {
+      console.log("Not on step 4, navigating to next step");
       handleNext();
       return;
     }
@@ -79,8 +84,11 @@ export function ProposalStepForm({ onSuccess, initialData, isEditing = false }: 
     try {
       // Calcular o valor total da proposta
       const total_value = values.items.reduce((sum, item) => sum + item.total, 0);
+      console.log("Total value calculated:", total_value);
       
       if (isEditing && initialData) {
+        console.log("Updating proposal with ID:", initialData.id);
+        
         // Atualizar proposta existente
         const { error: proposalError } = await supabase
           .from("proposals")
@@ -93,15 +101,21 @@ export function ProposalStepForm({ onSuccess, initialData, isEditing = false }: 
             interest_rate: values.interest_rate,
             fifty_fifty: values.fifty_fifty,
             notes: values.notes,
-            is_public: true, // Sempre público
-            requires_password: false, // Sem senha
-            access_password: null, // Sem senha
+            is_public: true,
+            requires_password: false,
+            access_password: null,
             enable_accept_button: values.enable_accept_button,
             total_value: total_value,
+            updated_at: new Date().toISOString(),
           })
           .eq("id", initialData.id);
 
-        if (proposalError) throw proposalError;
+        if (proposalError) {
+          console.error("Error updating proposal:", proposalError);
+          throw proposalError;
+        }
+
+        console.log("Proposal updated successfully");
 
         // Excluir itens antigos
         const { error: deleteItemsError } = await supabase
@@ -109,25 +123,37 @@ export function ProposalStepForm({ onSuccess, initialData, isEditing = false }: 
           .delete()
           .eq("proposal_id", initialData.id);
 
-        if (deleteItemsError) throw deleteItemsError;
+        if (deleteItemsError) {
+          console.error("Error deleting old items:", deleteItemsError);
+          throw deleteItemsError;
+        }
+
+        console.log("Old items deleted successfully");
 
         // Inserir novos itens
-        const items = values.items.map(item => ({
-          proposal_id: initialData.id,
-          name: item.name,
-          description: item.description || null,
-          quantity: item.quantity,
-          price: item.price,
-          total: item.total,
-          service_id: item.service_id || null,
-        }));
+        if (values.items.length > 0) {
+          const items = values.items.map(item => ({
+            proposal_id: initialData.id,
+            name: item.name,
+            description: item.description || null,
+            quantity: item.quantity,
+            price: item.price,
+            total: item.total,
+            service_id: item.service_id || null,
+          }));
 
-        if (items.length > 0) {
+          console.log("Inserting new items:", items);
+
           const { error: insertItemsError } = await supabase
             .from("proposal_items")
             .insert(items);
 
-          if (insertItemsError) throw insertItemsError;
+          if (insertItemsError) {
+            console.error("Error inserting new items:", insertItemsError);
+            throw insertItemsError;
+          }
+
+          console.log("New items inserted successfully");
         }
 
         toast({
@@ -135,6 +161,8 @@ export function ProposalStepForm({ onSuccess, initialData, isEditing = false }: 
           description: "A proposta foi atualizada com sucesso.",
         });
       } else {
+        console.log("Creating new proposal");
+        
         // Criar nova proposta
         const { data: proposalData, error: proposalError } = await supabase
           .from("proposals")
@@ -147,9 +175,9 @@ export function ProposalStepForm({ onSuccess, initialData, isEditing = false }: 
             interest_rate: values.interest_rate,
             fifty_fifty: values.fifty_fifty,
             notes: values.notes,
-            is_public: true, // Sempre público
-            requires_password: false, // Sem senha
-            access_password: null, // Sem senha
+            is_public: true,
+            requires_password: false,
+            access_password: null,
             enable_accept_button: values.enable_accept_button,
             status: "draft",
             total_value: total_value,
@@ -158,7 +186,12 @@ export function ProposalStepForm({ onSuccess, initialData, isEditing = false }: 
           .select()
           .single();
 
-        if (proposalError) throw proposalError;
+        if (proposalError) {
+          console.error("Error creating proposal:", proposalError);
+          throw proposalError;
+        }
+
+        console.log("Proposal created successfully:", proposalData);
 
         // Inserir itens
         if (values.items.length > 0 && proposalData) {
@@ -176,7 +209,12 @@ export function ProposalStepForm({ onSuccess, initialData, isEditing = false }: 
             .from("proposal_items")
             .insert(items);
 
-          if (insertItemsError) throw insertItemsError;
+          if (insertItemsError) {
+            console.error("Error inserting items:", insertItemsError);
+            throw insertItemsError;
+          }
+
+          console.log("Items inserted successfully");
         }
 
         toast({
@@ -185,6 +223,7 @@ export function ProposalStepForm({ onSuccess, initialData, isEditing = false }: 
         });
       }
 
+      console.log("Operation completed successfully, calling onSuccess");
       onSuccess();
     } catch (error) {
       console.error("Erro ao salvar proposta:", error);
@@ -239,20 +278,27 @@ export function ProposalStepForm({ onSuccess, initialData, isEditing = false }: 
     }
   };
 
+  const handleTabClick = (step: string) => {
+    // Permitir navegação livre entre abas durante edição
+    if (isEditing) {
+      setActiveStep(step);
+    }
+  };
+
   return (
     <form onSubmit={form.handleSubmit(onSubmit)}>
       <Tabs value={activeStep} className="w-full">
         <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="step1" onClick={() => setActiveStep("step1")}>
+          <TabsTrigger value="step1" onClick={() => handleTabClick("step1")}>
             1. Básico
           </TabsTrigger>
-          <TabsTrigger value="step2" onClick={() => setActiveStep("step2")}>
+          <TabsTrigger value="step2" onClick={() => handleTabClick("step2")}>
             2. Pagamento
           </TabsTrigger>
-          <TabsTrigger value="step3" onClick={() => setActiveStep("step3")}>
+          <TabsTrigger value="step3" onClick={() => handleTabClick("step3")}>
             3. Serviços
           </TabsTrigger>
-          <TabsTrigger value="step4" onClick={() => setActiveStep("step4")}>
+          <TabsTrigger value="step4" onClick={() => handleTabClick("step4")}>
             4. Finalizar
           </TabsTrigger>
         </TabsList>
