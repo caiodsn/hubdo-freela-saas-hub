@@ -9,13 +9,13 @@ import {
 } from "@/components/ui/dialog";
 import { Plus } from "lucide-react";
 import { useState } from "react";
-import { ProposalStepForm } from "./ProposalStepForm";
+import { CreateProposalForm } from "./CreateProposalForm";
 
-interface AddProposalDialogProps {
+interface CreateProposalDialogProps {
   children?: React.ReactNode;
 }
 
-export function AddProposalDialog({ children }: AddProposalDialogProps) {
+export function CreateProposalDialog({ children }: CreateProposalDialogProps) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -28,11 +28,11 @@ export function AddProposalDialog({ children }: AddProposalDialogProps) {
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[800px] max-h-[90vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-[900px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Nova Proposta</DialogTitle>
         </DialogHeader>
-        <ProposalStepForm onSuccess={() => setOpen(false)} />
+        <CreateProposalForm onSuccess={() => setOpen(false)} />
       </DialogContent>
     </Dialog>
   );

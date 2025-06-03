@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import { Proposal } from "@/types";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ProposalStepForm } from "@/components/proposals/ProposalStepForm";
+import { EditProposalForm } from "@/components/proposals/EditProposalForm";
 
 export default function EditProposalPage() {
   const { id } = useParams();
@@ -87,10 +87,9 @@ export default function EditProposalPage() {
           <CardTitle>Editar: {proposal.title}</CardTitle>
         </CardHeader>
         <CardContent>
-          <ProposalStepForm 
-            initialData={proposal} 
+          <EditProposalForm 
+            proposal={proposal} 
             onSuccess={() => navigate('/proposals')} 
-            isEditing={true}
           />
         </CardContent>
       </Card>

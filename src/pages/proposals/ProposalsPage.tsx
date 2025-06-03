@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Proposal } from "@/types";
 import { Skeleton } from "@/components/ui/skeleton";
-import { AddProposalDialog } from "@/components/proposals/AddProposalDialog";
+import { CreateProposalDialog } from "@/components/proposals/CreateProposalDialog";
 import { ProposalGrid } from "@/components/proposals/ProposalGrid";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
@@ -31,7 +31,7 @@ export default function ProposalsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-bold tracking-tight">Propostas</h1>
-        <AddProposalDialog />
+        <CreateProposalDialog />
       </div>
 
       <Card>
@@ -49,12 +49,12 @@ export default function ProposalsPage() {
             <div className="text-center py-12">
               <h3 className="text-lg font-semibold mb-2">Nenhuma proposta encontrada</h3>
               <p className="text-muted-foreground mb-4">Comece criando sua primeira proposta comercial.</p>
-              <AddProposalDialog>
+              <CreateProposalDialog>
                 <Button>
                   <Plus className="h-4 w-4 mr-2" />
                   Nova Proposta
                 </Button>
-              </AddProposalDialog>
+              </CreateProposalDialog>
             </div>
           ) : (
             <ProposalGrid proposals={proposals || []} />
