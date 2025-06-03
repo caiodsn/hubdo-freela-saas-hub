@@ -25,9 +25,6 @@ const proposalSchema = z.object({
   interest_rate: z.number().min(0).optional(),
   fifty_fifty: z.boolean().default(false),
   notes: z.string().optional(),
-  is_public: z.boolean().default(true),
-  requires_password: z.boolean().default(false),
-  access_password: z.string().optional(),
   enable_accept_button: z.boolean().default(true),
   items: z.array(z.object({
     id: z.string().optional(),
@@ -62,9 +59,6 @@ export function ProposalStepForm({ onSuccess, initialData, isEditing = false }: 
     interest_rate: initialData?.interest_rate || undefined,
     fifty_fifty: initialData?.fifty_fifty || false,
     notes: initialData?.notes || "",
-    is_public: initialData?.is_public !== undefined ? initialData.is_public : true,
-    requires_password: initialData?.requires_password || false,
-    access_password: initialData?.access_password || "",
     enable_accept_button: initialData?.enable_accept_button !== undefined ? initialData.enable_accept_button : true,
     items: initialData?.items || [],
   };
@@ -75,6 +69,12 @@ export function ProposalStepForm({ onSuccess, initialData, isEditing = false }: 
   });
 
   const onSubmit = async (values: ProposalFormValues) => {
+    // Só executa se estivermos no passo final
+    if (activeStep !== "step4") {
+      handleNext();
+      return;
+    }
+
     setIsLoading(true);
     try {
       // Calcular o valor total da proposta
@@ -93,9 +93,9 @@ export function ProposalStepForm({ onSuccess, initialData, isEditing = false }: 
             interest_rate: values.interest_rate,
             fifty_fifty: values.fifty_fifty,
             notes: values.notes,
-            is_public: values.is_public,
-            requires_password: values.requires_password,
-            access_password: values.access_password,
+            is_public: true, // Sempre público
+            requires_password: false, // Sem senha
+            access_password: null, // Sem senha
             enable_accept_button: values.enable_accept_button,
             total_value: total_value,
           })
@@ -147,9 +147,9 @@ export function ProposalStepForm({ onSuccess, initialData, isEditing = false }: 
             interest_rate: values.interest_rate,
             fifty_fifty: values.fifty_fifty,
             notes: values.notes,
-            is_public: values.is_public,
-            requires_password: values.requires_password,
-            access_password: values.access_password,
+            is_public: true, // Sempre público
+            requires_password: false, // Sem senha
+            access_password: null, // Sem senha
             enable_accept_button: values.enable_accept_button,
             status: "draft",
             total_value: total_value,
@@ -198,22 +198,20 @@ export function ProposalStepForm({ onSuccess, initialData, isEditing = false }: 
     }
   };
 
-  const nextStep = () => {
+  const handleNext = async () => {
     switch (activeStep) {
       case "step1":
         // Validar campos do passo 1 antes de avançar
-        if (form.getValues("title") && form.getValues("client_id")) {
+        const step1Valid = await form.trigger(["title", "client_id"]);
+        if (step1Valid) {
           setActiveStep("step2");
-        } else {
-          form.trigger(["title", "client_id"]);
         }
         break;
       case "step2":
         // Validar campos do passo 2 antes de avançar
-        if (form.getValues("valid_until") && form.getValues("payment_terms")) {
+        const step2Valid = await form.trigger(["valid_until", "payment_terms"]);
+        if (step2Valid) {
           setActiveStep("step3");
-        } else {
-          form.trigger(["valid_until", "payment_terms"]);
         }
         break;
       case "step3":
@@ -287,7 +285,7 @@ export function ProposalStepForm({ onSuccess, initialData, isEditing = false }: 
         )}
         
         {activeStep !== "step4" ? (
-          <Button type="button" onClick={nextStep}>
+          <Button type="button" onClick={handleNext}>
             Próximo
           </Button>
         ) : (
