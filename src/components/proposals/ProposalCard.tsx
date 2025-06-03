@@ -2,7 +2,7 @@
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Edit, Eye, ExternalLink, Trash2 } from "lucide-react";
+import { Edit, ExternalLink, Trash2 } from "lucide-react";
 import { Proposal } from "@/types";
 import { formatCurrency } from "@/lib/utils";
 import {
@@ -111,74 +111,87 @@ export function ProposalCard({ proposal }: ProposalCardProps) {
   };
 
   return (
-    <Card className="hover:shadow-md transition-shadow">
-      <CardHeader>
-        <div className="flex items-start justify-between">
-          <div className="space-y-1">
-            <CardTitle className="text-lg">{proposal.title}</CardTitle>
-            <p className="text-sm text-muted-foreground">{getClientName()}</p>
+    <Card className="hover:shadow-lg transition-all duration-200 border border-gray-200 h-full flex flex-col">
+      <CardHeader className="pb-3">
+        <div className="flex items-start justify-between gap-2">
+          <div className="space-y-1 flex-1 min-w-0">
+            <CardTitle className="text-lg font-semibold text-gray-900 line-clamp-2">
+              {proposal.title}
+            </CardTitle>
+            <p className="text-sm text-gray-600 truncate">
+              {getClientName()}
+            </p>
           </div>
-          <Badge className={getStatusColor(proposal.status)}>
+          <Badge className={`${getStatusColor(proposal.status)} whitespace-nowrap`}>
             {getStatusText(proposal.status)}
           </Badge>
         </div>
       </CardHeader>
       
-      <CardContent className="space-y-2">
-        <div className="flex justify-between text-sm">
-          <span className="text-muted-foreground">Valor:</span>
-          <span className="font-medium">{formatCurrency(proposal.total_value)}</span>
-        </div>
-        <div className="flex justify-between text-sm">
-          <span className="text-muted-foreground">Válida até:</span>
-          <span>{new Date(proposal.valid_until).toLocaleDateString("pt-BR")}</span>
-        </div>
-        <div className="flex justify-between text-sm">
-          <span className="text-muted-foreground">Itens:</span>
-          <span>{proposal.items?.length || 0}</span>
+      <CardContent className="py-0 flex-1">
+        <div className="space-y-2">
+          <div className="flex justify-between items-center">
+            <span className="text-sm text-gray-500">Valor:</span>
+            <span className="font-semibold text-gray-900">
+              {formatCurrency(proposal.total_value)}
+            </span>
+          </div>
+          <div className="flex justify-between items-center">
+            <span className="text-sm text-gray-500">Válida até:</span>
+            <span className="text-sm text-gray-700">
+              {new Date(proposal.valid_until).toLocaleDateString("pt-BR")}
+            </span>
+          </div>
+          <div className="flex justify-between items-center">
+            <span className="text-sm text-gray-500">Itens:</span>
+            <span className="text-sm text-gray-700">
+              {proposal.items?.length || 0}
+            </span>
+          </div>
         </div>
       </CardContent>
 
-      <CardFooter className="flex gap-2">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={handleViewProposal}
-          className="flex-1"
-        >
-          <Eye className="h-4 w-4 mr-1" />
-          Ver
-        </Button>
-        
-        <EditProposalDialog proposal={proposal}>
-          <Button variant="outline" size="sm">
-            <Edit className="h-4 w-4 mr-1" />
-            Editar
+      <CardFooter className="pt-4 mt-auto">
+        <div className="flex gap-2 w-full">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleViewProposal}
+            className="flex-1 text-xs"
+          >
+            <ExternalLink className="h-3 w-3 mr-1" />
+            Ver Landing
           </Button>
-        </EditProposalDialog>
-
-        <AlertDialog>
-          <AlertDialogTrigger asChild>
-            <Button variant="outline" size="sm">
-              <Trash2 className="h-4 w-4 mr-1" />
-              Excluir
+          
+          <EditProposalDialog proposal={proposal}>
+            <Button variant="outline" size="sm" className="flex-1 text-xs">
+              <Edit className="h-3 w-3 mr-1" />
+              Editar
             </Button>
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Confirmar exclusão</AlertDialogTitle>
-              <AlertDialogDescription>
-                Tem certeza que deseja excluir esta proposta? Esta ação não pode ser desfeita.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Cancelar</AlertDialogCancel>
-              <AlertDialogAction onClick={handleDelete}>
-                Excluir
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+          </EditProposalDialog>
+
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="outline" size="sm" className="text-xs text-red-600 hover:text-red-700">
+                <Trash2 className="h-3 w-3" />
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Confirmar exclusão</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Tem certeza que deseja excluir esta proposta? Esta ação não pode ser desfeita.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                <AlertDialogAction onClick={handleDelete}>
+                  Excluir
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </div>
       </CardFooter>
     </Card>
   );

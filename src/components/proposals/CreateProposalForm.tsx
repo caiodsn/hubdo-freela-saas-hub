@@ -70,18 +70,19 @@ export function CreateProposalForm({ onSuccess }: CreateProposalFormProps) {
   });
 
   const onSubmit = async (values: ProposalFormValues) => {
-    console.log("Creating proposal with values:", values);
+    console.log("Form submitted with values:", values);
+    console.log("Current active step:", activeStep);
     
-    // Só criar proposta se estivermos no passo 4
+    // NUNCA criar proposta se não estivermos no passo 4
     if (activeStep !== "step4") {
-      console.log("Not on step 4, not creating proposal");
+      console.log("Not on step 4, preventing proposal creation");
       return;
     }
 
     setIsLoading(true);
     try {
       const total_value = values.items.reduce((sum, item) => sum + item.total, 0);
-      console.log("Total value calculated:", total_value);
+      console.log("Creating proposal with total value:", total_value);
       
       // Criar nova proposta
       const { data: proposalData, error: proposalError } = await supabase
@@ -164,6 +165,8 @@ export function CreateProposalForm({ onSuccess }: CreateProposalFormProps) {
   };
 
   const handleNext = async () => {
+    console.log("Handle next called, current step:", activeStep);
+    
     switch (activeStep) {
       case "step1":
         const step1Valid = await form.trigger(["title", "client_id"]);
@@ -211,14 +214,19 @@ export function CreateProposalForm({ onSuccess }: CreateProposalFormProps) {
     }
   };
 
+  const handleTabClick = (step: string) => {
+    // Impedir navegação direta pelas abas para garantir que o usuário complete as etapas em ordem
+    console.log("Tab click prevented to ensure step completion");
+  };
+
   return (
     <form onSubmit={form.handleSubmit(onSubmit)}>
       <Tabs value={activeStep} className="w-full">
         <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="step1">1. Básico</TabsTrigger>
-          <TabsTrigger value="step2">2. Pagamento</TabsTrigger>
-          <TabsTrigger value="step3">3. Serviços</TabsTrigger>
-          <TabsTrigger value="step4">4. Finalizar</TabsTrigger>
+          <TabsTrigger value="step1" disabled={activeStep !== "step1"}>1. Básico</TabsTrigger>
+          <TabsTrigger value="step2" disabled={activeStep !== "step2"}>2. Pagamento</TabsTrigger>
+          <TabsTrigger value="step3" disabled={activeStep !== "step3"}>3. Serviços</TabsTrigger>
+          <TabsTrigger value="step4" disabled={activeStep !== "step4"}>4. Finalizar</TabsTrigger>
         </TabsList>
 
         <TabsContent value="step1" className="space-y-4 py-4">
