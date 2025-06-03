@@ -30,7 +30,6 @@ export default function ViewProposalPage() {
   const { data: proposal, isLoading } = useQuery({
     queryKey: ["proposal", id],
     queryFn: async () => {
-      console.log("Fetching proposal with ID:", id);
       const { data, error } = await supabase
         .from("proposals")
         .select(`
@@ -41,17 +40,8 @@ export default function ViewProposalPage() {
         .eq("id", id)
         .maybeSingle();
 
-      if (error) {
-        console.error("Error fetching proposal:", error);
-        throw error;
-      }
-      
-      if (!data) {
-        console.error("No proposal found with ID:", id);
-        throw new Error("Proposta não encontrada");
-      }
-      
-      console.log("Proposal data:", data);
+      if (error) throw error;
+      if (!data) throw new Error("Proposta não encontrada");
       
       // Transform the data to match our ProposalItem interface
       if (data.items && Array.isArray(data.items)) {
@@ -108,7 +98,6 @@ export default function ViewProposalPage() {
         description: "Agradecemos pela sua confiança. Entraremos em contato em breve.",
       });
       
-      // Reload the page to show updated status
       window.location.reload();
     } catch (error) {
       console.error("Error accepting proposal:", error);
@@ -154,6 +143,8 @@ export default function ViewProposalPage() {
     );
   }
 
+  const landingColor = proposal.custom_attributes?.landing_color || "#4767ED";
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-white">
       {/* Header with Logo and Navigation */}
@@ -169,13 +160,16 @@ export default function ViewProposalPage() {
                   className="h-10 w-auto object-contain"
                 />
               ) : (
-                <div className="h-10 w-32 bg-gradient-to-r from-blue-600 to-purple-600 rounded-lg flex items-center justify-center">
+                <div 
+                  className="h-10 w-32 rounded-lg flex items-center justify-center"
+                  style={{ background: landingColor }}
+                >
                   <span className="text-white font-bold text-sm">{settings.login_title}</span>
                 </div>
               )}
             </div>
 
-            {/* Anchor Navigation Menu */}
+            {/* Navigation Menu */}
             <nav className="hidden md:flex items-center space-x-8">
               <a href="#proposta" className="text-gray-600 hover:text-blue-600 transition-colors font-medium">
                 Proposta
@@ -186,9 +180,11 @@ export default function ViewProposalPage() {
               <a href="#investimento" className="text-gray-600 hover:text-blue-600 transition-colors font-medium">
                 Investimento
               </a>
-              <a href="#termos" className="text-gray-600 hover:text-blue-600 transition-colors font-medium">
-                Termos
-              </a>
+              {proposal.notes && (
+                <a href="#termos" className="text-gray-600 hover:text-blue-600 transition-colors font-medium">
+                  Termos
+                </a>
+              )}
             </nav>
 
             <Button 
@@ -206,9 +202,15 @@ export default function ViewProposalPage() {
 
       {/* Hero Section */}
       <section id="proposta" className="relative overflow-hidden py-20">
-        <div className="absolute inset-0 bg-gradient-to-r from-blue-600/5 to-purple-600/5"></div>
+        <div 
+          className="absolute inset-0 opacity-5" 
+          style={{ background: `linear-gradient(to right, ${landingColor}, ${landingColor}80)` }}
+        ></div>
         <div className="relative max-w-4xl mx-auto px-6 text-center">
-          <div className="inline-flex items-center bg-blue-50 text-blue-700 rounded-full px-4 py-2 mb-8">
+          <div className="inline-flex items-center rounded-full px-4 py-2 mb-8" style={{ 
+            backgroundColor: `${landingColor}20`, 
+            color: landingColor 
+          }}>
             <Sparkles className="h-4 w-4 mr-2" />
             <span className="text-sm font-medium">Proposta Exclusiva</span>
           </div>
@@ -244,7 +246,7 @@ export default function ViewProposalPage() {
               <CardContent className="p-0">
                 <Table>
                   <TableHeader>
-                    <TableRow className="bg-gradient-to-r from-gray-50 to-blue-50/30">
+                    <TableRow style={{ background: `linear-gradient(to right, ${landingColor}20, ${landingColor}10)` }}>
                       <TableHead className="font-bold text-gray-900 text-lg">Serviço</TableHead>
                       <TableHead className="font-bold text-gray-900 text-lg text-center">Quantidade</TableHead>
                       <TableHead className="font-bold text-gray-900 text-lg text-center">Valor Original</TableHead>
@@ -291,7 +293,9 @@ export default function ViewProposalPage() {
       </section>
 
       {/* Investment Summary Section */}
-      <section id="investimento" className="py-20 bg-gradient-to-br from-gray-50 to-blue-50/30">
+      <section id="investimento" className="py-20" style={{ 
+        background: `linear-gradient(to bottom right, ${landingColor}10, ${landingColor}05)` 
+      }}>
         <div className="max-w-4xl mx-auto px-6">
           <div className="text-center mb-12">
             <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
@@ -304,7 +308,10 @@ export default function ViewProposalPage() {
           
           <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
             {/* Installment Option */}
-            <Card className="relative overflow-hidden bg-gradient-to-br from-blue-500 to-blue-600 text-white border-0 shadow-2xl transform hover:scale-105 transition-all duration-300">
+            <Card 
+              className="relative overflow-hidden text-white border-0 shadow-2xl transform hover:scale-105 transition-all duration-300"
+              style={{ background: `linear-gradient(to bottom right, ${landingColor}, ${landingColor}cc)` }}
+            >
               <div className="absolute top-4 right-4">
                 <div className="bg-white/20 backdrop-blur-md rounded-full px-3 py-1">
                   <span className="text-xs font-medium">RECOMENDADO</span>
@@ -313,8 +320,8 @@ export default function ViewProposalPage() {
               <CardContent className="p-8">
                 <div className="text-center space-y-6">
                   <div>
-                    <p className="text-blue-100 text-lg mb-2">De</p>
-                    <p className="text-2xl line-through text-blue-200 mb-4">
+                    <p className="text-white/80 text-lg mb-2">De</p>
+                    <p className="text-2xl line-through text-white/70 mb-4">
                       {formatCurrency(getAnchoredPrice(proposal.total_value))}
                     </p>
                   </div>
@@ -324,11 +331,11 @@ export default function ViewProposalPage() {
                     <p className="text-4xl md:text-5xl font-bold">
                       12x de {formatCurrency(calculateInstallmentValue())}
                     </p>
-                    <p className="text-blue-100 text-lg">sem juros</p>
+                    <p className="text-white/80 text-lg">sem juros</p>
                   </div>
                   
                   <div className="pt-4">
-                    <p className="text-sm text-blue-100">
+                    <p className="text-sm text-white/70">
                       Total: {formatCurrency(proposal.total_value)}
                     </p>
                   </div>
@@ -367,15 +374,36 @@ export default function ViewProposalPage() {
         </div>
       </section>
 
+      {/* Payment Information */}
+      {proposal.custom_attributes?.payment_notes && (
+        <section className="py-16 bg-white">
+          <div className="max-w-4xl mx-auto px-6">
+            <div className="text-center mb-12">
+              <h2 className="text-3xl font-bold text-gray-900 mb-4">Informações de Pagamento</h2>
+            </div>
+            
+            <Card className="border-0 shadow-lg" style={{ 
+              background: `linear-gradient(to right, ${landingColor}05, white)` 
+            }}>
+              <CardContent className="p-8">
+                <div className="prose prose-lg max-w-none text-gray-700">
+                  <p className="whitespace-pre-line leading-relaxed">{proposal.custom_attributes.payment_notes}</p>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </section>
+      )}
+
       {/* Terms Section */}
       {proposal.notes && (
-        <section id="termos" className="py-16 bg-white">
+        <section id="termos" className="py-16 bg-gray-50">
           <div className="max-w-4xl mx-auto px-6">
             <div className="text-center mb-12">
               <h2 className="text-3xl font-bold text-gray-900 mb-4">Termos e Condições</h2>
             </div>
             
-            <Card className="border-0 shadow-lg bg-gradient-to-r from-gray-50 to-white">
+            <Card className="border-0 shadow-lg bg-white">
               <CardContent className="p-8">
                 <div className="prose prose-lg max-w-none text-gray-700">
                   <p className="whitespace-pre-line leading-relaxed">{proposal.notes}</p>
@@ -387,7 +415,10 @@ export default function ViewProposalPage() {
       )}
 
       {/* CTA Section */}
-      <section className="py-20 bg-gradient-to-r from-blue-600 to-purple-700 text-white relative overflow-hidden">
+      <section 
+        className="py-20 text-white relative overflow-hidden"
+        style={{ background: `linear-gradient(to right, ${landingColor}, ${landingColor}dd)` }}
+      >
         <div className="absolute inset-0 bg-black/10"></div>
         <div className="relative max-w-4xl mx-auto px-6 text-center">
           <div className="mb-12">
@@ -402,11 +433,11 @@ export default function ViewProposalPage() {
               onClick={handleAcceptProposal} 
               disabled={accepting}
               size="lg"
-              className="bg-white text-blue-700 hover:bg-gray-100 font-bold py-6 px-12 text-xl rounded-2xl shadow-2xl transform hover:scale-105 transition-all duration-200"
+              className="bg-white text-gray-800 hover:bg-gray-100 font-bold py-6 px-12 text-xl rounded-2xl shadow-2xl transform hover:scale-105 transition-all duration-200"
             >
               {accepting ? (
                 <>
-                  <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-700 mr-3"></div>
+                  <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-800 mr-3"></div>
                   Processando...
                 </>
               ) : (
