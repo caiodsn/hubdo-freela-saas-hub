@@ -292,10 +292,14 @@ export default function ViewProposalPage() {
         </div>
       </section>
 
-      {/* Investment Summary Section */}
-      <section id="investimento" className="py-20" style={{ 
-        background: `linear-gradient(to bottom right, ${landingColor}10, ${landingColor}05)` 
-      }}>
+      {/* Investment Summary Section - Updated Design */}
+      <section 
+        id="investimento" 
+        className="py-20" 
+        style={{ 
+          background: `linear-gradient(to bottom right, ${landingColor}10, ${landingColor}05)` 
+        }}
+      >
         <div className="max-w-4xl mx-auto px-6">
           <div className="text-center mb-12">
             <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
@@ -306,15 +310,17 @@ export default function ViewProposalPage() {
             </p>
           </div>
           
-          <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+          <div className="grid md:grid-cols-2 gap-6 max-w-5xl mx-auto">
             {/* Installment Option */}
             <Card 
               className="relative overflow-hidden text-white border-0 shadow-2xl transform hover:scale-105 transition-all duration-300"
-              style={{ background: `linear-gradient(to bottom right, ${landingColor}, ${landingColor}cc)` }}
+              style={{ 
+                background: `linear-gradient(135deg, ${landingColor} 0%, ${landingColor}cc 100%)` 
+              }}
             >
               <div className="absolute top-4 right-4">
                 <div className="bg-white/20 backdrop-blur-md rounded-full px-3 py-1">
-                  <span className="text-xs font-medium">RECOMENDADO</span>
+                  <span className="text-xs font-bold">RECOMENDADO</span>
                 </div>
               </div>
               <CardContent className="p-8">
@@ -326,15 +332,15 @@ export default function ViewProposalPage() {
                     </p>
                   </div>
                   
-                  <div className="space-y-2">
+                  <div className="space-y-3">
                     <p className="text-white/90 text-xl">Por apenas</p>
-                    <p className="text-4xl md:text-5xl font-bold">
+                    <p className="text-4xl md:text-5xl font-bold leading-tight">
                       12x de {formatCurrency(calculateInstallmentValue())}
                     </p>
                     <p className="text-white/80 text-lg">sem juros</p>
                   </div>
                   
-                  <div className="pt-4">
+                  <div className="pt-4 border-t border-white/20">
                     <p className="text-sm text-white/70">
                       Total: {formatCurrency(proposal.total_value)}
                     </p>
@@ -344,7 +350,12 @@ export default function ViewProposalPage() {
             </Card>
 
             {/* Cash Option */}
-            <Card className="relative overflow-hidden bg-gradient-to-br from-green-500 to-green-600 text-white border-0 shadow-2xl transform hover:scale-105 transition-all duration-300">
+            <Card 
+              className="relative overflow-hidden text-white border-0 shadow-2xl transform hover:scale-105 transition-all duration-300"
+              style={{ 
+                background: `linear-gradient(135deg, #10B981 0%, #059669 100%)` 
+              }}
+            >
               <CardContent className="p-8">
                 <div className="text-center space-y-6">
                   <div>
@@ -354,17 +365,17 @@ export default function ViewProposalPage() {
                     </p>
                   </div>
                   
-                  <div className="space-y-2">
+                  <div className="space-y-3">
                     <p className="text-white/90 text-xl">À vista por</p>
-                    <p className="text-4xl md:text-5xl font-bold">
+                    <p className="text-4xl md:text-5xl font-bold leading-tight">
                       {formatCurrency(proposal.total_value)}
                     </p>
                     <p className="text-green-100 text-lg">pagamento único</p>
                   </div>
                   
-                  <div className="pt-4">
+                  <div className="pt-4 border-t border-white/20">
                     <p className="text-sm text-green-100">
-                      {proposal.payment_terms}
+                      à vista
                     </p>
                   </div>
                 </div>
