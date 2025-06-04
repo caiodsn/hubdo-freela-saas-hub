@@ -1,4 +1,3 @@
-
 import { useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -347,9 +346,12 @@ export default function PublicProposalPage() {
                   
                   <div className="space-y-3">
                     <p className="text-white/90 text-xl">Por apenas</p>
-                    <p className="text-4xl md:text-5xl font-bold leading-tight">
-                      12x de {formatCurrency(calculateInstallmentValue())}
-                    </p>
+                    <div className="flex flex-col items-center">
+                      <p className="text-xl text-white/90">12x de</p>
+                      <p className="text-4xl md:text-5xl font-bold leading-tight">
+                        {formatCurrency(calculateInstallmentValue())}
+                      </p>
+                    </div>
                     <p className="text-white/80 text-lg">sem juros</p>
                   </div>
                   
@@ -362,32 +364,38 @@ export default function PublicProposalPage() {
               </CardContent>
             </Card>
 
-            {/* Cash Option - Using a complementary color */}
+            {/* Cash Option - Using a complementary color with outline */}
             <Card 
-              className="relative overflow-hidden text-white border-0 shadow-2xl transform hover:scale-105 transition-all duration-300"
+              className="relative overflow-hidden border-0 shadow-2xl transform hover:scale-105 transition-all duration-300 bg-white"
               style={{ 
-                background: `linear-gradient(135deg, #10B981 0%, #059669 100%)` 
+                border: `2px solid ${landingColor}`,
               }}
             >
               <CardContent className="p-8">
                 <div className="text-center space-y-6">
                   <div>
-                    <p className="text-green-100 text-lg mb-2">De</p>
-                    <p className="text-2xl line-through text-green-200 mb-4">
+                    <p className="text-gray-600 text-lg mb-2">De</p>
+                    <p className="text-2xl line-through text-gray-500 mb-4">
                       {formatCurrency(getAnchoredPrice(proposal.total_value))}
                     </p>
                   </div>
                   
                   <div className="space-y-3">
-                    <p className="text-white/90 text-xl">À vista por</p>
-                    <p className="text-4xl md:text-5xl font-bold leading-tight">
+                    <p className="text-gray-700 text-xl">À vista por</p>
+                    <p 
+                      className="text-4xl md:text-5xl font-bold leading-tight"
+                      style={{ 
+                        color: 'white',
+                        textShadow: `2px 2px 0 ${landingColor}, -2px -2px 0 ${landingColor}, 2px -2px 0 ${landingColor}, -2px 2px 0 ${landingColor}, 2px 0 0 ${landingColor}, -2px 0 0 ${landingColor}, 0 2px 0 ${landingColor}, 0 -2px 0 ${landingColor}`
+                      }}
+                    >
                       {formatCurrency(proposal.total_value)}
                     </p>
-                    <p className="text-green-100 text-lg">pagamento único</p>
+                    <p className="text-gray-600 text-lg">pagamento único</p>
                   </div>
                   
-                  <div className="pt-4 border-t border-white/20">
-                    <p className="text-sm text-green-100">
+                  <div className="pt-4 border-t border-gray-200">
+                    <p className="text-sm text-gray-600">
                       à vista
                     </p>
                   </div>
