@@ -1,4 +1,3 @@
-
 import { useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -356,15 +355,9 @@ export default function PublicProposalPage() {
                   </div>
                   
                   {/* À vista option - rectangle inside the card */}
-                  <div className="mt-8 p-6 rounded-xl bg-white/10 backdrop-blur-sm">
+                  <div className="mt-8 p-6 rounded-xl border-2 border-white/30 bg-white/10 backdrop-blur-sm">
                     <p className="text-white/90 text-lg mb-3">À vista por</p>
-                    <p 
-                      className="text-3xl md:text-4xl font-bold mb-2"
-                      style={{ 
-                        color: 'white',
-                        textShadow: `2px 2px 0 ${landingColor}, -2px -2px 0 ${landingColor}, 2px -2px 0 ${landingColor}, -2px 2px 0 ${landingColor}, 2px 0 0 ${landingColor}, -2px 0 0 ${landingColor}, 0 2px 0 ${landingColor}, 0 -2px 0 ${landingColor}`
-                      }}
-                    >
+                    <p className="text-3xl md:text-4xl font-bold mb-2 text-white">
                       {formatCurrency(proposal.total_value)}
                     </p>
                     <p className="text-white/80">pagamento único</p>
