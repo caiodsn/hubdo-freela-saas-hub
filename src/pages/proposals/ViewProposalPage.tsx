@@ -291,7 +291,7 @@ export default function ViewProposalPage() {
         </div>
       </section>
 
-      {/* Investment Summary Section - Updated Design */}
+      {/* Investment Summary Section - Single Column */}
       <section 
         id="investimento" 
         className="py-20" 
@@ -309,8 +309,8 @@ export default function ViewProposalPage() {
             </p>
           </div>
           
-          <div className="grid md:grid-cols-2 gap-6 max-w-5xl mx-auto">
-            {/* Installment Option */}
+          <div className="max-w-2xl mx-auto">
+            {/* Single Card with both options */}
             <Card 
               className="relative overflow-hidden text-white border-0 shadow-2xl transform hover:scale-105 transition-all duration-300"
               style={{ 
@@ -332,9 +332,8 @@ export default function ViewProposalPage() {
                   </div>
                   
                   <div className="space-y-3">
-                    <p className="text-white/90 text-xl">Por apenas</p>
+                    <p className="text-white/90 text-xl">Por apenas 12x de</p>
                     <div className="flex flex-col items-center">
-                      <p className="text-xl text-white/90">12x de</p>
                       <p className="text-4xl md:text-5xl font-bold leading-tight">
                         {formatCurrency(calculateInstallmentValue())}
                       </p>
@@ -342,35 +341,11 @@ export default function ViewProposalPage() {
                     <p className="text-white/80 text-lg">sem juros</p>
                   </div>
                   
-                  <div className="pt-4 border-t border-white/20">
-                    <p className="text-sm text-white/70">
-                      Total: {formatCurrency(proposal.total_value)}
-                    </p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Cash Option */}
-            <Card 
-              className="relative overflow-hidden border-0 shadow-2xl transform hover:scale-105 transition-all duration-300 bg-white"
-              style={{ 
-                border: `2px solid ${landingColor}`,
-              }}
-            >
-              <CardContent className="p-8">
-                <div className="text-center space-y-6">
-                  <div>
-                    <p className="text-gray-600 text-lg mb-2">De</p>
-                    <p className="text-2xl line-through text-gray-500 mb-4">
-                      {formatCurrency(getAnchoredPrice(proposal.total_value))}
-                    </p>
-                  </div>
-                  
-                  <div className="space-y-3">
-                    <p className="text-gray-700 text-xl">À vista por</p>
+                  {/* À vista option - rectangle inside the card */}
+                  <div className="mt-8 p-6 rounded-xl border-2 border-white/30 bg-white/10 backdrop-blur-sm">
+                    <p className="text-white/90 text-lg mb-3">À vista por</p>
                     <p 
-                      className="text-4xl md:text-5xl font-bold leading-tight"
+                      className="text-3xl md:text-4xl font-bold mb-2"
                       style={{ 
                         color: 'white',
                         textShadow: `2px 2px 0 ${landingColor}, -2px -2px 0 ${landingColor}, 2px -2px 0 ${landingColor}, -2px 2px 0 ${landingColor}, 2px 0 0 ${landingColor}, -2px 0 0 ${landingColor}, 0 2px 0 ${landingColor}, 0 -2px 0 ${landingColor}`
@@ -378,12 +353,12 @@ export default function ViewProposalPage() {
                     >
                       {formatCurrency(proposal.total_value)}
                     </p>
-                    <p className="text-gray-600 text-lg">pagamento único</p>
+                    <p className="text-white/80">pagamento único</p>
                   </div>
                   
-                  <div className="pt-4 border-t border-gray-200">
-                    <p className="text-sm text-gray-600">
-                      à vista
+                  <div className="pt-4 border-t border-white/20">
+                    <p className="text-sm text-white/70">
+                      Total: {formatCurrency(proposal.total_value)}
                     </p>
                   </div>
                 </div>
