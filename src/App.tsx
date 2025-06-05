@@ -35,6 +35,8 @@ import KanbanPage from '@/pages/kanban/KanbanPage';
 const queryClient = new QueryClient();
 
 function App() {
+  console.log('App component rendering with routes');
+  
   return (
     <div className="App">
       <QueryClientProvider client={queryClient}>
@@ -48,7 +50,10 @@ function App() {
                 <Route path="/login" element={<Login />} />
                 <Route path="/register" element={<Register />} />
                 <Route path="/welcome" element={<Welcome />} />
+                
+                {/* Public proposal route - moved higher for better matching */}
                 <Route path="/proposta/:token" element={<PublicProposalPage />} />
+                <Route path="/proposal/:token" element={<PublicProposalPage />} />
                 
                 {/* Protected routes */}
                 <Route element={<ProtectedRoute />}>

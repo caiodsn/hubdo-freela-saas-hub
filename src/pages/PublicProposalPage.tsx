@@ -25,10 +25,19 @@ export default function PublicProposalPage() {
   const [accepting, setAccepting] = useState(false);
   const { settings } = useAppSettings();
 
-  const { data: proposal, isLoading } = useQuery({
+  console.log('PublicProposalPage - token from URL:', token);
+  console.log('PublicProposalPage - current URL:', window.location.href);
+
+  const { data: proposal, isLoading, error } = useQuery({
     queryKey: ["public-proposal", token],
     queryFn: async () => {
       console.log("Fetching public proposal with token:", token);
+      
+      if (!token) {
+        console.error("No token provided");
+        throw new Error("Token não fornecido");
+      }
+
       const { data, error } = await supabase
         .from("proposals")
         .select(`
@@ -49,7 +58,7 @@ export default function PublicProposalPage() {
         throw new Error("Proposta não encontrada");
       }
       
-      console.log("Proposal data:", data);
+      console.log("Proposal data found:", data);
       
       // Transform the data to match our ProposalItem interface
       if (data.items && Array.isArray(data.items)) {
@@ -71,7 +80,10 @@ export default function PublicProposalPage() {
       
       return data as Proposal;
     },
+    enabled: !!token, // Only run query if token exists
   });
+
+  console.log('Query state:', { isLoading, error, proposal });
 
   const getClientName = () => {
     if (!proposal?.client) return "Cliente";
@@ -136,12 +148,39 @@ export default function PublicProposalPage() {
     );
   }
 
+  if (error) {
+    console.error("Query error:", error);
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <Card className="max-w-md w-full mx-4">
+          <CardContent className="py-12 text-center">
+            <h2 className="text-2xl font-bold text-gray-800 mb-4">Erro ao carregar proposta</h2>
+            <p className="text-gray-500 mb-4">
+              {error instanceof Error ? error.message : "Erro desconhecido"}
+            </p>
+            <p className="text-sm text-gray-400 mb-4">Token: {token}</p>
+            <Button 
+              onClick={() => window.location.reload()} 
+              variant="outline"
+            >
+              Tentar novamente
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
   if (!proposal) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <Card className="max-w-md w-full mx-4">
           <CardContent className="py-12 text-center">
-            <p className="text-gray-500 mb-4">Proposta não encontrada</p>
+            <h2 className="text-2xl font-bold text-gray-800 mb-4">Proposta não encontrada</h2>
+            <p className="text-gray-500 mb-4">
+              A proposta que você está procurando não existe ou foi removida.
+            </p>
+            <p className="text-sm text-gray-400">Token: {token}</p>
           </CardContent>
         </Card>
       </div>
