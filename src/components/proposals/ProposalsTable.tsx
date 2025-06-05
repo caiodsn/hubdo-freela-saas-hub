@@ -106,7 +106,8 @@ export function ProposalsTable({ proposals }: ProposalsTableProps) {
 
   const handleViewLanding = (proposal: Proposal) => {
     const baseUrl = window.location.origin;
-    const proposalUrl = `${baseUrl}/p/${proposal.url_token}`;
+    const proposalUrl = `${baseUrl}/proposta/${proposal.url_token}`;
+    console.log('Opening public proposal URL:', proposalUrl);
     window.open(proposalUrl, '_blank');
   };
 
