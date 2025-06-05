@@ -203,26 +203,23 @@ export function EditProposalForm({ proposal, onSuccess }: EditProposalFormProps)
         console.log("Form errors:", errors);
       }
     }
+
+    // Permite ir para qualquer step sem validação (navegação livre)
+    if (stepNumber !== currentStep + 1) {
+      setCurrentStep(stepNumber);
+    }
   };
 
   const handleNext = async () => {
     console.log("Current step:", currentStep);
     console.log("Form values:", form.getValues());
     
-    const isValid = await validateCurrentStep();
-    console.log("Validation result:", isValid);
-    
-    if (!isValid) {
-      const errors = form.formState.errors;
-      console.log("Form errors:", errors);
-      return;
-    }
-    
     if (currentStep === 4) {
-      const values = form.getValues();
-      console.log("Final values before submit:", values);
+      // No último step, fazer submit
+      console.log("Attempting to submit form...");
+      const formValues = form.getValues();
       
-      if (values.items.length === 0) {
+      if (formValues.items.length === 0) {
         toast({
           title: "Atenção",
           description: "Adicione pelo menos um serviço antes de finalizar.",
@@ -231,9 +228,31 @@ export function EditProposalForm({ proposal, onSuccess }: EditProposalFormProps)
         return;
       }
       
-      // Chamar o submit diretamente
-      await onSubmit(values);
+      // Usar handleSubmit para garantir validação completa
+      const isFormValid = await form.trigger();
+      console.log("Form validation result:", isFormValid);
+      
+      if (isFormValid) {
+        await onSubmit(formValues);
+      } else {
+        console.log("Form validation failed:", form.formState.errors);
+        toast({
+          title: "Erro de validação",
+          description: "Por favor, corrija os erros no formulário antes de continuar.",
+          variant: "destructive",
+        });
+      }
     } else {
+      // Validar step atual antes de avançar
+      const isValid = await validateCurrentStep();
+      console.log("Validation result:", isValid);
+      
+      if (!isValid) {
+        const errors = form.formState.errors;
+        console.log("Form errors:", errors);
+        return;
+      }
+      
       setCurrentStep(currentStep + 1);
     }
   };
