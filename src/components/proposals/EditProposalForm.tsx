@@ -152,7 +152,7 @@ export function EditProposalForm({ proposal, onSuccess }: EditProposalFormProps)
 
       queryClient.invalidateQueries({ queryKey: ["proposals"] });
       queryClient.invalidateQueries({ queryKey: ["proposal", proposal.id] });
-      onSuccess();
+      onSuccess(); // Fechar o dialog
     } catch (error) {
       console.error("Erro ao atualizar proposta:", error);
       toast({
@@ -165,10 +165,7 @@ export function EditProposalForm({ proposal, onSuccess }: EditProposalFormProps)
     }
   };
 
-  const handleNext = async () => {
-    console.log("Current step:", currentStep);
-    console.log("Form values:", form.getValues());
-    
+  const validateCurrentStep = async () => {
     let fieldsToValidate: (keyof ProposalFormValues)[] = [];
     
     switch (currentStep) {
@@ -186,8 +183,33 @@ export function EditProposalForm({ proposal, onSuccess }: EditProposalFormProps)
         break;
     }
 
-    console.log("Validating fields:", fieldsToValidate);
-    const isValid = await form.trigger(fieldsToValidate);
+    return await form.trigger(fieldsToValidate);
+  };
+
+  const handleStepClick = async (stepNumber: number) => {
+    // Se está tentando ir para um step anterior, permite
+    if (stepNumber < currentStep) {
+      setCurrentStep(stepNumber);
+      return;
+    }
+
+    // Se está tentando ir para o próximo step, valida o atual
+    if (stepNumber === currentStep + 1) {
+      const isValid = await validateCurrentStep();
+      if (isValid) {
+        setCurrentStep(stepNumber);
+      } else {
+        const errors = form.formState.errors;
+        console.log("Form errors:", errors);
+      }
+    }
+  };
+
+  const handleNext = async () => {
+    console.log("Current step:", currentStep);
+    console.log("Form values:", form.getValues());
+    
+    const isValid = await validateCurrentStep();
     console.log("Validation result:", isValid);
     
     if (!isValid) {
@@ -209,8 +231,8 @@ export function EditProposalForm({ proposal, onSuccess }: EditProposalFormProps)
         return;
       }
       
-      // Call form.handleSubmit properly
-      form.handleSubmit(onSubmit)();
+      // Chamar o submit diretamente
+      await onSubmit(values);
     } else {
       setCurrentStep(currentStep + 1);
     }
@@ -228,16 +250,22 @@ export function EditProposalForm({ proposal, onSuccess }: EditProposalFormProps)
       <div className="flex items-center justify-between">
         {steps.map((step, index) => (
           <div key={step.number} className="flex items-center">
-            <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
-              currentStep >= step.number
-                ? "bg-blue-600 text-white"
-                : "bg-gray-200 text-gray-600"
-            }`}>
+            <div 
+              className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium cursor-pointer ${
+                currentStep >= step.number
+                  ? "bg-blue-600 text-white"
+                  : "bg-gray-200 text-gray-600"
+              }`}
+              onClick={() => handleStepClick(step.number)}
+            >
               {step.number}
             </div>
-            <span className={`ml-2 text-sm ${
-              currentStep >= step.number ? "text-blue-600 font-medium" : "text-gray-500"
-            }`}>
+            <span 
+              className={`ml-2 text-sm cursor-pointer ${
+                currentStep >= step.number ? "text-blue-600 font-medium" : "text-gray-500"
+              }`}
+              onClick={() => handleStepClick(step.number)}
+            >
               {step.title}
             </span>
             {index < steps.length - 1 && (
