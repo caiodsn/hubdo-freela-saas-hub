@@ -78,6 +78,7 @@ export function EditProposalForm({ proposal, onSuccess }: EditProposalFormProps)
   ];
 
   const onSubmit = async (values: ProposalFormValues) => {
+    console.log("Submitting proposal with values:", values);
     setIsLoading(true);
     try {
       const total_value = values.items.reduce((sum, item) => sum + item.total, 0);
@@ -106,7 +107,10 @@ export function EditProposalForm({ proposal, onSuccess }: EditProposalFormProps)
         })
         .eq("id", proposal.id);
 
-      if (proposalError) throw proposalError;
+      if (proposalError) {
+        console.error("Error updating proposal:", proposalError);
+        throw proposalError;
+      }
 
       // Excluir itens antigos
       const { error: deleteItemsError } = await supabase
@@ -114,7 +118,10 @@ export function EditProposalForm({ proposal, onSuccess }: EditProposalFormProps)
         .delete()
         .eq("proposal_id", proposal.id);
 
-      if (deleteItemsError) throw deleteItemsError;
+      if (deleteItemsError) {
+        console.error("Error deleting old items:", deleteItemsError);
+        throw deleteItemsError;
+      }
 
       // Inserir novos itens
       if (values.items.length > 0) {
@@ -132,7 +139,10 @@ export function EditProposalForm({ proposal, onSuccess }: EditProposalFormProps)
           .from("proposal_items")
           .insert(items);
 
-        if (insertItemsError) throw insertItemsError;
+        if (insertItemsError) {
+          console.error("Error inserting new items:", insertItemsError);
+          throw insertItemsError;
+        }
       }
 
       toast({
@@ -156,6 +166,9 @@ export function EditProposalForm({ proposal, onSuccess }: EditProposalFormProps)
   };
 
   const handleNext = async () => {
+    console.log("Current step:", currentStep);
+    console.log("Form values:", form.getValues());
+    
     let fieldsToValidate: (keyof ProposalFormValues)[] = [];
     
     switch (currentStep) {
@@ -173,23 +186,33 @@ export function EditProposalForm({ proposal, onSuccess }: EditProposalFormProps)
         break;
     }
 
+    console.log("Validating fields:", fieldsToValidate);
     const isValid = await form.trigger(fieldsToValidate);
+    console.log("Validation result:", isValid);
     
-    if (isValid) {
-      if (currentStep === 4) {
-        const values = form.getValues();
-        if (values.items.length === 0) {
-          toast({
-            title: "Atenção",
-            description: "Adicione pelo menos um serviço antes de finalizar.",
-            variant: "destructive",
-          });
-          return;
-        }
-        await onSubmit(values);
-      } else {
-        setCurrentStep(currentStep + 1);
+    if (!isValid) {
+      const errors = form.formState.errors;
+      console.log("Form errors:", errors);
+      return;
+    }
+    
+    if (currentStep === 4) {
+      const values = form.getValues();
+      console.log("Final values before submit:", values);
+      
+      if (values.items.length === 0) {
+        toast({
+          title: "Atenção",
+          description: "Adicione pelo menos um serviço antes de finalizar.",
+          variant: "destructive",
+        });
+        return;
       }
+      
+      // Call form.handleSubmit properly
+      form.handleSubmit(onSubmit)();
+    } else {
+      setCurrentStep(currentStep + 1);
     }
   };
 
