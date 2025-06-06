@@ -1,9 +1,11 @@
+
 import React from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Home, Users, FileText, CreditCard, Settings, BookOpen } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/contexts/AuthContext";
 
@@ -55,19 +57,20 @@ const AdminSidebar = ({ className }: SidebarProps) => {
       <div className="flex-1 p-4">
         <nav className="grid gap-1">
           {menuItems.map((item) => (
-            <a
+            <Button
               key={item.label}
-              href={item.href}
+              variant="ghost"
               className={cn(
-                "flex items-center px-3 py-2 text-sm font-medium rounded-md hover:bg-gray-200 dark:hover:bg-gray-700",
+                "w-full justify-start font-normal",
                 location.pathname === item.href
                   ? "bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-gray-50"
                   : "text-gray-700 dark:text-gray-400"
               )}
+              onClick={() => navigate(item.href)}
             >
               <item.icon className="mr-2 h-4 w-4" />
               {item.label}
-            </a>
+            </Button>
           ))}
         </nav>
       </div>
