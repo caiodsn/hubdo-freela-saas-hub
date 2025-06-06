@@ -95,7 +95,7 @@ export default function CoursesPage() {
         <NewCourseDialog
           open={showNewDialog}
           onOpenChange={setShowNewDialog}
-          onSuccess={handleSuccess}
+          onCourseCreated={handleSuccess}
         />
       </div>
     </MainLayout>

@@ -183,7 +183,7 @@ export default function CourseDetailPage() {
           course={course}
           open={showEditDialog}
           onOpenChange={setShowEditDialog}
-          onSuccess={handleEditSuccess}
+          onUpdate={handleEditSuccess}
         />
       </div>
     </MainLayout>
