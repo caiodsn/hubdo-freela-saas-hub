@@ -1,131 +1,98 @@
-import { useState, useEffect, useCallback } from 'react';
+
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { PlusCircle } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { extendedSupabase as supabase } from '@/integrations/supabase/extended-client';
-import { Course } from '@/types';
+import { useAuth } from '@/contexts/AuthContext';
+import MainLayout from '@/components/layout/MainLayout';
 import CourseCard from '@/components/admin/courses/CourseCard';
 import NewCourseDialog from '@/components/admin/courses/NewCourseDialog';
-import { useToast } from '@/hooks/use-toast';
-import { useAuth } from '@/contexts/AuthContext';
+import type { Course } from '@/types/courses';
 
 export default function CoursesPage() {
-  const [isNewCourseDialogOpen, setIsNewCourseDialogOpen] = useState(false);
-  const { toast } = useToast();
   const { user } = useAuth();
-  
-  const fetchCourses = useCallback(async () => {
-    try {
-      console.log('Fetching courses from Supabase...');
-      
-      if (user?.role === 'admin') {
-        const { data, error } = await supabase
-          .from('courses')
-          .select('*')
-          .order('created_at', { ascending: false });
-        
-        if (error) {
-          console.error('Supabase error fetching courses:', error);
-          throw error;
-        }
-        
-        console.log('Courses fetched successfully:', data);
-        return data as Course[];
-      } else {
-        const { data, error } = await supabase
-          .from('courses')
-          .select('*')
-          .eq('user_id', user?.id)
-          .order('created_at', { ascending: false });
-        
-        if (error) {
-          console.error('Supabase error fetching courses:', error);
-          throw error;
-        }
-        
-        console.log('Courses fetched successfully:', data);
-        return data as Course[];
-      }
-    } catch (err) {
-      console.error('Error in courses query:', err);
-      
-      setTimeout(() => {
-        toast({
-          title: "Erro ao carregar cursos",
-          description: "Ocorreu um erro ao carregar os cursos. Por favor, tente novamente.",
-          variant: "destructive"
-        });
-      }, 0);
-      
-      return [];
-    }
-  }, [user, toast]);
+  const [showNewDialog, setShowNewDialog] = useState(false);
 
-  const { data: courses = [], isLoading, refetch } = useQuery({
-    queryKey: ['admin-courses', user?.id],
-    queryFn: fetchCourses,
-    enabled: !!user,
-    retry: 2,
-    refetchOnWindowFocus: false
+  const { data: courses, isLoading, refetch } = useQuery({
+    queryKey: ['courses', user?.id],
+    queryFn: async () => {
+      if (!user?.id) return [];
+      
+      const { data, error } = await supabase
+        .from('courses')
+        .select('*')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+      return data as Course[];
+    },
+    enabled: !!user?.id
   });
 
-  useEffect(() => {
-    if (courses.length === 0 && !isLoading && user) {
-      const timer = setTimeout(() => {
-        refetch();
-      }, 2000);
-
-      return () => clearTimeout(timer);
-    }
-  }, [courses.length, isLoading, refetch, user]);
-
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold tracking-tight">Cursos</h1>
-        <Button onClick={() => setIsNewCourseDialogOpen(true)}>
-          <PlusCircle className="h-4 w-4 mr-2" />
-          Novo Curso
-        </Button>
-      </div>
-
-      {isLoading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <Card key={i} className="h-64 animate-pulse">
-              <div className="h-32 bg-gray-200 rounded-t-lg" />
-              <CardContent className="p-4">
-                <div className="h-4 w-3/4 bg-gray-200 rounded mb-2" />
-                <div className="h-4 w-1/2 bg-gray-200 rounded" />
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      ) : courses && courses.length > 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {courses.map((course) => (
-            <CourseCard key={course.id} course={course} onUpdate={refetch} />
-          ))}
-        </div>
-      ) : (
-        <Card>
-          <CardHeader>
-            <CardTitle>Nenhum curso encontrado</CardTitle>
-          </CardHeader>
-          <CardContent>
+    <MainLayout>
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">Cursos</h1>
             <p className="text-muted-foreground">
-              Você ainda não criou nenhum curso. Clique no botão "Novo Curso" para começar.
+              Gerencie seus cursos online
             </p>
-          </CardContent>
-        </Card>
-      )}
+          </div>
+          <Button onClick={() => setShowNewDialog(true)}>
+            <Plus className="mr-2 h-4 w-4" />
+            Novo Curso
+          </Button>
+        </div>
 
-      <NewCourseDialog
-        open={isNewCourseDialogOpen}
-        onOpenChange={setIsNewCourseDialogOpen}
-        onCourseCreated={refetch}
-      />
-    </div>
+        {isLoading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[...Array(6)].map((_, i) => (
+              <Card key={i} className="animate-pulse">
+                <div className="h-48 bg-gray-200 rounded-t-lg" />
+                <CardContent className="p-4">
+                  <div className="h-4 bg-gray-200 rounded mb-2" />
+                  <div className="h-3 bg-gray-200 rounded w-2/3" />
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        ) : courses && courses.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {courses.map((course) => (
+              <CourseCard
+                key={course.id}
+                course={course}
+                onUpdate={refetch}
+              />
+            ))}
+          </div>
+        ) : (
+          <Card>
+            <CardHeader>
+              <CardTitle>Nenhum curso encontrado</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-muted-foreground mb-4">
+                Você ainda não criou nenhum curso. Comece criando seu primeiro curso agora!
+              </p>
+              <Button onClick={() => setShowNewDialog(true)}>
+                <Plus className="mr-2 h-4 w-4" />
+                Criar Primeiro Curso
+              </Button>
+            </CardContent>
+          </Card>
+        )}
+
+        <NewCourseDialog
+          open={showNewDialog}
+          onOpenChange={setShowNewDialog}
+          onSuccess={refetch}
+        />
+      </div>
+    </MainLayout>
   );
 }

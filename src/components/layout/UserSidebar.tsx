@@ -1,163 +1,95 @@
-
-import { 
-  LayoutDashboard, Users, FileText, 
-  Briefcase, Files, Package, Wallet, LogOut, Menu, Building2, FolderKanban
+import {
+  Home,
+  Users,
+  Wrench,
+  FileText,
+  FileSignature,
+  FolderOpen,
+  Layout,
+  DollarSign,
+  Settings,
+  BookOpen,
+  ShoppingCart,
 } from "lucide-react";
-import { NavLink, useNavigate } from "react-router-dom";
-import { isSubscriber, isAdmin, logout } from "@/helpers/auth";
-import { useState } from "react";
-import { useToast } from "@/hooks/use-toast";
-import { cn } from "@/lib/utils";
+import { useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
-const navItems = [
-  { 
-    name: "Início", 
-    path: "/dashboard", 
-    icon: LayoutDashboard,
-    requiredRole: ['subscriber', 'limited_access', 'admin_staff', 'admin']
-  },
-  { 
-    name: "Clientes", 
-    path: "/clients", 
-    icon: Users,
-    requiredRole: ['subscriber', 'limited_access', 'admin']
-  },
-  { 
-    name: "Projetos", 
-    path: "/projects", 
-    icon: Briefcase,
-    requiredRole: ['subscriber', 'limited_access', 'admin']
-  },
-  { 
-    name: "Tarefas", 
-    path: "/kanban", 
-    icon: FolderKanban,
-    requiredRole: ['subscriber', 'limited_access', 'admin']
-  },
-  { 
-    name: "Propostas", 
-    path: "/proposals", 
-    icon: Files,
-    requiredRole: ['subscriber', 'limited_access', 'admin']
-  },
-  { 
-    name: "Contratos", 
-    path: "/contracts", 
-    icon: FileText,
-    requiredRole: ['subscriber', 'limited_access', 'admin']
-  },
-  { 
-    name: "Serviços", 
-    path: "/services", 
-    icon: Package,
-    requiredRole: ['subscriber', 'limited_access', 'admin']
-  },
-  { 
-    name: "Finanças", 
-    path: "/finances", 
-    icon: Wallet,
-    requiredRole: ['subscriber', 'limited_access', 'admin']
-  },
-  { 
-    name: "Dados do Negócio", 
-    path: "/business", 
-    icon: Building2,
-    requiredRole: ['subscriber', 'limited_access', 'admin']
-  }
-];
-
-export function UserSidebar() {
-  const [collapsed, setCollapsed] = useState(false);
-  const [isLoggingOut, setIsLoggingOut] = useState(false);
-  const navigate = useNavigate();
-  const { toast } = useToast();
-
-  const handleLogout = async () => {
-    try {
-      setIsLoggingOut(true);
-      await logout();
-      navigate('/login');
-    } catch (error) {
-      console.error('Erro ao fazer logout:', error);
-      toast({
-        title: "Erro ao sair",
-        description: "Não foi possível fazer logout. Tente novamente.",
-        variant: "destructive"
-      });
-    } finally {
-      setIsLoggingOut(false);
-    }
-  };
-
-  const toggleSidebar = () => {
-    setCollapsed(!collapsed);
-  };
-
-  const filteredNavItems = navItems.filter(item => {
-    if (isAdmin()) return true;
-    if (isSubscriber()) return item.requiredRole.includes('subscriber');
-    return item.requiredRole.includes('limited_access');
-  });
-  
-  return (
-    <aside 
-      className={cn(
-        "flex flex-col h-screen transition-all duration-300 bg-[#f7f7ff] border-r",
-        collapsed ? "w-[70px]" : "w-[240px]"
-      )}
-    >
-      <div className="flex-1 flex flex-col py-3">
-        <div className="px-3 mb-4">
-          <button 
-            onClick={toggleSidebar} 
-            className="w-full flex items-center justify-center p-2 rounded-full hover:bg-gray-200 transition-colors"
-          >
-            <Menu size={24} />
-          </button>
-        </div>
-        
-        <nav className="flex-1 overflow-y-auto">
-          <ul className="flex flex-col gap-1 px-2">
-            {filteredNavItems.map((item) => (
-              <li key={item.path}>
-                <NavLink
-                  to={item.path}
-                  className={({ isActive }) =>
-                    cn(
-                      "flex items-center rounded-xl transition-colors",
-                      collapsed ? "justify-center p-3" : "px-4 py-3 gap-4",
-                      isActive 
-                        ? "bg-brand-primary text-white" 
-                        : "hover:bg-gray-200 text-gray-700"
-                    )
-                  }
-                >
-                  <item.icon size={24} />
-                  {!collapsed && <span className="font-medium text-base">{item.name}</span>}
-                </NavLink>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </div>
-      
-      <div className="border-t p-2">
-        <button 
-          className={cn(
-            "flex items-center rounded-xl p-2 mt-1 text-red-500 hover:bg-red-50 transition-colors w-full",
-            collapsed ? "justify-center" : "px-4 gap-4"
-          )}
-          onClick={handleLogout} 
-          disabled={isLoggingOut}
-        >
-          <LogOut size={24} />
-          {!collapsed && (
-            <span className="font-medium text-base">
-              {isLoggingOut ? 'Saindo...' : 'Sair'}
-            </span>
-          )}
-        </button>
-      </div>
-    </aside>
-  );
+interface SidebarProps {
+  className?: string;
 }
+
+const UserSidebar = ({ className }: SidebarProps) => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { signOut, user } = useAuth();
+
+  const menuItems = [
+    { icon: Home, label: "Dashboard", href: "/dashboard" },
+    { icon: Users, label: "Clientes", href: "/clients" },
+    { icon: Wrench, label: "Serviços", href: "/services" },
+    { icon: FileText, label: "Propostas", href: "/proposals" },
+    { icon: FileSignature, label: "Contratos", href: "/contracts" },
+    { icon: FolderOpen, label: "Projetos", href: "/projects" },
+    { icon: Layout, label: "Kanban", href: "/kanban" },
+    { icon: DollarSign, label: "Financeiro", href: "/finances" },
+    { icon: Building, label: "Dados da Empresa", href: "/business" },
+    { icon: ShoppingCart, label: "Loja de Cursos", href: "/courses/store" },
+    { icon: BookOpen, label: "Meus Cursos", href: "/courses/my-courses" },
+    { icon: Settings, label: "Configurações", href: "/settings" },
+  ];
+
+  const handleSignOut = async () => {
+    await signOut();
+    navigate("/login");
+  };
+
+  return (
+    <div className={`flex flex-col h-full p-3 w-60 bg-gray-50 border-r ${className}`}>
+      <div className="shrink-0 flex items-center py-4">
+        <Avatar className="mr-2">
+          <AvatarImage src="https://github.com/shadcn.png" />
+          <AvatarFallback>CN</AvatarFallback>
+        </Avatar>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" className="  h-8 w-32 lg:w-48 truncate">
+              <span className="text-sm line-clamp-1">{user?.name}</span>
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuLabel>Minha Conta</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={handleSignOut}>Sair</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+      <div className="space-y-1">
+        {menuItems.map((item) => (
+          <Button
+            key={item.href}
+            variant="ghost"
+            className={`w-full justify-start font-normal ${
+              location.pathname === item.href ? "bg-gray-200 hover:bg-gray-200" : ""
+            }`}
+            onClick={() => navigate(item.href)}
+          >
+            <item.icon className="mr-2 h-4 w-4" />
+            {item.label}
+          </Button>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+export default UserSidebar;

@@ -1,3 +1,4 @@
+
 import { Database } from "@/integrations/supabase/types";
 
 // This file augments the Supabase database types with our new tables

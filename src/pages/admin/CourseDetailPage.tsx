@@ -1,214 +1,193 @@
 
-import { useState, useCallback } from 'react';
+import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, PlusCircle } from 'lucide-react';
-import { extendedSupabase as supabase } from '@/integrations/supabase/extended-client';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { ArrowLeft, Plus, Settings, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Course, CourseModule } from '@/types';
-import { AddModuleDialog } from '@/components/admin/courses/content/AddModuleDialog';
-import ModuleList from '@/components/admin/courses/content/ModuleList';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { useToast } from '@/hooks/use-toast';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { extendedSupabase as supabase } from '@/integrations/supabase/extended-client';
 import { useAuth } from '@/contexts/AuthContext';
+import MainLayout from '@/components/layout/MainLayout';
+import ModuleList from '@/components/admin/courses/content/ModuleList';
+import EditCourseDialog from '@/components/admin/courses/EditCourseDialog';
+import EnrollmentsDialog from '@/components/admin/courses/EnrollmentsDialog';
+import type { Course } from '@/types/courses';
 
 export default function CourseDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { toast } = useToast();
   const { user } = useAuth();
-  const [isAddModuleOpen, setIsAddModuleOpen] = useState(false);
-  
-  const fetchCourse = useCallback(async () => {
-    try {
-      if (!id) throw new Error("Course ID is required");
+  const [showEditDialog, setShowEditDialog] = useState(false);
+  const [showEnrollmentsDialog, setShowEnrollmentsDialog] = useState(false);
+
+  const { data: course, isLoading, refetch } = useQuery({
+    queryKey: ['course', id],
+    queryFn: async () => {
+      if (!id || !user?.id) return null;
       
       const { data, error } = await supabase
         .from('courses')
         .select('*')
         .eq('id', id)
+        .eq('user_id', user.id)
         .single();
-        
+
       if (error) throw error;
       return data as Course;
-    } catch (err: any) {
-      console.error('Error fetching course:', err);
-      toast({
-        title: "Erro ao carregar curso",
-        description: "Ocorreu um erro ao carregar os dados do curso.",
-        variant: "destructive"
-      });
-      return null;
-    }
-  }, [id, toast]);
-  
-  const fetchModules = useCallback(async () => {
-    try {
-      if (!id) throw new Error("Course ID is required");
+    },
+    enabled: !!id && !!user?.id
+  });
+
+  const { data: enrollmentCount } = useQuery({
+    queryKey: ['course-enrollments-count', id],
+    queryFn: async () => {
+      if (!id) return 0;
       
-      const { data, error } = await supabase
-        .from('course_modules')
-        .select('*')
-        .eq('course_id', id)
-        .order('position', { ascending: true });
-        
+      const { count, error } = await supabase
+        .from('course_enrollments')
+        .select('*', { count: 'exact', head: true })
+        .eq('course_id', id);
+
       if (error) throw error;
-      return data as CourseModule[];
-    } catch (err: any) {
-      console.error('Error fetching modules:', err);
-      toast({
-        title: "Erro ao carregar módulos",
-        description: "Ocorreu um erro ao carregar os módulos do curso.",
-        variant: "destructive"
-      });
-      return [];
-    }
-  }, [id, toast]);
-
-  const { data: course, isLoading: isLoadingCourse } = useQuery({
-    queryKey: ['admin-course', id],
-    queryFn: fetchCourse,
-    enabled: !!id && !!user,
-  });
-  
-  const { 
-    data: modules = [], 
-    isLoading: isLoadingModules, 
-    refetch: refetchModules 
-  } = useQuery({
-    queryKey: ['admin-course-modules', id],
-    queryFn: fetchModules,
-    enabled: !!id && !!user,
+      return count || 0;
+    },
+    enabled: !!id
   });
 
-  const getAccessTypeBadge = (type: Course['access_type']) => {
-    switch (type) {
-      case 'free':
-        return <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">Gratuito</Badge>;
-      case 'paid':
-        return <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">Pago</Badge>;
-      case 'locked':
-        return <Badge variant="outline" className="bg-gray-50 text-gray-700 border-gray-200">Restrito</Badge>;
-      default:
-        return null;
-    }
-  };
-
-  if (isLoadingCourse) {
+  if (isLoading) {
     return (
-      <div className="space-y-6">
-        <div className="flex items-center space-x-4">
-          <Button variant="outline" size="sm">
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Voltar
-          </Button>
-          <Skeleton className="h-8 w-60" />
+      <MainLayout>
+        <div className="animate-pulse space-y-6">
+          <div className="h-8 bg-gray-200 rounded w-1/3" />
+          <div className="h-64 bg-gray-200 rounded" />
         </div>
-        <Card>
-          <CardHeader>
-            <Skeleton className="h-8 w-full max-w-md" />
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <Skeleton className="h-6 w-full max-w-sm" />
-            <Skeleton className="h-4 w-full" />
-            <Skeleton className="h-4 w-2/3" />
-          </CardContent>
-        </Card>
-      </div>
+      </MainLayout>
     );
   }
 
   if (!course) {
     return (
-      <div className="space-y-6">
-        <Button variant="outline" size="sm" onClick={() => navigate('/admin/courses')}>
-          <ArrowLeft className="h-4 w-4 mr-2" />
-          Voltar para Cursos
-        </Button>
-        <Card>
-          <CardContent className="py-12 text-center">
-            <p className="text-muted-foreground">Curso não encontrado</p>
-          </CardContent>
-        </Card>
-      </div>
+      <MainLayout>
+        <div className="text-center py-12">
+          <h2 className="text-2xl font-bold mb-4">Curso não encontrado</h2>
+          <Button onClick={() => navigate('/admin/courses')}>
+            Voltar para Cursos
+          </Button>
+        </div>
+      </MainLayout>
     );
   }
 
-  const handleModuleAdded = () => {
-    refetchModules();
+  const getAccessTypeBadge = (accessType: string) => {
+    switch (accessType) {
+      case 'free':
+        return <Badge variant="secondary">Gratuito</Badge>;
+      case 'paid':
+        return <Badge variant="default">Pago</Badge>;
+      case 'locked':
+        return <Badge variant="destructive">Bloqueado</Badge>;
+      default:
+        return <Badge variant="outline">{accessType}</Badge>;
+    }
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <Button variant="outline" size="sm" onClick={() => navigate('/admin/courses')}>
-          <ArrowLeft className="h-4 w-4 mr-2" />
-          Voltar para Cursos
-        </Button>
-      </div>
-      
-      {course && (
-        <div className="flex items-center justify-between">
-          <div className="space-y-1">
-            <h1 className="text-3xl font-bold tracking-tight flex items-center gap-3">
-              {course.title}
-              {getAccessTypeBadge(course.access_type)}
-            </h1>
-            {course.description && (
-              <p className="text-muted-foreground">{course.description}</p>
-            )}
-          </div>
-          <Button onClick={() => setIsAddModuleOpen(true)}>
-            <PlusCircle className="h-4 w-4 mr-2" />
-            Novo Módulo
+    <MainLayout>
+      <div className="space-y-6">
+        <div className="flex items-center gap-4">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => navigate('/admin/courses')}
+          >
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Voltar
           </Button>
+          <div className="flex-1">
+            <h1 className="text-3xl font-bold tracking-tight">{course.title}</h1>
+            <p className="text-muted-foreground">{course.description}</p>
+          </div>
+          <div className="flex items-center gap-2">
+            {getAccessTypeBadge(course.access_type)}
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowEnrollmentsDialog(true)}
+            >
+              <Users className="h-4 w-4 mr-2" />
+              {enrollmentCount} Alunos
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowEditDialog(true)}
+            >
+              <Settings className="h-4 w-4 mr-2" />
+              Configurações
+            </Button>
+          </div>
         </div>
-      )}
-      
-      {isLoadingModules ? (
-        <div className="space-y-4">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <Card key={i} className="animate-pulse">
+
+        {course.cover_image && (
+          <div className="aspect-video rounded-lg overflow-hidden">
+            <img
+              src={course.cover_image}
+              alt={course.title}
+              className="w-full h-full object-cover"
+            />
+          </div>
+        )}
+
+        <Tabs defaultValue="content" className="space-y-6">
+          <TabsList>
+            <TabsTrigger value="content">Conteúdo</TabsTrigger>
+            <TabsTrigger value="analytics">Análises</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="content" className="space-y-6">
+            <ModuleList courseId={course.id} onUpdate={refetch} />
+          </TabsContent>
+
+          <TabsContent value="analytics" className="space-y-6">
+            <Card>
               <CardHeader>
-                <Skeleton className="h-8 w-1/3" />
+                <CardTitle>Estatísticas do Curso</CardTitle>
               </CardHeader>
-              <CardContent className="space-y-4">
-                {Array.from({ length: 2 }).map((_, j) => (
-                  <Skeleton key={j} className="h-12 w-full" />
-                ))}
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="text-center">
+                    <div className="text-2xl font-bold">{enrollmentCount}</div>
+                    <div className="text-sm text-muted-foreground">Alunos Matriculados</div>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-2xl font-bold">0</div>
+                    <div className="text-sm text-muted-foreground">Taxa de Conclusão</div>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-2xl font-bold">0</div>
+                    <div className="text-sm text-muted-foreground">Avaliação Média</div>
+                  </div>
+                </div>
               </CardContent>
             </Card>
-          ))}
-        </div>
-      ) : modules.length > 0 ? (
-        <ModuleList modules={modules} courseId={id!} onModulesChange={refetchModules} />
-      ) : (
-        <Card>
-          <CardContent className="py-12 text-center">
-            <p className="text-muted-foreground">Este curso ainda não possui módulos</p>
-            <Button 
-              variant="outline"
-              className="mt-4"
-              onClick={() => setIsAddModuleOpen(true)}
-            >
-              <PlusCircle className="h-4 w-4 mr-2" />
-              Adicionar Primeiro Módulo
-            </Button>
-          </CardContent>
-        </Card>
-      )}
-      
-      {id && (
-        <AddModuleDialog 
-          open={isAddModuleOpen} 
-          onOpenChange={setIsAddModuleOpen}
-          courseId={id}
-          onModuleAdded={handleModuleAdded}
-          position={modules.length}
+          </TabsContent>
+        </Tabs>
+
+        <EditCourseDialog
+          course={course}
+          open={showEditDialog}
+          onOpenChange={setShowEditDialog}
+          onSuccess={refetch}
         />
-      )}
-    </div>
+
+        <EnrollmentsDialog
+          courseId={course.id}
+          open={showEnrollmentsDialog}
+          onOpenChange={setShowEnrollmentsDialog}
+        />
+      </div>
+    </MainLayout>
   );
 }

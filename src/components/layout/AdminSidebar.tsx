@@ -1,135 +1,78 @@
+import React from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { Home, Users, FileText, CreditCard, Settings, BookOpen } from "lucide-react";
 
-import { 
-  LayoutDashboard, Users, FileText, 
-  Package, Menu, LogOut, BookOpen, Settings
-} from "lucide-react";
-import { NavLink, useNavigate } from "react-router-dom";
-import { logout } from "@/helpers/auth";
-import { useState } from "react";
-import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { useAuth } from "@/contexts/AuthContext";
 
-const navItems = [
-  { 
-    name: "Dashboard", 
-    path: "/admin/dashboard", 
-    icon: LayoutDashboard
-  },
-  { 
-    name: "Usuários", 
-    path: "/admin/users", 
-    icon: Users
-  },
-  { 
-    name: "Planos", 
-    path: "/admin/plans", 
-    icon: Package
-  },
-  { 
-    name: "Modelos de Contratos", 
-    path: "/admin/templates", 
-    icon: FileText
-  },
-  { 
-    name: "Cursos", 
-    path: "/admin/courses", 
-    icon: BookOpen
-  },
-  { 
-    name: "Configurações", 
-    path: "/admin/settings", 
-    icon: Settings
-  }
-];
+interface SidebarProps {
+  className?: string;
+}
 
-export function AdminSidebar() {
-  const [collapsed, setCollapsed] = useState(false);
-  const [isLoggingOut, setIsLoggingOut] = useState(false);
+const AdminSidebar = ({ className }: SidebarProps) => {
+  const location = useLocation();
   const navigate = useNavigate();
-  const { toast } = useToast();
+  const { signOut } = useAuth();
 
-  const handleLogout = async () => {
-    try {
-      setIsLoggingOut(true);
-      await logout();
-      navigate('/login');
-    } catch (error) {
-      console.error('Erro ao fazer logout:', error);
-      toast({
-        title: "Erro ao sair",
-        description: "Não foi possível fazer logout. Tente novamente.",
-        variant: "destructive"
-      });
-    } finally {
-      setIsLoggingOut(false);
-    }
+  const menuItems = [
+    { icon: Home, label: "Dashboard", href: "/admin/dashboard" },
+    { icon: Users, label: "Usuários", href: "/admin/users" },
+    { icon: FileText, label: "Templates", href: "/admin/templates" },
+    { icon: CreditCard, label: "Planos", href: "/admin/plans" },
+    { icon: BookOpen, label: "Cursos", href: "/admin/courses" },
+    { icon: Settings, label: "Configurações", href: "/admin/settings" },
+  ];
+
+  const handleSignOut = async () => {
+    await signOut();
+    navigate("/login");
   };
 
-  const toggleSidebar = () => {
-    setCollapsed(!collapsed);
-  };
-  
   return (
-    <aside 
-      className={cn(
-        "flex flex-col h-screen transition-all duration-300 bg-[#f7f7ff] border-r",
-        collapsed ? "w-[70px]" : "w-[240px]"
-      )}
-    >
-      <div className="flex-1 flex flex-col py-3">
-        <div className="px-3 mb-4">
-          <button 
-            onClick={toggleSidebar} 
-            className="w-full flex items-center justify-center p-2 rounded-full hover:bg-gray-200 transition-colors"
-          >
-            <Menu size={24} />
-          </button>
-        </div>
-        
-        <nav className="flex-1 overflow-y-auto">
-          <ul className="flex flex-col gap-1 px-2">
-            {navItems.map((item) => (
-              <li key={item.path}>
-                <NavLink
-                  to={item.path}
-                  className={({ isActive }) =>
-                    cn(
-                      "flex items-center rounded-xl transition-colors",
-                      collapsed ? "justify-center p-3" : "px-4 py-3 gap-4",
-                      isActive 
-                        ? "bg-brand-primary text-white" 
-                        : "hover:bg-gray-200 text-gray-700"
-                    )
-                  }
-                >
-                  <item.icon size={24} />
-                  {!collapsed && <span className="font-medium text-base">{item.name}</span>}
-                </NavLink>
-              </li>
-            ))}
-          </ul>
+    <div className={cn("flex flex-col w-64 border-r bg-gray-50 dark:bg-gray-900 dark:border-gray-800", className)}>
+      <div className="flex items-center justify-between h-16 px-4 border-b dark:border-gray-800">
+        <span className="font-bold text-lg">Admin Panel</span>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button className="outline-none focus:outline-none">
+              <Avatar className="w-8 h-8">
+                <AvatarImage src="https://github.com/shadcn.png" alt="@shadcn" />
+                <AvatarFallback>CN</AvatarFallback>
+              </Avatar>
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-48">
+            <DropdownMenuLabel>Minha Conta</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={handleSignOut}>
+              Sair
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+      <div className="flex-1 p-4">
+        <nav className="grid gap-1">
+          {menuItems.map((item) => (
+            <a
+              key={item.label}
+              href={item.href}
+              className={cn(
+                "flex items-center px-3 py-2 text-sm font-medium rounded-md hover:bg-gray-200 dark:hover:bg-gray-700",
+                location.pathname === item.href
+                  ? "bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-gray-50"
+                  : "text-gray-700 dark:text-gray-400"
+              )}
+            >
+              <item.icon className="mr-2 h-4 w-4" />
+              {item.label}
+            </a>
+          ))}
         </nav>
       </div>
-      
-      <div className="border-t p-2">
-        <button 
-          className={cn(
-            "flex items-center rounded-xl p-2 mt-1 text-red-500 hover:bg-red-50 transition-colors w-full",
-            collapsed ? "justify-center" : "px-4 gap-4"
-          )}
-          onClick={handleLogout} 
-          disabled={isLoggingOut}
-        >
-          <LogOut size={24} />
-          {!collapsed && (
-            <span className="font-medium text-base">
-              {isLoggingOut ? 'Saindo...' : 'Sair'}
-            </span>
-          )}
-        </button>
-      </div>
-    </aside>
+    </div>
   );
-}
+};
 
 export default AdminSidebar;
