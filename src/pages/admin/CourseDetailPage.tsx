@@ -12,7 +12,6 @@ import { useAuth } from '@/contexts/AuthContext';
 import MainLayout from '@/components/layout/MainLayout';
 import ModuleList from '@/components/admin/courses/content/ModuleList';
 import EditCourseDialog from '@/components/admin/courses/EditCourseDialog';
-import EnrollmentsDialog from '@/components/admin/courses/EnrollmentsDialog';
 import type { Course } from '@/types/courses';
 
 export default function CourseDetailPage() {
@@ -55,6 +54,11 @@ export default function CourseDetailPage() {
     },
     enabled: !!id
   });
+
+  const handleEditSuccess = () => {
+    refetch();
+    setShowEditDialog(false);
+  };
 
   if (isLoading) {
     return (
@@ -147,7 +151,7 @@ export default function CourseDetailPage() {
           </TabsList>
 
           <TabsContent value="content" className="space-y-6">
-            <ModuleList courseId={course.id} onUpdate={refetch} />
+            <ModuleList courseId={course.id} />
           </TabsContent>
 
           <TabsContent value="analytics" className="space-y-6">
@@ -179,13 +183,7 @@ export default function CourseDetailPage() {
           course={course}
           open={showEditDialog}
           onOpenChange={setShowEditDialog}
-          onSuccess={refetch}
-        />
-
-        <EnrollmentsDialog
-          courseId={course.id}
-          open={showEnrollmentsDialog}
-          onOpenChange={setShowEnrollmentsDialog}
+          onSuccess={handleEditSuccess}
         />
       </div>
     </MainLayout>

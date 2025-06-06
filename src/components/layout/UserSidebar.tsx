@@ -1,3 +1,4 @@
+
 import {
   Home,
   Users,
@@ -10,6 +11,7 @@ import {
   Settings,
   BookOpen,
   ShoppingCart,
+  Building,
 } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";

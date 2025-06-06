@@ -32,6 +32,11 @@ export default function CoursesPage() {
     enabled: !!user?.id
   });
 
+  const handleSuccess = () => {
+    refetch();
+    setShowNewDialog(false);
+  };
+
   return (
     <MainLayout>
       <div className="space-y-6">
@@ -90,7 +95,7 @@ export default function CoursesPage() {
         <NewCourseDialog
           open={showNewDialog}
           onOpenChange={setShowNewDialog}
-          onSuccess={refetch}
+          onSuccess={handleSuccess}
         />
       </div>
     </MainLayout>

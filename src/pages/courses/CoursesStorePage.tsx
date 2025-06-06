@@ -15,7 +15,7 @@ import type { Course } from '@/types/courses';
 export default function CoursesStorePage() {
   const { user } = useAuth();
   const [searchTerm, setSearchTerm] = useState('');
-  const [filterType, setFilterType] = useState<string>('all');
+  const [filterType, setFilterType] = useState<'all' | 'free' | 'paid'>('all');
 
   const { data: courses, isLoading } = useQuery({
     queryKey: ['courses-store', searchTerm, filterType],
@@ -102,7 +102,7 @@ export default function CoursesStorePage() {
               className="pl-10"
             />
           </div>
-          <Select value={filterType} onValueChange={setFilterType}>
+          <Select value={filterType} onValueChange={(value: 'all' | 'free' | 'paid') => setFilterType(value)}>
             <SelectTrigger className="w-[180px]">
               <Filter className="h-4 w-4 mr-2" />
               <SelectValue placeholder="Filtrar por tipo" />
