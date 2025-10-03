@@ -1,12 +1,10 @@
 
 import React from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Home, Users, FileText, CreditCard, Settings, BookOpen } from "lucide-react";
+import { Home, Users, FileText, CreditCard, Settings, BookOpen, LogOut } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/contexts/AuthContext";
 
 interface SidebarProps {
@@ -33,26 +31,26 @@ const AdminSidebar = ({ className }: SidebarProps) => {
   };
 
   return (
-    <div className={cn("flex flex-col w-64 border-r bg-gray-50 dark:bg-gray-900 dark:border-gray-800", className)}>
-      <div className="flex items-center justify-between h-16 px-4 border-b dark:border-gray-800">
-        <span className="font-bold text-lg">Admin Panel</span>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button className="outline-none focus:outline-none">
-              <Avatar className="w-8 h-8">
-                <AvatarImage src="https://github.com/shadcn.png" alt="@shadcn" />
-                <AvatarFallback>CN</AvatarFallback>
-              </Avatar>
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-48">
-            <DropdownMenuLabel>Minha Conta</DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={handleSignOut}>
-              Sair
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+    <div className={cn("flex flex-col w-64 border-r bg-background", className)}>
+      <div className="flex flex-col gap-4 h-auto p-6 border-b">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+            <Settings className="w-5 h-5 text-primary" />
+          </div>
+          <div className="flex-1">
+            <h3 className="font-semibold text-sm">Admin Panel</h3>
+            <p className="text-xs text-muted-foreground">Gerenciamento</p>
+          </div>
+        </div>
+        <Button
+          variant="outline"
+          size="sm"
+          className="w-full justify-start gap-2"
+          onClick={handleSignOut}
+        >
+          <LogOut className="w-4 h-4" />
+          Sair
+        </Button>
       </div>
       <div className="flex-1 p-4">
         <nav className="grid gap-1">

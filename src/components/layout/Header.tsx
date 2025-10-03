@@ -1,5 +1,4 @@
 
-import { Bell } from "lucide-react";
 import { useAppSettings } from "@/contexts/AppSettingsContext";
 
 export function Header() {
@@ -23,10 +22,6 @@ export function Header() {
         )}
       </div>
       <div className="flex items-center gap-4 ml-auto pr-6">
-        <button className="p-2 rounded-full hover:bg-gray-100 relative">
-          <Bell size={22} />
-          <span className="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full"></span>
-        </button>
       </div>
     </header>
   )
